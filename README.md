@@ -95,7 +95,7 @@ No ports are exposed to the outside world; `web` is bound to `127.0.0.1` only.
 
 ### Automatic deployment on push to `main`
 
-`.github/workflows/deploy.yml` runs lint, typecheck and unit tests on GitHub-hosted runners, then rebuilds and restarts the stack on the server through a self-hosted runner (`docker compose -p cluedo --env-file /srv/cluedo/.env --profile tunnel up -d --build --wait`). It can also be started by hand from the Actions tab. Every deployment restarts the APIs, so rooms and games in progress are lost.
+`.github/workflows/deploy.yml` runs lint, typecheck, unit tests and the build on GitHub-hosted runners, then rebuilds and restarts the stack on the server through a self-hosted runner (`docker compose -p cluedo --env-file /srv/cluedo/.env --profile tunnel up -d --build --wait`). It can also be started by hand from the Actions tab. Pull requests to `main` run the same checks plus both e2e suites in parallel (`e2e (game)`, `e2e (platform)`), without deploying; a new commit in a PR cancels its previous run. Every deployment restarts the APIs, so rooms and games in progress are lost.
 
 One-time server setup:
 

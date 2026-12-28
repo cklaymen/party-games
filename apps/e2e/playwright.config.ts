@@ -14,6 +14,8 @@ import {
 export default defineConfig({
   testDir: "./tests",
   fullyParallel: true,
+  // A forgotten `test.only` must not silently skip the rest of the suite on CI.
+  forbidOnly: !!process.env.CI,
   use: {
     baseURL: WEB_URL,
     trace: "retain-on-failure",

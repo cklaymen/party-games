@@ -1,5 +1,5 @@
 # Push to main → checks on GitHub-hosted runners → rebuild and restart on the server.
-# Pull requests to main run only the checks (GitHub-hosted); the deploy job never runs for them.
+# Pull requests to main run the checks and both e2e suites (GitHub-hosted); the deploy job never runs for them.
 # The deploy job runs on a self-hosted runner (label `cluedo`). The repository is public,
 # so Settings → Actions → General must require approval for all external contributors:
 # otherwise a fork PR could add its own workflow targeting the self-hosted runner.
@@ -14,6 +14,12 @@ on:
 
 permissions:
   contents: read
+
+# A new commit in a pull request cancels that PR's previous run. Every other run
+# (push to main, manual) gets its own group, so a deploy is never cancelled.
+concurrency:
+  group: ${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || format('run-{0}', github.run_id) }}
+  cancel-in-progress: true
 
 jobs:
   checks:
@@ -30,6 +36,38 @@ jobs:
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm test
+      - run: pnpm build
+
+  # The two suites run side by side, each on its own runner (game: games/alibi/e2e, platform: apps/e2e).
+  e2e:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        suite:
+          - { name: game, package: "@mystery-game/game-e2e", dir: games/alibi/e2e }
+          - { name: platform, package: "@mystery-game/e2e", dir: apps/e2e }
+    name: e2e (${{ matrix.suite.name }})
+    # A hung server must not keep the runner busy for the default 6 hours (a run takes ~4 min).
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter ${{ matrix.suite.package }} exec playwright install --with-deps chromium
+      - run: pnpm --filter @mystery-game/game --filter @mystery-game/contracts --filter @party-games/game-sdk --filter @party-games/platform-contracts build
+      - run: pnpm --filter ${{ matrix.suite.package }} e2e
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-test-results-${{ matrix.suite.name }}
+          path: ${{ matrix.suite.dir }}/test-results
+          retention-days: 7
 
   deploy:
     needs: checks
