@@ -1,5 +1,5 @@
 # Push to main → checks on GitHub-hosted runners → rebuild and restart on the server.
-# Pull requests to main run only the checks (GitHub-hosted); the deploy job never runs for them.
+# Pull requests to main run the checks and both e2e suites (GitHub-hosted); the deploy job never runs for them.
 # The deploy job runs on a self-hosted runner (label `cluedo`). The repository is public,
 # so Settings → Actions → General must require approval for all external contributors:
 # otherwise a fork PR could add its own workflow targeting the self-hosted runner.
@@ -30,6 +30,28 @@ jobs:
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm test
+
+  e2e:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @mystery-game/e2e exec playwright install --with-deps chromium
+      - run: pnpm test:e2e
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-test-results
+          path: |
+            games/alibi/e2e/test-results
+            apps/e2e/test-results
+          retention-days: 7
 
   deploy:
     needs: checks
