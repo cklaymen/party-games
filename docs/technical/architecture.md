@@ -8,14 +8,14 @@ How the repository and the **platform** are built, and the technical requirement
 
 | Area | Technology |
 |---|---|
-| Monorepo | pnpm 10 workspaces (+ `catalog:` for react, react-dom, typescript, vite, zod), Turborepo 2, TypeScript 5.9 `strict`, Node.js ≥ 22 |
+| Monorepo | pnpm 12 workspaces (+ `catalog:` for react, react-dom, typescript, vite, vitest, zod), Turborepo 2, TypeScript 6 `strict`, Node.js ≥ 22 |
 | Shared UI `packages/ui` | CSS tokens, base components, i18n helpers, storage helper (consumed from source) |
 | Contract `packages/game-sdk` | Zod schemas of the session API, JWT claims, sign/verify with `jose`, `GameHostContext` / `MountGame` |
-| Platform `apps/platform-api`, `apps/platform-web` | NestJS 11 + Socket.IO 4 (in memory); React 19 + Vite 7 + Tailwind 4, `@module-federation/vite` host |
+| Platform `apps/platform-api`, `apps/platform-web` | NestJS 11 + Socket.IO 4 (in memory); React 19 + Vite 8 + Tailwind 4, `@module-federation/vite` host |
 | Alibi domain `games/alibi/game` | Plain TypeScript, **zero runtime dependencies** |
 | Alibi contracts `games/alibi/contracts` | Zod 4 schemas + inferred types |
 | Alibi API `games/alibi/api` | NestJS 11, Socket.IO 4, in-memory repository |
-| Alibi web `games/alibi/web` | React 19, Vite 7, Tailwind CSS 4 (CSS tokens), lucide-react icons, socket.io-client; MF remote |
+| Alibi web `games/alibi/web` | React 19, Vite 8, Tailwind CSS 4 (CSS tokens), lucide-react icons, socket.io-client; MF remote |
 | Tests | Vitest (all packages), Testing Library + jsdom (webs), `@nestjs/testing` + socket.io-client (APIs), Playwright (two e2e suites) |
 | Lint | ESLint flat config + `eslint-plugin-boundaries` (`eslint.config.mjs`) |
 | Deployment | Multi-stage `Dockerfile`, `docker-compose.yml` (platform-api + alibi-api + nginx web, optional Cloudflare Tunnel profile) |
