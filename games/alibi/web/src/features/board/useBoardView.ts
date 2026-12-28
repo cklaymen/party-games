@@ -1,4 +1,10 @@
-import { useCallback, useRef, useState, type PointerEvent, type MouseEvent } from "react";
+import {
+  useCallback,
+  useRef,
+  useState,
+  type PointerEvent,
+  type MouseEvent,
+} from "react";
 import {
   FULL_VIEW,
   isZoomed,
@@ -43,7 +49,10 @@ export function useBoardView() {
     const s = scale();
     const offX = (rect.width - v.width / s) / 2;
     const offY = (rect.height - v.height / s) / 2;
-    return { x: v.x + (p.x - rect.left - offX) * s, y: v.y + (p.y - rect.top - offY) * s };
+    return {
+      x: v.x + (p.x - rect.left - offX) * s,
+      y: v.y + (p.y - rect.top - offY) * s,
+    };
   };
 
   const onPointerDown = (e: PointerEvent<SVGSVGElement>) => {
@@ -68,7 +77,9 @@ export function useBoardView() {
         e.currentTarget.setPointerCapture?.(e.pointerId);
       }
       const s = scale();
-      setView(panView(viewRef.current, (next.x - prev.x) * s, (next.y - prev.y) * s));
+      setView(
+        panView(viewRef.current, (next.x - prev.x) * s, (next.y - prev.y) * s),
+      );
       return;
     }
     if (pointers.current.size === 2) {
@@ -80,7 +91,10 @@ export function useBoardView() {
       pointers.current.set(e.pointerId, next);
       if (before < 1) return;
       dragged.current = true;
-      const mid = toSvg({ x: (next.x + other.x) / 2, y: (next.y + other.y) / 2 });
+      const mid = toSvg({
+        x: (next.x + other.x) / 2,
+        y: (next.y + other.y) / 2,
+      });
       setView(zoomView(viewRef.current, after / before, mid));
     }
   };

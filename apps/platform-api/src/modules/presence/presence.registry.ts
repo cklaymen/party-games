@@ -35,9 +35,14 @@ export class PresenceRegistry implements OnModuleDestroy {
   }
 
   /** A new player who has not connected yet: starts the grace timer. */
-  public expect(roomCode: string, playerId: string, onExpired: () => void): void {
+  public expect(
+    roomCode: string,
+    playerId: string,
+    onExpired: () => void,
+  ): void {
     const entry = this.entry(roomCode, playerId);
-    if (entry.sockets === 0 && !entry.cancelGrace) this.startGrace(entry, onExpired);
+    if (entry.sockets === 0 && !entry.cancelGrace)
+      this.startGrace(entry, onExpired);
   }
 
   /** A socket connected. Returns true when the status changed. */
@@ -50,7 +55,11 @@ export class PresenceRegistry implements OnModuleDestroy {
   }
 
   /** A socket disconnected. Starts the grace timer after the last one. Returns true when the status changed. */
-  public disconnected(roomCode: string, playerId: string, onExpired: () => void): boolean {
+  public disconnected(
+    roomCode: string,
+    playerId: string,
+    onExpired: () => void,
+  ): boolean {
     const entry = this.rooms.get(roomCode)?.get(playerId);
     if (!entry) return false;
     entry.sockets = Math.max(0, entry.sockets - 1);
@@ -74,7 +83,8 @@ export class PresenceRegistry implements OnModuleDestroy {
   }
 
   public forgetRoom(roomCode: string): void {
-    for (const id of [...(this.rooms.get(roomCode)?.keys() ?? [])]) this.forget(roomCode, id);
+    for (const id of [...(this.rooms.get(roomCode)?.keys() ?? [])])
+      this.forget(roomCode, id);
   }
 
   public onModuleDestroy(): void {
@@ -85,7 +95,11 @@ export class PresenceRegistry implements OnModuleDestroy {
     let room = this.rooms.get(roomCode);
     if (!room) this.rooms.set(roomCode, (room = new Map()));
     let entry = room.get(playerId);
-    if (!entry) room.set(playerId, (entry = { sockets: 0, status: "offline", cancelGrace: null }));
+    if (!entry)
+      room.set(
+        playerId,
+        (entry = { sockets: 0, status: "offline", cancelGrace: null }),
+      );
     return entry;
   }
 

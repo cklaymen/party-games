@@ -7,11 +7,20 @@ import {
   type RoomId,
   type WeaponId,
 } from "@mystery-game/game";
-import { CardHint, CardSelectGrid, CardTile, cardMessages } from "../cards/index.js";
+import {
+  CardHint,
+  CardSelectGrid,
+  CardTile,
+  cardMessages,
+} from "../cards/index.js";
 import { useT } from "@party-games/ui";
 import { suggestionMessages } from "./i18n.js";
 import { useCardAnnotations } from "./useCardAnnotations.js";
-import { ModalDialog, primaryButtonClass, secondaryButtonClass } from "@party-games/ui";
+import {
+  ModalDialog,
+  primaryButtonClass,
+  secondaryButtonClass,
+} from "@party-games/ui";
 
 type Props = {
   /** The room my pawn is in (fixed part of the suggestion). */
@@ -22,7 +31,13 @@ type Props = {
   error?: string | null;
 };
 
-export function SuggestionDialog({ room, onSubmit, onClose, busy = false, error = null }: Props) {
+export function SuggestionDialog({
+  room,
+  onSubmit,
+  onClose,
+  busy = false,
+  error = null,
+}: Props) {
   const t = useT(suggestionMessages);
   const card = useT(cardMessages);
   const annotate = useCardAnnotations();
@@ -35,7 +50,11 @@ export function SuggestionDialog({ room, onSubmit, onClose, busy = false, error 
       onClose={onClose}
       footer={
         <>
-          <button type="button" className={secondaryButtonClass} onClick={onClose}>
+          <button
+            type="button"
+            className={secondaryButtonClass}
+            onClick={onClose}
+          >
             {t("cancel")}
           </button>
           <button
@@ -51,19 +70,37 @@ export function SuggestionDialog({ room, onSubmit, onClose, busy = false, error 
     >
       <div className="flex flex-col gap-2">
         <h3 className="m-0 text-sm font-bold text-muted">{t("suspect")}</h3>
-        <CardSelectGrid label={t("suspect")} options={characterIds} value={suspect} onChange={setSuspect} annotate={annotate} />
+        <CardSelectGrid
+          label={t("suspect")}
+          options={characterIds}
+          value={suspect}
+          onChange={setSuspect}
+          annotate={annotate}
+        />
       </div>
       <div className="flex flex-col gap-2">
         <h3 className="m-0 text-sm font-bold text-muted">{t("weapon")}</h3>
-        <CardSelectGrid label={t("weapon")} options={weaponIds} value={weapon} onChange={setWeapon} annotate={annotate} />
+        <CardSelectGrid
+          label={t("weapon")}
+          options={weaponIds}
+          value={weapon}
+          onChange={setWeapon}
+          annotate={annotate}
+        />
       </div>
       <div className="flex flex-col gap-2">
         <h3 className="m-0 text-sm font-bold text-muted">{t("roomLabel")}</h3>
-        <div role="group" aria-label={t("roomLabel")} className="flex max-w-60 flex-col gap-1">
+        <div
+          role="group"
+          aria-label={t("roomLabel")}
+          className="flex max-w-60 flex-col gap-1"
+        >
           <CardTile id={room} />
           <CardHint note={annotate(room)} />
         </div>
-        <p className="m-0 text-sm text-muted">{t("roomHint", { room: card(room) })}</p>
+        <p className="m-0 text-sm text-muted">
+          {t("roomHint", { room: card(room) })}
+        </p>
       </div>
       {error && (
         <p role="alert" className="m-0 text-sm text-danger">

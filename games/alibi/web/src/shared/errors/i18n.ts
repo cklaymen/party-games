@@ -30,7 +30,8 @@ export const errorMessages = defineMessages({
     CARD_NOT_MATCHING: "This card does not match the suggestion.",
     NOT_IN_ROOM: "You must be in a room to do this.",
     WRONG_ROOM: "You must be in the room you name.",
-    ACCUSE_AFTER_SUGGESTION_DISABLED: "You cannot accuse after making a suggestion in this game.",
+    ACCUSE_AFTER_SUGGESTION_DISABLED:
+      "You cannot accuse after making a suggestion in this game.",
     ALREADY_SUGGESTED: "You have already made a suggestion this turn.",
     INVALID_SETTINGS: "These settings are not allowed.",
     NOT_A_PLAYER: "Spectators cannot make moves.",
@@ -66,7 +67,8 @@ export const errorMessages = defineMessages({
     CARD_NOT_MATCHING: "Ta karta nie pasuje do podejrzenia.",
     NOT_IN_ROOM: "Musisz być w pokoju, aby to zrobić.",
     WRONG_ROOM: "Musisz być w pokoju, który wskazujesz.",
-    ACCUSE_AFTER_SUGGESTION_DISABLED: "W tej grze nie można oskarżać po wysunięciu podejrzenia.",
+    ACCUSE_AFTER_SUGGESTION_DISABLED:
+      "W tej grze nie można oskarżać po wysunięciu podejrzenia.",
     ALREADY_SUGGESTED: "W tej turze już wysunąłeś podejrzenie.",
     INVALID_SETTINGS: "Te ustawienia są niedozwolone.",
     NOT_A_PLAYER: "Widzowie nie mogą wykonywać ruchów.",

@@ -12,7 +12,11 @@ export class StatePublisher {
   ) {}
 
   public publish(game: Game): void {
-    this.notifier.toSession(game.sessionId, "room:state", this.projector.room(game));
+    this.notifier.toSession(
+      game.sessionId,
+      "room:state",
+      this.projector.room(game),
+    );
     const pub = this.projector.publicState(game);
     if (!pub) return;
     this.notifier.toSession(game.sessionId, "game:state", pub);

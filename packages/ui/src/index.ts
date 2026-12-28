@@ -5,7 +5,11 @@ export * from "./storage.js";
 export { Button } from "./ui/Button.js";
 export { Collapsible } from "./ui/Collapsible.js";
 export { ErrorMessage } from "./ui/ErrorMessage.js";
-export { ModalDialog, primaryButtonClass, secondaryButtonClass } from "./ui/ModalDialog.js";
+export {
+  ModalDialog,
+  primaryButtonClass,
+  secondaryButtonClass,
+} from "./ui/ModalDialog.js";
 export { ScreenLayout } from "./ui/ScreenLayout.js";
 export { ContentColumn, contentColumnClass } from "./ui/ContentColumn.js";
 export { TextField } from "./ui/TextField.js";

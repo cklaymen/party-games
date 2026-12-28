@@ -11,9 +11,18 @@ type Props<T extends string> = {
 };
 
 /** Segmented control of buttons with aria-pressed; each named by its `label`. */
-export function ToggleGroup<T extends string>({ label, value, options, onChange }: Props<T>) {
+export function ToggleGroup<T extends string>({
+  label,
+  value,
+  options,
+  onChange,
+}: Props<T>) {
   return (
-    <div role="group" aria-label={label} className="flex rounded border border-line bg-surface p-0.5">
+    <div
+      role="group"
+      aria-label={label}
+      className="flex rounded border border-line bg-surface p-0.5"
+    >
       {options.map((option) => {
         const pressed = option.id === value;
         return (

@@ -12,7 +12,9 @@ import { App } from "./app/App.js";
  */
 export const mount: MountGame = (el, ctx) => {
   setLocale(ctx.settings.get().locale);
-  const unsubscribe = ctx.settings.subscribe((settings) => setLocale(settings.locale));
+  const unsubscribe = ctx.settings.subscribe((settings) =>
+    setLocale(settings.locale),
+  );
   const root = createRoot(el);
   root.render(
     <StrictMode>

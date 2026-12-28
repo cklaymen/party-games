@@ -5,7 +5,9 @@ import { RoomsRepository, type Room } from "../rooms/index.js";
 /** Builds the public room list (no names but the host's, nothing from the game). */
 @Injectable()
 export class PublicRoomsService {
-  public constructor(@Inject(RoomsRepository) private readonly rooms: RoomsRepository) {}
+  public constructor(
+    @Inject(RoomsRepository) private readonly rooms: RoomsRepository,
+  ) {}
 
   public list(): PublicRoom[] {
     return this.rooms
@@ -22,7 +24,9 @@ export class PublicRoomsService {
 }
 
 function toEntry(room: Room): PublicRoom {
-  const host = [...room.players, ...room.spectators].find((m) => m.id === room.hostId);
+  const host = [...room.players, ...room.spectators].find(
+    (m) => m.id === room.hostId,
+  );
   return {
     code: room.code,
     hostName: host?.name ?? "",
@@ -33,4 +37,5 @@ function toEntry(room: Room): PublicRoom {
   };
 }
 
-const hasFreeSeat = (room: PublicRoom): boolean => room.maxPlayers === null || room.playerCount < room.maxPlayers;
+const hasFreeSeat = (room: PublicRoom): boolean =>
+  room.maxPlayers === null || room.playerCount < room.maxPlayers;

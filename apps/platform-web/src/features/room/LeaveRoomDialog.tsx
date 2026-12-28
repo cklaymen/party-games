@@ -1,4 +1,9 @@
-import { ModalDialog, primaryButtonClass, secondaryButtonClass, useT } from "@party-games/ui";
+import {
+  ModalDialog,
+  primaryButtonClass,
+  secondaryButtonClass,
+  useT,
+} from "@party-games/ui";
 import { roomMessages } from "./i18n.js";
 import { useRoom } from "./RoomContext.js";
 
@@ -12,7 +17,11 @@ export function LeaveRoomDialog({ onClose }: { onClose: () => void }) {
       onClose={onClose}
       footer={
         <>
-          <button type="button" className={secondaryButtonClass} onClick={onClose}>
+          <button
+            type="button"
+            className={secondaryButtonClass}
+            onClick={onClose}
+          >
             {t("cancel")}
           </button>
           <button type="button" className={primaryButtonClass} onClick={leave}>

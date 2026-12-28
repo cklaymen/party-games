@@ -5,7 +5,11 @@ import { ModalDialog } from "./ModalDialog.js";
 
 function renderDialog(onClose = vi.fn()) {
   render(
-    <ModalDialog title="Rules" onClose={onClose} footer={<button type="button">Close</button>}>
+    <ModalDialog
+      title="Rules"
+      onClose={onClose}
+      footer={<button type="button">Close</button>}
+    >
       <p>content</p>
     </ModalDialog>,
   );

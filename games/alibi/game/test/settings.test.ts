@@ -14,7 +14,16 @@ import {
   updateSettings,
   type RoomSettings,
 } from "../src/index.js";
-import { codeOf, constRng, lobbyWith, pid, room, started, unwrap, withState } from "./helpers.js";
+import {
+  codeOf,
+  constRng,
+  lobbyWith,
+  pid,
+  room,
+  started,
+  unwrap,
+  withState,
+} from "./helpers.js";
 
 describe("room settings", () => {
   it("createGame uses DEFAULT_ROOM_SETTINGS", () => {
@@ -40,7 +49,10 @@ describe("room settings", () => {
   it("host updates settings in lobby", () => {
     const g = lobbyWith(["red", "blue"]);
     const r = unwrap(updateSettings(g, pid("red"), { turnTimeLimitSec: 30 }));
-    expect(r.settings).toEqual({ ...DEFAULT_ROOM_SETTINGS, turnTimeLimitSec: 30 });
+    expect(r.settings).toEqual({
+      ...DEFAULT_ROOM_SETTINGS,
+      turnTimeLimitSec: 30,
+    });
   });
 
   it("accepts every valid value", () => {
@@ -69,12 +81,16 @@ describe("room settings", () => {
 
   it("non-host is rejected", () => {
     const g = lobbyWith(["red", "blue"]);
-    expect(codeOf(updateSettings(g, pid("blue"), { roomCards: 2 }))).toBe("NOT_HOST");
+    expect(codeOf(updateSettings(g, pid("blue"), { roomCards: 2 }))).toBe(
+      "NOT_HOST",
+    );
   });
 
   it("after start is rejected", () => {
     const g = started(["red", "blue"]);
-    expect(codeOf(updateSettings(g, pid("red"), { roomCards: 2 }))).toBe("GAME_NOT_IN_LOBBY");
+    expect(codeOf(updateSettings(g, pid("red"), { roomCards: 2 }))).toBe(
+      "GAME_NOT_IN_LOBBY",
+    );
   });
 
   it("invalid values are rejected", () => {
@@ -90,15 +106,21 @@ describe("room settings", () => {
     ] as const;
     for (const patch of bad) {
       const unchecked = patch as unknown as Partial<RoomSettings>;
-      expect(codeOf(updateSettings(g, pid("red"), unchecked))).toBe("INVALID_SETTINGS");
+      expect(codeOf(updateSettings(g, pid("red"), unchecked))).toBe(
+        "INVALID_SETTINGS",
+      );
     }
   });
 
   it("settings survive returnToLobby", () => {
-    const lobby = unwrap(updateSettings(lobbyWith(["red", "blue"]), pid("red"), { roomCards: 3 }));
+    const lobby = unwrap(
+      updateSettings(lobbyWith(["red", "blue"]), pid("red"), { roomCards: 3 }),
+    );
     const s = unwrap(startGame(lobby, lobby.hostId, constRng(0)));
     const inRoom = withState(s, { pawns: { red: room("kitchen") } });
-    const finished = unwrap(makeAccusation(inRoom, pid("red"), s.play!.envelope));
+    const finished = unwrap(
+      makeAccusation(inRoom, pid("red"), s.play!.envelope),
+    );
     const r = unwrap(returnToLobby(finished, finished.hostId, gameId("g2")));
     expect(r.settings).toEqual({ ...DEFAULT_ROOM_SETTINGS, roomCards: 3 });
   });

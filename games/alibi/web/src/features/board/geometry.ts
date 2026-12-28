@@ -60,22 +60,42 @@ export function roomSlot(r: Rect, kind: SlotKind, index = 0): Point {
 }
 
 /** Line segment on the room wall facing the corridor cell in front of the door. */
-export function doorSegment(door: Door): { x1: number; y1: number; x2: number; y2: number } {
+export function doorSegment(door: Door): {
+  x1: number;
+  y1: number;
+  x2: number;
+  y2: number;
+} {
   const { inside, outside } = door;
   const b = cellBox(inside);
   const inset = CELL * 0.15;
   if (outside.row < inside.row)
     return { x1: b.x + inset, y1: b.y, x2: b.x + b.width - inset, y2: b.y };
   if (outside.row > inside.row)
-    return { x1: b.x + inset, y1: b.y + b.height, x2: b.x + b.width - inset, y2: b.y + b.height };
+    return {
+      x1: b.x + inset,
+      y1: b.y + b.height,
+      x2: b.x + b.width - inset,
+      y2: b.y + b.height,
+    };
   if (outside.col < inside.col)
     return { x1: b.x, y1: b.y + inset, x2: b.x, y2: b.y + b.height - inset };
-  return { x1: b.x + b.width, y1: b.y + inset, x2: b.x + b.width, y2: b.y + b.height - inset };
+  return {
+    x1: b.x + b.width,
+    y1: b.y + inset,
+    x2: b.x + b.width,
+    y2: b.y + b.height - inset,
+  };
 }
 
 // ── Zoom / pan (viewBox arithmetic) ────────────────────────────────────────
 
-export const FULL_VIEW: Box = { x: 0, y: 0, width: BOARD_WIDTH, height: BOARD_HEIGHT };
+export const FULL_VIEW: Box = {
+  x: 0,
+  y: 0,
+  width: BOARD_WIDTH,
+  height: BOARD_HEIGHT,
+};
 export const MIN_ZOOM_WIDTH = BOARD_WIDTH / 4;
 
 /** Keeps a view inside the board and between 1× and 4× zoom. */
@@ -109,7 +129,8 @@ export function isZoomed(v: Box): boolean {
   return v.width < BOARD_WIDTH - 0.01;
 }
 
-export const viewBoxAttr = (v: Box): string => `${v.x} ${v.y} ${v.width} ${v.height}`;
+export const viewBoxAttr = (v: Box): string =>
+  `${v.x} ${v.y} ${v.width} ${v.height}`;
 
 const TIP_CHAR_W = 7; // estimated width of one character at font 12, bold
 const TIP_MARGIN = 4;
@@ -121,8 +142,12 @@ export function tooltipAnchor(point: Point, text: string, view: Box): Point {
   const half = (text.length * TIP_CHAR_W) / 2 + TIP_MARGIN;
   const minX = view.x + half;
   const maxX = view.x + view.width - half;
-  const x = minX > maxX ? view.x + view.width / 2 : Math.min(maxX, Math.max(minX, point.x));
+  const x =
+    minX > maxX
+      ? view.x + view.width / 2
+      : Math.min(maxX, Math.max(minX, point.x));
   const above = point.y - TIP_OFFSET;
-  const y = above < view.y + TIP_LINE ? point.y + TIP_OFFSET + TIP_LINE / 2 + 2 : above;
+  const y =
+    above < view.y + TIP_LINE ? point.y + TIP_OFFSET + TIP_LINE / 2 + 2 : above;
   return { x, y };
 }

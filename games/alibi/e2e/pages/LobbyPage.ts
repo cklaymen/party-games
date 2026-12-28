@@ -35,5 +35,4 @@ export class LobbyPage {
   selected(label: string) {
     return this.setting(label).locator("option:checked");
   }
-
 }

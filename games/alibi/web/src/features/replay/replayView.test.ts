@@ -25,7 +25,12 @@ describe("replayView", () => {
 
   it("takes eliminated players, the active player and the roll from the frame", () => {
     const replay = makeReplay();
-    replay.frames[2] = { ...replay.frames[2]!, eliminated: ["p2"], activePlayerId: "p3", lastRoll: [2, 5] };
+    replay.frames[2] = {
+      ...replay.frames[2]!,
+      eliminated: ["p2"],
+      activePlayerId: "p3",
+      lastRoll: [2, 5],
+    };
     const view = replayView(replay, 2);
     expect(view.players.map((p) => p.eliminated)).toEqual([false, true, false]);
     expect(view.turn.playerId).toBe("p3");

@@ -27,13 +27,19 @@ export const MIN_PLAYERS = 2;
  * turn order by SEAT_ORDER, envelope, `settings.roomCards` face-down cards in
  * distinct random rooms, round-robin deal of the rest, event game_started.
  */
-export function startGame(game: Game, byPlayerId: PlayerId, rng: Rng): GameResult {
+export function startGame(
+  game: Game,
+  byPlayerId: PlayerId,
+  rng: Rng,
+): GameResult {
   if (byPlayerId !== game.hostId) return fail("NOT_HOST");
   if (game.phase !== "LOBBY") return fail("GAME_NOT_IN_LOBBY");
   if (game.players.length < MIN_PLAYERS) return fail("NOT_ENOUGH_PLAYERS");
-  if (game.players.some((p) => !p.characterId)) return fail("CHARACTER_REQUIRED");
+  if (game.players.some((p) => !p.characterId))
+    return fail("CHARACTER_REQUIRED");
 
-  const seat = (c: CharacterId | undefined) => SEAT_ORDER.indexOf(c as CharacterId);
+  const seat = (c: CharacterId | undefined) =>
+    SEAT_ORDER.indexOf(c as CharacterId);
   const turnOrder = [...game.players]
     .sort((a, b) => seat(a.characterId) - seat(b.characterId))
     .map((p) => p.id);
@@ -56,9 +62,15 @@ export function startGame(game: Game, byPlayerId: PlayerId, rng: Rng): GameResul
     weaponIds.map((w, i): [WeaponId, RoomId] => [w, weaponRooms[i] as RoomId]),
   ) as Record<WeaponId, RoomId>;
 
-  const hidden = new Set<CardId>([envelope.suspect, envelope.weapon, envelope.room]);
+  const hidden = new Set<CardId>([
+    envelope.suspect,
+    envelope.weapon,
+    envelope.room,
+  ]);
   const deck = shuffle(
-    ([...characterIds, ...weaponIds, ...roomIds] as CardId[]).filter((c) => !hidden.has(c)),
+    ([...characterIds, ...weaponIds, ...roomIds] as CardId[]).filter(
+      (c) => !hidden.has(c),
+    ),
     rng,
   );
   // Face-down room cards come off the top of the shuffled deck into distinct random rooms.
@@ -73,8 +85,12 @@ export function startGame(game: Game, byPlayerId: PlayerId, rng: Rng): GameResul
   }
   const toDeal = deck.slice(roomCardCount);
 
-  const hands: Record<string, CardId[]> = Object.fromEntries(turnOrder.map((id) => [id, []]));
-  toDeal.forEach((card, i) => hands[turnOrder[i % turnOrder.length] as PlayerId]?.push(card));
+  const hands: Record<string, CardId[]> = Object.fromEntries(
+    turnOrder.map((id) => [id, []]),
+  );
+  toDeal.forEach((card, i) =>
+    hands[turnOrder[i % turnOrder.length] as PlayerId]?.push(card),
+  );
 
   const first = turnOrder[0] as PlayerId;
   const play: PlayState = startTurn(

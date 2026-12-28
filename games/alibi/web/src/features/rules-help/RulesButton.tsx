@@ -29,7 +29,11 @@ export function RulesButton() {
           title={t("title")}
           onClose={close}
           footer={
-            <button type="button" className={secondaryButtonClass} onClick={close}>
+            <button
+              type="button"
+              className={secondaryButtonClass}
+              onClick={close}
+            >
               {t("close")}
             </button>
           }
@@ -41,12 +45,17 @@ export function RulesButton() {
                 <li key={i.key}>{t(i.key, i.params)}</li>
               ))}
           </ul>
-          <h3 className="m-0 text-sm font-bold text-muted">{t("inThisRoom")}</h3>
+          <h3 className="m-0 text-sm font-bold text-muted">
+            {t("inThisRoom")}
+          </h3>
           <ul className="m-0 flex list-none flex-col gap-1.5 p-0 text-sm">
             {items
               .filter((i) => i.optional)
               .map((i) => (
-                <li key={i.key} className="flex flex-wrap items-baseline gap-x-2">
+                <li
+                  key={i.key}
+                  className="flex flex-wrap items-baseline gap-x-2"
+                >
                   <span className="rounded bg-surface-2 px-1.5 py-0.5 text-xs font-bold text-brand-strong">
                     {t("roomSetting")}
                     <span className="sr-only">:</span>

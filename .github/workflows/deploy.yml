@@ -47,7 +47,11 @@ jobs:
       fail-fast: false
       matrix:
         suite:
-          - { name: game, package: "@mystery-game/game-e2e", dir: games/alibi/e2e }
+          - {
+              name: game,
+              package: "@mystery-game/game-e2e",
+              dir: games/alibi/e2e,
+            }
           - { name: platform, package: "@mystery-game/e2e", dir: apps/e2e }
     name: e2e (${{ matrix.suite.name }})
     # A hung server must not keep the runner busy for the default 6 hours (a run takes ~4 min).

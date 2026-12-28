@@ -1,4 +1,11 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import type { RoomSessionResponse } from "@party-games/platform-contracts";
 import {
   homePath,
@@ -59,7 +66,10 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   );
   const [session, setSessionState] = useState<ActiveSession | null>(null);
   // A notice belongs to the route it was raised for (so it disappears on navigation).
-  const [notice, setNotice] = useState<{ code: SessionNotice; at: string } | null>(null);
+  const [notice, setNotice] = useState<{
+    code: SessionNotice;
+    at: string;
+  } | null>(null);
   const sessionRef = useRef<ActiveSession | null>(null);
   const handledKey = useRef<string | null>(null);
   const requestId = useRef(0);
@@ -84,7 +94,11 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     if (current) setSession(null);
 
     // At `/` only the initial page load restores the last room; later visits to `/` don't.
-    const stored = code ? loadSession(code) : !key && firstRun ? loadLastSession() : null;
+    const stored = code
+      ? loadSession(code)
+      : !key && firstRun
+        ? loadLastSession()
+        : null;
     if (!stored) {
       setStatus("ready");
       return;
@@ -95,14 +109,21 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       .then((response) => {
         if (id !== requestId.current) return;
         const active = toActive(response);
-        saveSession({ roomCode: active.roomCode, token: active.token, playerId: active.playerId });
+        saveSession({
+          roomCode: active.roomCode,
+          token: active.token,
+          playerId: active.playerId,
+        });
         setSession(active);
         setNotice(null);
         if (!key) navigate(roomPath(active.roomCode), { replace: true });
       })
       .catch((error: unknown) => {
         // Drop sessions the server no longer knows; keep them on network errors.
-        if (error instanceof ApiError && (error.status === 401 || error.status === 404))
+        if (
+          error instanceof ApiError &&
+          (error.status === 401 || error.status === 404)
+        )
           clearSession(stored.roomCode, stored.token);
       })
       .finally(() => {
@@ -113,7 +134,11 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const begin = useCallback(
     (response: RoomSessionResponse) => {
       const active = toActive(response);
-      saveSession({ roomCode: active.roomCode, token: active.token, playerId: active.playerId });
+      saveSession({
+        roomCode: active.roomCode,
+        token: active.token,
+        playerId: active.playerId,
+      });
       requestId.current++;
       setNotice(null);
       setSession(active);
@@ -142,7 +167,10 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   const expire = useCallback(() => {
     drop();
-    setNotice({ code: "UNAUTHORIZED", at: routeKey(parseRoute(window.location.pathname)) });
+    setNotice({
+      code: "UNAUTHORIZED",
+      at: routeKey(parseRoute(window.location.pathname)),
+    });
   }, [drop]);
 
   const visibleNotice = notice && notice.at === key ? notice.code : null;
@@ -151,5 +179,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     () => ({ status, session, notice: visibleNotice, begin, leave, expire }),
     [status, session, visibleNotice, begin, leave, expire],
   );
-  return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;
+  return (
+    <SessionContext.Provider value={value}>{children}</SessionContext.Provider>
+  );
 }

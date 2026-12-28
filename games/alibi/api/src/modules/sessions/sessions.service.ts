@@ -9,7 +9,11 @@ import {
   sessionId as toSessionId,
   setHost,
 } from "@mystery-game/game";
-import type { RemoveReason, SessionEvent, SessionPlayer } from "@party-games/game-sdk";
+import type {
+  RemoveReason,
+  SessionEvent,
+  SessionPlayer,
+} from "@party-games/game-sdk";
 import { AppError } from "../../shared/app-error.js";
 import { AuthService } from "../auth/index.js";
 import { GameProjector, GameService, PresenceStore } from "../game/index.js";
@@ -33,13 +37,20 @@ export class SessionsService {
   /** GAME_FULL | GAME_ALREADY_STARTED (the platform makes the member a spectator). */
   public addPlayer(sessionId: string, player: SessionPlayer): void {
     const game = this.games.load(sessionId);
-    const result = addPlayer(game, { id: toPlayerId(player.id), nick: player.nick });
+    const result = addPlayer(game, {
+      id: toPlayerId(player.id),
+      nick: player.nick,
+    });
     if (!result.ok) throw new AppError(result.code);
     if (result.game !== game) this.games.commit(result.game);
   }
 
   /** Setup: removed for any reason. Play: `left` = permanently away, others GAME_ALREADY_STARTED. */
-  public removePlayer(sessionId: string, playerId: string, reason: RemoveReason): void {
+  public removePlayer(
+    sessionId: string,
+    playerId: string,
+    reason: RemoveReason,
+  ): void {
     const id = toPlayerId(playerId);
     const result = removePlayer(this.games.load(sessionId), id, reason);
     if (!result.ok) throw new AppError(result.code);
@@ -59,7 +70,11 @@ export class SessionsService {
         this.games.commit(game);
         return;
       case "player.renamed": {
-        const result = renamePlayer(game, toPlayerId(event.playerId), event.nick);
+        const result = renamePlayer(
+          game,
+          toPlayerId(event.playerId),
+          event.nick,
+        );
         if (result.ok) this.games.commit(result.game);
         return;
       }
@@ -73,7 +88,10 @@ export class SessionsService {
   }
 
   /** Any member (player or spectator) of the session; only for a finished game. */
-  public async replay(sessionId: string, token: string | undefined): Promise<ReplayResponse> {
+  public async replay(
+    sessionId: string,
+    token: string | undefined,
+  ): Promise<ReplayResponse> {
     const claims = await this.auth.verifyMember(token);
     if (claims.sessionId !== sessionId) throw new AppError("UNAUTHORIZED");
     const replay = this.projector.replay(this.games.load(sessionId));

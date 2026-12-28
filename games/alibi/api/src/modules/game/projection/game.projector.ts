@@ -25,7 +25,11 @@ import type {
 import { PresenceStore } from "../presence.store.js";
 import { TurnClock } from "../clock/turn-clock.js";
 
-const copyTriple = (t: Triple): Triple => ({ suspect: t.suspect, weapon: t.weapon, room: t.room });
+const copyTriple = (t: Triple): Triple => ({
+  suspect: t.suspect,
+  weapon: t.weapon,
+  room: t.room,
+});
 
 const copySettings = (s: RoomSettings): RoomSummary["settings"] => ({
   accusationPlace: s.accusationPlace,
@@ -37,7 +41,9 @@ const copySettings = (s: RoomSettings): RoomSummary["settings"] => ({
   autoNotes: s.autoNotes,
 });
 
-const copyLocation = (l: Location): PublicGameState["pawns"][number]["location"] =>
+const copyLocation = (
+  l: Location,
+): PublicGameState["pawns"][number]["location"] =>
   l.kind === "room"
     ? { kind: "room", roomId: l.roomId }
     : { kind: "cell", position: { row: l.position.row, col: l.position.col } };
@@ -115,14 +121,21 @@ export class GameProjector {
         characterId,
         location: copyLocation(play.pawns[characterId]),
       })),
-      weapons: weaponIds.map((weaponId) => ({ weaponId, roomId: play.weapons[weaponId] })),
+      weapons: weaponIds.map((weaponId) => ({
+        weaponId,
+        roomId: play.weapons[weaponId],
+      })),
       // Full history (the notebook deduces from it); seq = index in the log.
       events: play.events.map((event, seq) => ({
         seq,
         // Domain events are public by construction (no card ids); deep-copied via JSON.
-        event: JSON.parse(JSON.stringify(event)) as PublicGameState["events"][number]["event"],
+        event: JSON.parse(
+          JSON.stringify(event),
+        ) as PublicGameState["events"][number]["event"],
       })),
-      winner: play.winner ? { playerId: play.winner.playerId, reason: play.winner.reason } : null,
+      winner: play.winner
+        ? { playerId: play.winner.playerId, reason: play.winner.reason }
+        : null,
       envelope: finished ? copyTriple(play.envelope) : null,
       settings: copySettings(game.settings),
       timer: finished ? null : this.clock.view(game.sessionId),
@@ -134,7 +147,8 @@ export class GameProjector {
   public privateState(game: Game, playerId: PlayerId): PrivateGameState | null {
     const play = game.play;
     // Spectators (incl. players who switched role) never get private state.
-    if (!play || game.phase === "LOBBY" || !play.turnOrder.includes(playerId)) return null;
+    if (!play || game.phase === "LOBBY" || !play.turnOrder.includes(playerId))
+      return null;
     const hand = [...(play.hands[playerId] ?? [])];
     const pending = play.turn.pendingSuggestion;
     return {
@@ -154,7 +168,9 @@ export class GameProjector {
       seenCards: play.reveals
         .filter((r) => r.toPlayerId === playerId)
         .map((r) => ({ cardId: r.cardId, fromPlayerId: r.fromPlayerId })),
-      envelope: this.isEliminated(play, playerId) ? copyTriple(play.envelope) : null,
+      envelope: this.isEliminated(play, playerId)
+        ? copyTriple(play.envelope)
+        : null,
       // Only cards in rooms this player's pawn has stood in.
       roomCards: visibleRoomCards(game, playerId),
     };
@@ -167,33 +183,53 @@ export class GameProjector {
   public replay(game: Game): ReplayResponse | null {
     const source = replaySource(game);
     if (!source) return null;
-    const finished: Game = { ...game, phase: "FINISHED", play: source.play, players: source.players };
+    const finished: Game = {
+      ...game,
+      phase: "FINISHED",
+      play: source.play,
+      players: source.players,
+    };
     const publicState = this.publicState(finished);
     if (!publicState) return null;
     const { hands, envelope, roomCards, frames } = buildReplay(source);
     return {
       game: publicState,
-      hands: Object.fromEntries(Object.entries(hands).map(([id, cards]) => [id, [...cards]])),
+      hands: Object.fromEntries(
+        Object.entries(hands).map(([id, cards]) => [id, [...cards]]),
+      ),
       envelope: copyTriple(envelope),
       roomCards: roomIds.flatMap((roomId) => {
         const cardId = roomCards[roomId];
         return cardId ? [{ roomId, cardId }] : [];
       }),
       frames: frames.map((f) => ({
-        pawns: characterIds.map((characterId) => ({ characterId, location: copyLocation(f.pawns[characterId]) })),
-        weapons: weaponIds.map((weaponId) => ({ weaponId, roomId: f.weapons[weaponId] })),
+        pawns: characterIds.map((characterId) => ({
+          characterId,
+          location: copyLocation(f.pawns[characterId]),
+        })),
+        weapons: weaponIds.map((weaponId) => ({
+          weaponId,
+          roomId: f.weapons[weaponId],
+        })),
         eliminated: [...f.eliminated],
         activePlayerId: f.activePlayerId,
         lastRoll: f.lastRoll ? [f.lastRoll[0], f.lastRoll[1]] : null,
         shownCardId: f.shownCardId,
-        known: Object.fromEntries(Object.entries(f.known).map(([id, cards]) => [id, [...cards]])),
+        known: Object.fromEntries(
+          Object.entries(f.known).map(([id, cards]) => [id, [...cards]]),
+        ),
       })),
     };
   }
 
   /** Players who left the room during play stay away for good. */
-  private presenceOf(game: Game, playerId: PlayerId): RoomSummary["players"][number]["presence"] {
-    return game.left.includes(playerId) ? "away" : this.presence.status(game.sessionId, playerId);
+  private presenceOf(
+    game: Game,
+    playerId: PlayerId,
+  ): RoomSummary["players"][number]["presence"] {
+    return game.left.includes(playerId)
+      ? "away"
+      : this.presence.status(game.sessionId, playerId);
   }
 
   private isEliminated(play: PlayState, playerId: PlayerId): boolean {

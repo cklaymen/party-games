@@ -20,7 +20,11 @@ const DEFAULT_TTL_SECONDS = 24 * 60 * 60;
 const key = (secret: string) => new TextEncoder().encode(secret);
 
 /** Signs a member token (HS256). `ttlSeconds` defaults to 24 h. */
-export async function signGameToken(claims: GameTokenClaims, secret: string, ttlSeconds = DEFAULT_TTL_SECONDS): Promise<string> {
+export async function signGameToken(
+  claims: GameTokenClaims,
+  secret: string,
+  ttlSeconds = DEFAULT_TTL_SECONDS,
+): Promise<string> {
   const { sub, ...rest } = claims;
   const now = Math.floor(Date.now() / 1000);
   return new SignJWT(rest)
@@ -32,9 +36,14 @@ export async function signGameToken(claims: GameTokenClaims, secret: string, ttl
 }
 
 /** Verifies signature, expiry and claim shape. Throws `Error("UNAUTHORIZED")` on any failure. */
-export async function verifyGameToken(token: string, secret: string): Promise<GameTokenClaims> {
+export async function verifyGameToken(
+  token: string,
+  secret: string,
+): Promise<GameTokenClaims> {
   try {
-    const { payload } = await jwtVerify(token, key(secret), { algorithms: [ALG] });
+    const { payload } = await jwtVerify(token, key(secret), {
+      algorithms: [ALG],
+    });
     return gameTokenClaimsSchema.parse(payload);
   } catch {
     throw new Error("UNAUTHORIZED");

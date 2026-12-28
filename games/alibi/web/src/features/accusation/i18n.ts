@@ -6,7 +6,8 @@ export const accusationMessages = defineMessages({
     suspect: "Suspect",
     weapon: "Weapon",
     room: "Room",
-    warning: "If you are wrong you are out of the game, but you still have to show cards.",
+    warning:
+      "If you are wrong you are out of the game, but you still have to show cards.",
     confirm: "Confirm accusation",
     cancel: "Cancel",
   },
@@ -15,7 +16,8 @@ export const accusationMessages = defineMessages({
     suspect: "Podejrzany",
     weapon: "Broń",
     room: "Pokój",
-    warning: "Jeśli się mylisz, odpadasz z gry, ale nadal musisz pokazywać karty.",
+    warning:
+      "Jeśli się mylisz, odpadasz z gry, ale nadal musisz pokazywać karty.",
     confirm: "Potwierdź oskarżenie",
     cancel: "Anuluj",
   },

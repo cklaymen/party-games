@@ -18,7 +18,13 @@ type Props = {
 };
 
 /** One notebook cell: manual marks are full strength, automatic ones lighter. */
-export function NotebookCell({ label, mark, source, shown = false, onToggle }: Props) {
+export function NotebookCell({
+  label,
+  mark,
+  source,
+  shown = false,
+  onToggle,
+}: Props) {
   const symbol = (
     <span
       aria-hidden="true"
@@ -26,12 +32,20 @@ export function NotebookCell({ label, mark, source, shown = false, onToggle }: P
         source === "auto" ? "opacity-55" : ""
       } ${shown ? "outline-2 outline-brand-strong" : ""}`}
     >
-      {mark === "empty" ? <span className="opacity-40">·</span> : markSymbol[mark]}
+      {mark === "empty" ? (
+        <span className="opacity-40">·</span>
+      ) : (
+        markSymbol[mark]
+      )}
     </span>
   );
   if (!onToggle)
     return (
-      <span role="img" aria-label={label} className="flex h-9 items-center justify-center">
+      <span
+        role="img"
+        aria-label={label}
+        className="flex h-9 items-center justify-center"
+      >
         {symbol}
       </span>
     );

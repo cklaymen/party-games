@@ -7,7 +7,10 @@ export class AuthModule {
   public static forRoot(platformSecret: string): DynamicModule {
     return {
       module: AuthModule,
-      providers: [{ provide: PLATFORM_SECRET, useValue: platformSecret }, AuthService],
+      providers: [
+        { provide: PLATFORM_SECRET, useValue: platformSecret },
+        AuthService,
+      ],
       exports: [AuthService],
     };
   }

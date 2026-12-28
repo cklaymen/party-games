@@ -21,10 +21,17 @@ export function PublicRooms({ rooms, canJoin, onJoin }: Props) {
       <h2 id={headingId} className="m-0 text-lg font-bold">
         {t("public_rooms")}
       </h2>
-      {rooms.length === 0 ? <p className="m-0 text-sm text-muted">{t("empty")}</p> : null}
+      {rooms.length === 0 ? (
+        <p className="m-0 text-sm text-muted">{t("empty")}</p>
+      ) : null}
       <ul className="m-0 flex list-none flex-col gap-2 p-0">
         {rooms.map((room) => (
-          <RoomEntry key={room.code} room={room} canJoin={canJoin} onJoin={onJoin} />
+          <RoomEntry
+            key={room.code}
+            room={room}
+            canJoin={canJoin}
+            onJoin={onJoin}
+          />
         ))}
       </ul>
     </section>

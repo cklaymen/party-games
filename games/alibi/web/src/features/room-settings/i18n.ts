@@ -17,13 +17,15 @@ export const roomSettingsMessages = defineMessages({
     room_cards: "Face-down cards in rooms",
     auto_notes: "Automatic notes",
     info_accusation_place:
-      "An accusation is always made from a room. \"Any room\": you may stand in any room and name any room. \"The named room\": you must name the room you are standing in.",
+      'An accusation is always made from a room. "Any room": you may stand in any room and name any room. "The named room": you must name the room you are standing in.',
     info_accuse_after_suggestion:
       "On: after your suggestion is answered you may still accuse in the same turn. Off: you have to wait until your next turn.",
     info_suggest_after_staying:
       "On: if you start your turn in a room, you may suggest there without moving (before rolling). Off: you must enter a room this turn or be moved there by another player's suggestion.",
-    info_turn_time_limit: "How long one turn may last. When the time runs out the turn ends automatically. The timer pauses while a card is being shown.",
-    info_disprove_time_limit: "How long a player has to choose a card to show. When the time runs out one of their matching cards is shown at random.",
+    info_turn_time_limit:
+      "How long one turn may last. When the time runs out the turn ends automatically. The timer pauses while a card is being shown.",
+    info_disprove_time_limit:
+      "How long a player has to choose a card to show. When the time runs out one of their matching cards is shown at random.",
     info_room_cards:
       "Cards placed face down in random rooms instead of being dealt. Anyone who has stood in the room may look at its card; they are never used to disprove.",
     info_auto_notes:
@@ -50,8 +52,10 @@ export const roomSettingsMessages = defineMessages({
       "Włączone: po rozstrzygnięciu podejrzenia możesz jeszcze oskarżyć w tej samej turze. Wyłączone: musisz poczekać do następnej tury.",
     info_suggest_after_staying:
       "Włączone: jeśli zaczynasz turę w pokoju, możesz w nim rzucić podejrzenie bez ruchu (przed rzutem). Wyłączone: musisz wejść do pokoju w tej turze albo zostać do niego przeniesiony podejrzeniem innego gracza.",
-    info_turn_time_limit: "Ile może trwać jedna tura. Po upływie czasu tura kończy się sama. Zegar stoi, gdy ktoś wybiera kartę do pokazania.",
-    info_disprove_time_limit: "Ile czasu gracz ma na wybór karty do pokazania. Po upływie czasu pokazywana jest losowa z jego pasujących kart.",
+    info_turn_time_limit:
+      "Ile może trwać jedna tura. Po upływie czasu tura kończy się sama. Zegar stoi, gdy ktoś wybiera kartę do pokazania.",
+    info_disprove_time_limit:
+      "Ile czasu gracz ma na wybór karty do pokazania. Po upływie czasu pokazywana jest losowa z jego pasujących kart.",
     info_room_cards:
       "Karty kładzione zakryte w losowych pokojach zamiast rozdania. Każdy, kto stał w pokoju, może obejrzeć jego kartę; nie służą do obalania podejrzeń.",
     info_auto_notes:

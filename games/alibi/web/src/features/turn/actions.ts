@@ -1,5 +1,9 @@
 import type { ActionId } from "@mystery-game/contracts";
-import { EndTurnAction, PassageAction, RollAction } from "./components/basic.js";
+import {
+  EndTurnAction,
+  PassageAction,
+  RollAction,
+} from "./components/basic.js";
 import { AccuseAction, SuggestAction } from "./components/dialogs.js";
 import type { TurnAction } from "./types.js";
 

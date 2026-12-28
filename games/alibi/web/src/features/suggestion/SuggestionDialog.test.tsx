@@ -23,17 +23,32 @@ describe("card picker annotations", () => {
     expect(within(green).queryByTitle(/^Notes:/)).toBeNull();
 
     const notebook = screen.getByRole("region", { name: "Cards" });
-    await userEvent.click(within(notebook).getByRole("button", { name: "Mr. Green – Overall – empty (automatic)" }));
-    await userEvent.click(within(notebook).getByRole("button", { name: "Mr. Green – Overall – has (manual)" }));
+    await userEvent.click(
+      within(notebook).getByRole("button", {
+        name: "Mr. Green – Overall – empty (automatic)",
+      }),
+    );
+    await userEvent.click(
+      within(notebook).getByRole("button", {
+        name: "Mr. Green – Overall – has (manual)",
+      }),
+    );
     expect(within(green).getByTitle("Notes: not")).toHaveTextContent("✗");
-    await userEvent.click(within(notebook).getByRole("button", { name: "Mr. Green – Overall – not (manual)" }));
+    await userEvent.click(
+      within(notebook).getByRole("button", {
+        name: "Mr. Green – Overall – not (manual)",
+      }),
+    );
     expect(within(green).getByTitle("Notes: maybe")).toHaveTextContent("?");
   });
 
-  it("suggestion: shows \"In your hand\" for the room when I hold it", () => {
-    renderWithGame(<SuggestionDialog room="kitchen" onSubmit={vi.fn()} onClose={vi.fn()} />, {
-      me: { ...testMe, hand: ["red", "kitchen"] },
-    });
+  it('suggestion: shows "In your hand" for the room when I hold it', () => {
+    renderWithGame(
+      <SuggestionDialog room="kitchen" onSubmit={vi.fn()} onClose={vi.fn()} />,
+      {
+        me: { ...testMe, hand: ["red", "kitchen"] },
+      },
+    );
     const dialog = screen.getByRole("dialog", { name: "Make a suggestion" });
     expect(within(dialog).getAllByText("In your hand")).toHaveLength(2); // Ms. Red + the room
   });
@@ -47,18 +62,26 @@ describe("card picker annotations", () => {
     );
     const dialog = screen.getByRole("dialog", { name: "Make a suggestion" });
     expect(within(dialog).getAllByTitle(/^Notes:/)).toHaveLength(2); // Ms. Red, Rope
-    await userEvent.click(screen.getByRole("button", { name: "Hall – Overall – empty (automatic)" }));
+    await userEvent.click(
+      screen.getByRole("button", {
+        name: "Hall – Overall – empty (automatic)",
+      }),
+    );
     expect(within(dialog).getAllByTitle(/^Notes:/)).toHaveLength(3);
   });
 
   it("accusation: annotates all three groups", () => {
     renderWithGame(<AccusationDialog onSubmit={vi.fn()} onClose={vi.fn()} />);
     const dialog = screen.getByRole("dialog", { name: "Make an accusation" });
-    const rope = within(within(dialog).getByRole("radiogroup", { name: "Weapon" })).getByRole("radio", {
+    const rope = within(
+      within(dialog).getByRole("radiogroup", { name: "Weapon" }),
+    ).getByRole("radio", {
       name: "Rope",
     });
     expect(within(rope).getByText("In your hand")).toBeInTheDocument();
-    const hall = within(within(dialog).getByRole("radiogroup", { name: "Room" })).getByRole("radio", {
+    const hall = within(
+      within(dialog).getByRole("radiogroup", { name: "Room" }),
+    ).getByRole("radio", {
       name: "Hall",
     });
     expect(within(hall).queryByText("In your hand")).toBeNull();

@@ -2,7 +2,12 @@ import { SECRET_PASSAGES } from "../board/layout.js";
 import { requireActivePlayer, type TurnContext } from "../shared/guards.js";
 import { sameLocation, withEvents, withPlay } from "../shared/play.js";
 import { randomInt } from "../shared/random.js";
-import { fail, ok, type GameErrorCode, type GameResult } from "../shared/result.js";
+import {
+  fail,
+  ok,
+  type GameErrorCode,
+  type GameResult,
+} from "../shared/result.js";
 import type { Game, Location, PlayerId, Rng, RoomId } from "../shared/types.js";
 import { reachableLocations } from "./reachable.js";
 
@@ -20,7 +25,9 @@ export function rollError(ctx: TurnContext): GameErrorCode | null {
 }
 
 /** Command-specific guard for the secret passage; returns the target room. */
-export function passageTarget(ctx: TurnContext): { code: GameErrorCode } | { to: RoomId; from: RoomId } {
+export function passageTarget(
+  ctx: TurnContext,
+): { code: GameErrorCode } | { to: RoomId; from: RoomId } {
   const err = rollError(ctx);
   if (err) return { code: err };
   const from = ctx.location.kind === "room" ? ctx.location.roomId : null;
@@ -32,7 +39,12 @@ export function passageTarget(ctx: TurnContext): { code: GameErrorCode } | { to:
 function reachableIn(ctx: TurnContext): Location[] {
   const { turn, play } = ctx;
   if (!turn.dice || turn.hasMoved || turn.hasSuggested) return [];
-  return reachableLocations(play.pawns, ctx.character, turn.dice[0] + turn.dice[1], turn.leftRoom);
+  return reachableLocations(
+    play.pawns,
+    ctx.character,
+    turn.dice[0] + turn.dice[1],
+    turn.leftRoom,
+  );
 }
 
 export function rollDice(game: Game, playerId: PlayerId, rng: Rng): GameResult {
@@ -40,14 +52,27 @@ export function rollDice(game: Game, playerId: PlayerId, rng: Rng): GameResult {
   if (!g.ok) return fail(g.code);
   const err = rollError(g.value);
   if (err) return fail(err);
-  const dice: readonly [number, number] = [randomInt(rng, 6) + 1, randomInt(rng, 6) + 1];
+  const dice: readonly [number, number] = [
+    randomInt(rng, 6) + 1,
+    randomInt(rng, 6) + 1,
+  ];
   const play = g.value.play;
   return ok(
-    withPlay(game, withEvents({ ...play, turn: { ...play.turn, dice } }, { type: "rolled", playerId, dice })),
+    withPlay(
+      game,
+      withEvents(
+        { ...play, turn: { ...play.turn, dice } },
+        { type: "rolled", playerId, dice },
+      ),
+    ),
   );
 }
 
-export function movePawn(game: Game, playerId: PlayerId, to: Location): GameResult {
+export function movePawn(
+  game: Game,
+  playerId: PlayerId,
+  to: Location,
+): GameResult {
   const g = requireActivePlayer(game, playerId);
   if (!g.ok) return fail(g.code);
   const ctx = g.value;
@@ -67,7 +92,8 @@ export function movePawn(game: Game, playerId: PlayerId, to: Location): GameResu
           turn: {
             ...turn,
             hasMoved: true,
-            leftRoom: location.kind === "room" ? location.roomId : turn.leftRoom,
+            leftRoom:
+              location.kind === "room" ? location.roomId : turn.leftRoom,
             suggestionRoom: target.kind === "room" ? target.roomId : null,
           },
         },
@@ -89,8 +115,16 @@ export function useSecretPassage(game: Game, playerId: PlayerId): GameResult {
       withEvents(
         {
           ...play,
-          pawns: { ...play.pawns, [g.value.character]: { kind: "room", roomId: target.to } },
-          turn: { ...turn, hasMoved: true, leftRoom: target.from, suggestionRoom: target.to },
+          pawns: {
+            ...play.pawns,
+            [g.value.character]: { kind: "room", roomId: target.to },
+          },
+          turn: {
+            ...turn,
+            hasMoved: true,
+            leftRoom: target.from,
+            suggestionRoom: target.to,
+          },
         },
         { type: "passage_used", playerId, from: target.from, to: target.to },
       ),

@@ -15,9 +15,23 @@ import {
 } from "../src/index.js";
 import { accusationError } from "../src/accusation/index.js";
 import { requireActivePlayer } from "../src/shared/guards.js";
-import { cell, codeOf, diceRng, pid, play, room, started, unwrap, withState } from "./helpers.js";
+import {
+  cell,
+  codeOf,
+  diceRng,
+  pid,
+  play,
+  room,
+  started,
+  unwrap,
+  withState,
+} from "./helpers.js";
 
-const envelope = { suspect: "yellow", weapon: "wrench", room: "study" } as const;
+const envelope = {
+  suspect: "yellow",
+  weapon: "wrench",
+  room: "study",
+} as const;
 const wrong = { suspect: "purple", weapon: "rope", room: "hall" } as const;
 const RED = pid("red");
 const GREEN = pid("green");
@@ -32,7 +46,9 @@ const game = (chars: CharacterId[]): Game =>
 
 describe("makeAccusation", () => {
   it("correct accusation before rolling wins", () => {
-    const g = unwrap(makeAccusation(game(["red", "green", "blue"]), RED, envelope));
+    const g = unwrap(
+      makeAccusation(game(["red", "green", "blue"]), RED, envelope),
+    );
     const p = play(g);
     expect(g.phase).toBe("FINISHED");
     expect(p.winner).toEqual({ playerId: RED, reason: "ACCUSATION" });
@@ -43,8 +59,12 @@ describe("makeAccusation", () => {
   });
 
   it("any room may be named, even one the pawn is not in", () => {
-    const g = withState(game(["red", "green"]), { pawns: { red: room("kitchen") } });
-    expect(play(unwrap(makeAccusation(g, RED, envelope))).winner?.playerId).toBe(RED);
+    const g = withState(game(["red", "green"]), {
+      pawns: { red: room("kitchen") },
+    });
+    expect(
+      play(unwrap(makeAccusation(g, RED, envelope))).winner?.playerId,
+    ).toBe(RED);
   });
 
   it("wrong accusation eliminates and passes the turn; pawn stays", () => {
@@ -92,7 +112,10 @@ describe("makeAccusation", () => {
     g = unwrap(makeAccusation(g, pid("purple"), wrong));
     expect(g.phase).toBe("FINISHED");
     expect(play(g).eliminated).toEqual([RED, BLUE, pid("purple")]);
-    expect(play(g).winner).toEqual({ playerId: GREEN, reason: "LAST_STANDING" });
+    expect(play(g).winner).toEqual({
+      playerId: GREEN,
+      reason: "LAST_STANDING",
+    });
   });
 
   it("allowed after moving and after a resolved suggestion", () => {
@@ -106,17 +129,24 @@ describe("makeAccusation", () => {
     g = unwrap(makeSuggestion(g, RED, "purple", "rope"));
     expect(codeOf(makeAccusation(g, RED, envelope))).toBe("DISPROVE_PENDING");
     g = unwrap(disprove(g, GREEN, "rope"));
-    expect(play(unwrap(makeAccusation(g, RED, envelope))).winner?.reason).toBe("ACCUSATION");
+    expect(play(unwrap(makeAccusation(g, RED, envelope))).winner?.reason).toBe(
+      "ACCUSATION",
+    );
   });
 
   it("only on your own turn", () => {
-    expect(codeOf(makeAccusation(game(["red", "green"]), GREEN, envelope))).toBe("NOT_YOUR_TURN");
+    expect(
+      codeOf(makeAccusation(game(["red", "green"]), GREEN, envelope)),
+    ).toBe("NOT_YOUR_TURN");
   });
 
   it("after FINISHED every command is rejected", () => {
-    const g = withState(unwrap(makeAccusation(game(["red", "green"]), RED, envelope)), {
-      pawns: { red: room("kitchen") },
-    });
+    const g = withState(
+      unwrap(makeAccusation(game(["red", "green"]), RED, envelope)),
+      {
+        pawns: { red: room("kitchen") },
+      },
+    );
     const c = "GAME_NOT_IN_PROGRESS";
     expect(codeOf(rollDice(g, RED, diceRng(1, 1)))).toBe(c);
     expect(codeOf(movePawn(g, RED, room("hall")))).toBe(c);
@@ -136,8 +166,10 @@ const withSettings = (g: Game, s: Partial<RoomSettings>): Game => ({
   settings: { ...g.settings, ...s },
 });
 /** Red on its corridor start cell. */
-const onCorridor = (): Game => withState(started(["red", "green"]), { envelope });
-const inLounge = (): Game => withState(game(["red", "green"]), { pawns: { red: room("lounge") } });
+const onCorridor = (): Game =>
+  withState(started(["red", "green"]), { envelope });
+const inLounge = (): Game =>
+  withState(game(["red", "green"]), { pawns: { red: room("lounge") } });
 const ctxOf = (g: Game) => {
   const r = requireActivePlayer(g, RED);
   if (!r.ok) throw new Error(r.code);
@@ -147,7 +179,9 @@ const ctxOf = (g: Game) => {
 describe("accusation place and timing (house rules)", () => {
   it("accusing from a corridor fails NOT_IN_ROOM", () => {
     expect(play(onCorridor()).pawns.red.kind).toBe("cell");
-    expect(codeOf(makeAccusation(onCorridor(), RED, envelope))).toBe("NOT_IN_ROOM");
+    expect(codeOf(makeAccusation(onCorridor(), RED, envelope))).toBe(
+      "NOT_IN_ROOM",
+    );
   });
 
   it("accusing from a corridor after moving there fails NOT_IN_ROOM", () => {
@@ -157,7 +191,9 @@ describe("accusation place and timing (house rules)", () => {
   });
 
   it("any_room: accusing from any room naming another room is allowed", () => {
-    expect(play(unwrap(makeAccusation(inLounge(), RED, envelope))).winner?.playerId).toBe(RED);
+    expect(
+      play(unwrap(makeAccusation(inLounge(), RED, envelope))).winner?.playerId,
+    ).toBe(RED);
   });
 
   it("named_room: naming another room fails WRONG_ROOM", () => {
@@ -170,27 +206,46 @@ describe("accusation place and timing (house rules)", () => {
     const g = withSettings(withState(inLounge(), { envelope: accusation }), {
       accusationPlace: "named_room",
     });
-    expect(play(unwrap(makeAccusation(g, RED, accusation))).winner?.playerId).toBe(RED);
+    expect(
+      play(unwrap(makeAccusation(g, RED, accusation))).winner?.playerId,
+    ).toBe(RED);
   });
 
   it("accuse after suggestion allowed by default", () => {
     const g = withState(inLounge(), { turn: { hasSuggested: true } });
-    expect(play(unwrap(makeAccusation(g, RED, envelope))).winner?.playerId).toBe(RED);
+    expect(
+      play(unwrap(makeAccusation(g, RED, envelope))).winner?.playerId,
+    ).toBe(RED);
   });
 
   it("disabled option: after suggestion fails ACCUSE_AFTER_SUGGESTION_DISABLED, before suggestion allowed", () => {
     const off = withSettings(inLounge(), { accuseAfterSuggestion: false });
     const suggested = withState(off, { turn: { hasSuggested: true } });
-    expect(codeOf(makeAccusation(suggested, RED, envelope))).toBe("ACCUSE_AFTER_SUGGESTION_DISABLED");
-    expect(play(unwrap(makeAccusation(off, RED, envelope))).winner?.playerId).toBe(RED);
+    expect(codeOf(makeAccusation(suggested, RED, envelope))).toBe(
+      "ACCUSE_AFTER_SUGGESTION_DISABLED",
+    );
+    expect(
+      play(unwrap(makeAccusation(off, RED, envelope))).winner?.playerId,
+    ).toBe(RED);
   });
 
   it("error order: NOT_IN_ROOM → ACCUSE_AFTER_SUGGESTION_DISABLED → WRONG_ROOM", () => {
-    const strict = { accuseAfterSuggestion: false, accusationPlace: "named_room" } as const;
-    const corridor = withSettings(withState(onCorridor(), { turn: { hasSuggested: true } }), strict);
+    const strict = {
+      accuseAfterSuggestion: false,
+      accusationPlace: "named_room",
+    } as const;
+    const corridor = withSettings(
+      withState(onCorridor(), { turn: { hasSuggested: true } }),
+      strict,
+    );
     expect(codeOf(makeAccusation(corridor, RED, envelope))).toBe("NOT_IN_ROOM");
-    const suggested = withSettings(withState(inLounge(), { turn: { hasSuggested: true } }), strict);
-    expect(codeOf(makeAccusation(suggested, RED, envelope))).toBe("ACCUSE_AFTER_SUGGESTION_DISABLED");
+    const suggested = withSettings(
+      withState(inLounge(), { turn: { hasSuggested: true } }),
+      strict,
+    );
+    expect(codeOf(makeAccusation(suggested, RED, envelope))).toBe(
+      "ACCUSE_AFTER_SUGGESTION_DISABLED",
+    );
   });
 
   it("accusationError checks the room only when an accusation is given", () => {
@@ -199,15 +254,20 @@ describe("accusation place and timing (house rules)", () => {
     const named = withSettings(inLounge(), { accusationPlace: "named_room" });
     expect(accusationError(ctxOf(named))).toBeNull();
     expect(accusationError(ctxOf(named), envelope)).toBe("WRONG_ROOM");
-    expect(accusationError(ctxOf(named), { ...envelope, room: "lounge" })).toBeNull();
+    expect(
+      accusationError(ctxOf(named), { ...envelope, room: "lounge" }),
+    ).toBeNull();
   });
 
   it("availableActions omits accuse on a corridor and after suggestion when disabled", () => {
     expect(availableActions(onCorridor(), RED)).toEqual(["roll", "end_turn"]);
     expect(availableActions(inLounge(), RED)).toContain("accuse");
-    const off = withSettings(withState(inLounge(), { turn: { hasSuggested: true } }), {
-      accuseAfterSuggestion: false,
-    });
+    const off = withSettings(
+      withState(inLounge(), { turn: { hasSuggested: true } }),
+      {
+        accuseAfterSuggestion: false,
+      },
+    );
     expect(availableActions(off, RED)).not.toContain("accuse");
     expect(availableActions(off, RED)).toContain("end_turn");
     const on = withState(inLounge(), { turn: { hasSuggested: true } });

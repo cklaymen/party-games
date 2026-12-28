@@ -21,7 +21,9 @@ export function ScreenLayout({ header, footer, top = false, children }: Props) {
       }`}
     >
       {header ? <header>{header}</header> : null}
-      <div className={`flex min-w-0 flex-col gap-4.25 ${top ? (header ? "pt-4" : "") : "mt-auto pt-6"}`}>
+      <div
+        className={`flex min-w-0 flex-col gap-4.25 ${top ? (header ? "pt-4" : "") : "mt-auto pt-6"}`}
+      >
         {children}
       </div>
       {footer ? <footer className="pt-4 text-center">{footer}</footer> : null}

@@ -27,7 +27,11 @@ export function CardSelectGrid<T extends CardId>({
 }: Props<T>) {
   const t = useT(cardMessages);
   return (
-    <div role="radiogroup" aria-label={label} className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+    <div
+      role="radiogroup"
+      aria-label={label}
+      className="grid grid-cols-2 gap-2 sm:grid-cols-3"
+    >
       {options.map((id) => {
         const note = annotate?.(id);
         return (

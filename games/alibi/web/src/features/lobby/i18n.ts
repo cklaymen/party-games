@@ -9,7 +9,8 @@ export const lobbyMessages = defineMessages({
     give_up_seat: "Give up my seat",
     start_game: "Start game",
     waiting_for_host: "Waiting for host",
-    start_hint: "At least 2 players are needed and everyone must choose a character.",
+    start_hint:
+      "At least 2 players are needed and everyone must choose a character.",
     reconnecting: "Reconnecting…",
     offline: "offline",
     remove: "Remove {name}",

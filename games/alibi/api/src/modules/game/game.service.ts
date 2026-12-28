@@ -11,10 +11,16 @@ import { AppError } from "../../shared/app-error.js";
 import { parseOrThrow } from "../../shared/validation.js";
 import { TurnClock, type TimerKind } from "./clock/turn-clock.js";
 import type { CommandDeps, CommandHandler } from "./commands/index.js";
-import { CONNECTION_CONTROL, type ConnectionControl } from "./notifier/game.notifier.js";
+import {
+  CONNECTION_CONTROL,
+  type ConnectionControl,
+} from "./notifier/game.notifier.js";
 import { StatePublisher } from "./notifier/state.publisher.js";
 import { PresenceStore } from "./presence.store.js";
-import { GAME_REPOSITORY, type GameRepository } from "./repository/game.repository.js";
+import {
+  GAME_REPOSITORY,
+  type GameRepository,
+} from "./repository/game.repository.js";
 import { DiceQueue, RNG_FACTORY, type RngFactory } from "./rng.js";
 
 /**
@@ -58,7 +64,8 @@ export class GameService {
   ): void {
     const payload = parseOrThrow(handler.schema, rawPayload);
     const game = this.load(sessionId);
-    if (!handler.allowSpectator && !isPlayer) throw new AppError("NOT_A_PLAYER");
+    if (!handler.allowSpectator && !isPlayer)
+      throw new AppError("NOT_A_PLAYER");
     const result = handler.execute(game, playerId, payload, this.deps);
     if (!result.ok) throw new AppError(result.code);
     if (result.game !== game) this.commit(result.game);
@@ -68,10 +75,16 @@ export class GameService {
   public commit(game: Game): void {
     const settled =
       game.phase === "IN_PROGRESS"
-        ? resolveAway(game, this.presence.away(game.sessionId), this.deps.newRng())
+        ? resolveAway(
+            game,
+            this.presence.away(game.sessionId),
+            this.deps.newRng(),
+          )
         : game;
     this.games.save(settled);
-    this.clock.sync(settled, (kind, key) => this.timeout(settled.sessionId, kind, key));
+    this.clock.sync(settled, (kind, key) =>
+      this.timeout(settled.sessionId, kind, key),
+    );
     this.publisher.publish(settled);
   }
 

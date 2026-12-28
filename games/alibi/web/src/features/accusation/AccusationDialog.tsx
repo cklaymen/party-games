@@ -11,7 +11,11 @@ import {
 } from "@mystery-game/game";
 import { CardSelectGrid } from "../cards/index.js";
 import { useCardAnnotations } from "../suggestion/index.js";
-import { ModalDialog, primaryButtonClass, secondaryButtonClass } from "@party-games/ui";
+import {
+  ModalDialog,
+  primaryButtonClass,
+  secondaryButtonClass,
+} from "@party-games/ui";
 import { useT } from "@party-games/ui";
 import { accusationMessages } from "./i18n.js";
 
@@ -24,7 +28,13 @@ type Props = {
   lockedRoom?: RoomId | undefined;
 };
 
-export function AccusationDialog({ onSubmit, onClose, busy = false, error = null, lockedRoom }: Props) {
+export function AccusationDialog({
+  onSubmit,
+  onClose,
+  busy = false,
+  error = null,
+  lockedRoom,
+}: Props) {
   const t = useT(accusationMessages);
   const annotate = useCardAnnotations();
   const [suspect, setSuspect] = useState<CharacterId | null>(null);
@@ -37,14 +47,20 @@ export function AccusationDialog({ onSubmit, onClose, busy = false, error = null
       onClose={onClose}
       footer={
         <>
-          <button type="button" className={secondaryButtonClass} onClick={onClose}>
+          <button
+            type="button"
+            className={secondaryButtonClass}
+            onClick={onClose}
+          >
             {t("cancel")}
           </button>
           <button
             type="button"
             className={primaryButtonClass}
             disabled={!suspect || !weapon || !room || busy}
-            onClick={() => suspect && weapon && room && onSubmit({ suspect, weapon, room })}
+            onClick={() =>
+              suspect && weapon && room && onSubmit({ suspect, weapon, room })
+            }
           >
             {t("confirm")}
           </button>
@@ -56,10 +72,22 @@ export function AccusationDialog({ onSubmit, onClose, busy = false, error = null
         {t("warning")}
       </p>
       <Group title={t("suspect")}>
-        <CardSelectGrid label={t("suspect")} options={characterIds} value={suspect} onChange={setSuspect} annotate={annotate} />
+        <CardSelectGrid
+          label={t("suspect")}
+          options={characterIds}
+          value={suspect}
+          onChange={setSuspect}
+          annotate={annotate}
+        />
       </Group>
       <Group title={t("weapon")}>
-        <CardSelectGrid label={t("weapon")} options={weaponIds} value={weapon} onChange={setWeapon} annotate={annotate} />
+        <CardSelectGrid
+          label={t("weapon")}
+          options={weaponIds}
+          value={weapon}
+          onChange={setWeapon}
+          annotate={annotate}
+        />
       </Group>
       <Group title={t("room")}>
         <CardSelectGrid

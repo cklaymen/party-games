@@ -1,4 +1,8 @@
-import { GAMES, type MemberSummary, type RoomSummary } from "@party-games/platform-contracts";
+import {
+  GAMES,
+  type MemberSummary,
+  type RoomSummary,
+} from "@party-games/platform-contracts";
 import { useT } from "@party-games/ui";
 import { roomMessages } from "./i18n.js";
 import { PlayerRow } from "./PlayerRow.js";
@@ -29,7 +33,14 @@ export function PlayerList({ room, myId, onKick, busy = false }: Props) {
 
 type GroupProps = Props & { title: string; members: readonly MemberSummary[] };
 
-export function MemberGroup({ title, members, room, myId, onKick, busy = false }: GroupProps) {
+export function MemberGroup({
+  title,
+  members,
+  room,
+  myId,
+  onKick,
+  busy = false,
+}: GroupProps) {
   return (
     <div>
       <h3 className="m-0 text-sm font-bold text-muted">{title}</h3>
@@ -40,7 +51,9 @@ export function MemberGroup({ title, members, room, myId, onKick, busy = false }
             player={member}
             isMe={member.id === myId}
             isHost={member.id === room.hostId}
-            onKick={onKick && member.id !== myId ? () => onKick(member.id) : undefined}
+            onKick={
+              onKick && member.id !== myId ? () => onKick(member.id) : undefined
+            }
             kickDisabled={busy}
           />
         ))}

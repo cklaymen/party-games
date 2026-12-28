@@ -2,7 +2,16 @@ import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import { io } from "socket.io-client";
 import type { PublicRoom } from "@party-games/platform-contracts";
 import { PUBLIC_ROOMS_THROTTLE_MS } from "../src/modules/public-rooms/index.js";
-import { createRoom, FakeTime, join, settle, startApp, waitFor, type Client, type TestApp } from "./helpers.js";
+import {
+  createRoom,
+  FakeTime,
+  join,
+  settle,
+  startApp,
+  waitFor,
+  type Client,
+  type TestApp,
+} from "./helpers.js";
 
 let app: TestApp;
 const time = new FakeTime();
@@ -18,8 +27,15 @@ afterAll(async () => {
   await app.close();
 });
 
-async function watchRooms(): Promise<{ lists: PublicRoom[][]; entry(code: string): PublicRoom | undefined }> {
-  const socket = io(`${app.url}/rooms`, { transports: ["websocket"], forceNew: true, reconnection: false });
+async function watchRooms(): Promise<{
+  lists: PublicRoom[][];
+  entry(code: string): PublicRoom | undefined;
+}> {
+  const socket = io(`${app.url}/rooms`, {
+    transports: ["websocket"],
+    forceNew: true,
+    reconnection: false,
+  });
   open.push(socket);
   const lists: PublicRoom[][] = [];
   socket.on("rooms:list", (list: PublicRoom[]) => lists.push(list));
@@ -33,10 +49,15 @@ async function flush(): Promise<void> {
   await settle();
 }
 
-async function room(names: string[], visibility: "public" | "private"): Promise<{ code: string; clients: Client[] }> {
+async function room(
+  names: string[],
+  visibility: "public" | "private",
+): Promise<{ code: string; clients: Client[] }> {
   const created = await createRoom(app, names);
   open.push(...created.clients.map((c) => c.socket));
-  expect(await created.clients[0]!.send("room:settings", { visibility })).toEqual({ ok: true });
+  expect(
+    await created.clients[0]!.send("room:settings", { visibility }),
+  ).toEqual({ ok: true });
   return created;
 }
 
@@ -66,11 +87,18 @@ describe("public rooms (/rooms namespace)", () => {
     await flush();
     expect(watcher.entry(pub.code)?.playerCount).toBe(1);
 
-    expect(await pub.clients[0]!.send("room:change_game")).toEqual({ ok: true });
+    expect(await pub.clients[0]!.send("room:change_game")).toEqual({
+      ok: true,
+    });
     await flush();
-    expect(watcher.entry(pub.code)).toMatchObject({ game: null, maxPlayers: null });
+    expect(watcher.entry(pub.code)).toMatchObject({
+      game: null,
+      maxPlayers: null,
+    });
 
-    expect(await pub.clients[0]!.send("room:settings", { visibility: "private" })).toEqual({ ok: true });
+    expect(
+      await pub.clients[0]!.send("room:settings", { visibility: "private" }),
+    ).toEqual({ ok: true });
     await flush();
     expect(watcher.entry(pub.code)).toBeUndefined();
   });

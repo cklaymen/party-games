@@ -17,12 +17,18 @@ export interface CommandHandler<S extends z.ZodType = z.ZodType> {
   readonly schema: S;
   /** Spectators (incl. a spectating host) may send this command too (otherwise NOT_A_PLAYER). */
   readonly allowSpectator?: true;
-  execute(game: Game, playerId: PlayerId, payload: z.output<S>, deps: CommandDeps): GameResult;
+  execute(
+    game: Game,
+    playerId: PlayerId,
+    payload: z.output<S>,
+    deps: CommandDeps,
+  ): GameResult;
 }
 
 /** Type-checks a handler against its own schema and erases it for the registry. */
-export const defineCommand = <S extends z.ZodType>(handler: CommandHandler<S>): CommandHandler =>
-  handler as unknown as CommandHandler;
+export const defineCommand = <S extends z.ZodType>(
+  handler: CommandHandler<S>,
+): CommandHandler => handler as unknown as CommandHandler;
 
 /** Payload of commands without arguments (`{}` or omitted). */
 export const emptyPayloadSchema = z.object({}).optional();

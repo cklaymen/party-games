@@ -15,7 +15,9 @@ export function useJoinRoom() {
     try {
       const response = await request();
       const { players, spectators } = response.room;
-      const me = [...players, ...spectators].find((p) => p.id === response.session.playerId);
+      const me = [...players, ...spectators].find(
+        (p) => p.id === response.session.playerId,
+      );
       if (me) saveNickname(me.name);
       begin(response);
     } catch (error) {

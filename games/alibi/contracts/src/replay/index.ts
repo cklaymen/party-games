@@ -1,5 +1,10 @@
 import { z } from "zod";
-import { cardIdSchema, characterIdSchema, roomIdSchema, weaponIdSchema } from "../ids.js";
+import {
+  cardIdSchema,
+  characterIdSchema,
+  roomIdSchema,
+  weaponIdSchema,
+} from "../ids.js";
 import {
   diceSchema,
   locationSchema,
@@ -9,8 +14,12 @@ import {
 
 /** Board state after one step of a finished game (frame 0 = start, frame n = after events[n - 1]). */
 export const replayFrameSchema = z.object({
-  pawns: z.array(z.object({ characterId: characterIdSchema, location: locationSchema })),
-  weapons: z.array(z.object({ weaponId: weaponIdSchema, roomId: roomIdSchema })),
+  pawns: z.array(
+    z.object({ characterId: characterIdSchema, location: locationSchema }),
+  ),
+  weapons: z.array(
+    z.object({ weaponId: weaponIdSchema, roomId: roomIdSchema }),
+  ),
   eliminated: z.array(z.string()),
   /** Player whose turn it is after this step; null before `game_started`. */
   activePlayerId: z.string().nullable(),

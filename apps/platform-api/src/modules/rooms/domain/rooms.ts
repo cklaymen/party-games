@@ -28,7 +28,8 @@ export interface Room {
   readonly settings: RoomSettings;
 }
 
-export type RoomResult = { ok: true; room: Room } | { ok: false; code: ErrorCode };
+export type RoomResult =
+  { ok: true; room: Room } | { ok: false; code: ErrorCode };
 
 const ok = (room: Room): RoomResult => ({ ok: true, room });
 const fail = (code: ErrorCode): RoomResult => ({ ok: false, code });
@@ -36,19 +37,40 @@ const fail = (code: ErrorCode): RoomResult => ({ ok: false, code });
 const normalize = (name: string) => name.trim().toLocaleLowerCase();
 const members = (room: Room) => [...room.players, ...room.spectators];
 
-export const isSpectator = (room: Room, id: string): boolean => room.spectators.some((s) => s.id === id);
-export const isMember = (room: Room, id: string): boolean => members(room).some((m) => m.id === id);
-export const isEmpty = (room: Room): boolean => room.players.length === 0 && room.spectators.length === 0;
-export const findMember = (room: Room, id: string): Member | undefined => members(room).find((m) => m.id === id);
+export const isSpectator = (room: Room, id: string): boolean =>
+  room.spectators.some((s) => s.id === id);
+export const isMember = (room: Room, id: string): boolean =>
+  members(room).some((m) => m.id === id);
+export const isEmpty = (room: Room): boolean =>
+  room.players.length === 0 && room.spectators.length === 0;
+export const findMember = (room: Room, id: string): Member | undefined =>
+  members(room).find((m) => m.id === id);
 
 /** True if another member (player or spectator) already uses `name` (case-insensitive, trimmed). */
-export function isNameTaken(room: Room, name: string, exceptId?: string): boolean {
-  return members(room).some((m) => m.id !== exceptId && normalize(m.name) === normalize(name));
+export function isNameTaken(
+  room: Room,
+  name: string,
+  exceptId?: string,
+): boolean {
+  return members(room).some(
+    (m) => m.id !== exceptId && normalize(m.name) === normalize(name),
+  );
 }
 
 /** New room with the host as the only member, a spectator (players are chosen in the game). */
-export function createRoom(code: string, host: Member, game: GameId | null): Room {
-  return { code, hostId: host.id, game, players: [], spectators: [host], settings: DEFAULT_ROOM_SETTINGS };
+export function createRoom(
+  code: string,
+  host: Member,
+  game: GameId | null,
+): Room {
+  return {
+    code,
+    hostId: host.id,
+    game,
+    players: [],
+    spectators: [host],
+    settings: DEFAULT_ROOM_SETTINGS,
+  };
 }
 
 /**
@@ -63,7 +85,11 @@ export function joinRoom(room: Room, member: Member): RoomResult {
 }
 
 /** Moves a member between players and spectators (host stays host). Same role = unchanged. PLAYER_NOT_FOUND */
-export function setRole(room: Room, memberId: string, role: MemberRole): RoomResult {
+export function setRole(
+  room: Room,
+  memberId: string,
+  role: MemberRole,
+): RoomResult {
   const member = findMember(room, memberId);
   if (!member) return fail("PLAYER_NOT_FOUND");
   if (isSpectator(room, memberId) === (role === "spectator")) return ok(room);
@@ -75,12 +101,21 @@ export function setRole(room: Room, memberId: string, role: MemberRole): RoomRes
 }
 
 /** Any member. PLAYER_NOT_FOUND | NAME_TAKEN */
-export function renameMember(room: Room, memberId: string, name: string): RoomResult {
+export function renameMember(
+  room: Room,
+  memberId: string,
+  name: string,
+): RoomResult {
   if (!isMember(room, memberId)) return fail("PLAYER_NOT_FOUND");
   const trimmed = name.trim();
   if (isNameTaken(room, trimmed, memberId)) return fail("NAME_TAKEN");
-  const rename = (m: Member) => (m.id === memberId ? { ...m, name: trimmed } : m);
-  return ok({ ...room, players: room.players.map(rename), spectators: room.spectators.map(rename) });
+  const rename = (m: Member) =>
+    m.id === memberId ? { ...m, name: trimmed } : m;
+  return ok({
+    ...room,
+    players: room.players.map(rename),
+    spectators: room.spectators.map(rename),
+  });
 }
 
 /**
@@ -90,7 +125,9 @@ export function renameMember(room: Room, memberId: string, name: string): RoomRe
 export function removeMember(room: Room, memberId: string): RoomResult {
   if (!isMember(room, memberId)) return fail("PLAYER_NOT_FOUND");
   const hostId =
-    room.hostId === memberId ? (members(room).find((m) => m.id !== memberId)?.id ?? room.hostId) : room.hostId;
+    room.hostId === memberId
+      ? (members(room).find((m) => m.id !== memberId)?.id ?? room.hostId)
+      : room.hostId;
   return ok({
     ...room,
     hostId,
@@ -100,18 +137,30 @@ export function removeMember(room: Room, memberId: string): RoomResult {
 }
 
 /** Host removes another member. NOT_HOST | CANNOT_KICK_SELF | PLAYER_NOT_FOUND */
-export function kickMember(room: Room, byId: string, targetId: string): RoomResult {
+export function kickMember(
+  room: Room,
+  byId: string,
+  targetId: string,
+): RoomResult {
   if (byId !== room.hostId) return fail("NOT_HOST");
   if (byId === targetId) return fail("CANNOT_KICK_SELF");
   return removeMember(room, targetId);
 }
 
 /** Host only, any time; omitted fields keep their value. NOT_HOST | INVALID_SETTINGS */
-export function updateSettings(room: Room, byId: string, patch: UpdateRoomSettingsRequest): RoomResult {
+export function updateSettings(
+  room: Room,
+  byId: string,
+  patch: UpdateRoomSettingsRequest,
+): RoomResult {
   if (byId !== room.hostId) return fail("NOT_HOST");
   const settings = { ...room.settings, ...patch };
-  const valid = (roomVisibilities as readonly unknown[]).includes(settings.visibility);
-  return valid ? ok({ ...room, settings: settings as RoomSettings }) : fail("INVALID_SETTINGS");
+  const valid = (roomVisibilities as readonly unknown[]).includes(
+    settings.visibility,
+  );
+  return valid
+    ? ok({ ...room, settings: settings as RoomSettings })
+    : fail("INVALID_SETTINGS");
 }
 
 /** Host only, while no game is selected. NOT_HOST | GAME_ALREADY_SELECTED */

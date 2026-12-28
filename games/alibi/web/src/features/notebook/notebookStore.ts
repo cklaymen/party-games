@@ -36,7 +36,10 @@ function notify(key: string) {
   listeners.get(key)?.forEach((fn) => fn());
 }
 
-export function updateNotebook(key: string, fn: (s: ManualMarks) => ManualMarks): void {
+export function updateNotebook(
+  key: string,
+  fn: (s: ManualMarks) => ManualMarks,
+): void {
   const prev = getNotebook(key);
   const next = fn(prev);
   if (next === prev) return;

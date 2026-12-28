@@ -38,11 +38,16 @@ export interface Replay {
   readonly frames: ReplayFrame[];
 }
 
-const cardOrder: readonly CardId[] = [...characterIds, ...weaponIds, ...roomIds];
+const cardOrder: readonly CardId[] = [
+  ...characterIds,
+  ...weaponIds,
+  ...roomIds,
+];
 
 /** The finished game a replay may be built from: FINISHED → current play, LOBBY → lastPlay, otherwise null. */
 export function replaySource(game: Game): FinishedPlay | null {
-  if (game.phase === "FINISHED" && game.play) return { play: game.play, players: game.players };
+  if (game.phase === "FINISHED" && game.play)
+    return { play: game.play, players: game.players };
   if (game.phase === "LOBBY") return game.lastPlay;
   return null;
 }
@@ -50,7 +55,8 @@ export function replaySource(game: Game): FinishedPlay | null {
 /** Folds the event log of a finished game into one frame per event (plus the initial one). */
 export function buildReplay(source: FinishedPlay): Replay {
   const { play, players } = source;
-  const characterOf = (id: PlayerId) => players.find((p) => p.id === id)?.characterId;
+  const characterOf = (id: PlayerId) =>
+    players.find((p) => p.id === id)?.characterId;
   const seated = play.turnOrder.flatMap((id) => {
     const characterId = characterOf(id);
     return characterId ? [{ id, characterId }] : [];
@@ -68,7 +74,10 @@ export function buildReplay(source: FinishedPlay): Replay {
       if (card) knownSets[id]?.add(card);
     }
     const known = Object.fromEntries(
-      Object.entries(knownSets).map(([id, set]) => [id, cardOrder.filter((c) => set.has(c))]),
+      Object.entries(knownSets).map(([id, set]) => [
+        id,
+        cardOrder.filter((c) => set.has(c)),
+      ]),
     );
     return { ...base, known };
   };
@@ -96,7 +105,10 @@ export function buildReplay(source: FinishedPlay): Replay {
       case "turn_ended":
       case "turn_skipped":
       case "turn_timed_out":
-        next.activePlayerId = nextPlayer({ ...play, eliminated: next.eliminated }, event.playerId);
+        next.activePlayerId = nextPlayer(
+          { ...play, eliminated: next.eliminated },
+          event.playerId,
+        );
         next.lastRoll = null;
         break;
       case "moved":
@@ -107,12 +119,16 @@ export function buildReplay(source: FinishedPlay): Replay {
         break;
       case "suggested": {
         const { suspect, weapon, room } = event.suggestion;
-        next.pawns = { ...next.pawns, [suspect]: { kind: "room", roomId: room } };
+        next.pawns = {
+          ...next.pawns,
+          [suspect]: { kind: "room", roomId: room },
+        };
         next.weapons = { ...next.weapons, [weapon]: room };
         break;
       }
       case "accused":
-        if (!event.correct) next.eliminated = [...next.eliminated, event.playerId];
+        if (!event.correct)
+          next.eliminated = [...next.eliminated, event.playerId];
         break;
       case "card_shown": {
         const reveal = play.reveals[revealIndex++];
@@ -135,10 +151,13 @@ export function buildReplay(source: FinishedPlay): Replay {
     shownCardId: null,
   });
   const frames = [first];
-  for (const event of play.events) frames.push(step(frames[frames.length - 1] as ReplayFrame, event));
+  for (const event of play.events)
+    frames.push(step(frames[frames.length - 1] as ReplayFrame, event));
 
   return {
-    hands: Object.fromEntries(Object.entries(play.hands).map(([id, hand]) => [id, [...hand]])),
+    hands: Object.fromEntries(
+      Object.entries(play.hands).map(([id, hand]) => [id, [...hand]]),
+    ),
     envelope: play.envelope,
     roomCards: { ...play.roomCards },
     frames,

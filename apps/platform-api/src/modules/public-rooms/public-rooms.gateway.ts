@@ -5,7 +5,10 @@ import {
   type OnGatewayInit,
 } from "@nestjs/websockets";
 import type { Namespace, Socket } from "socket.io";
-import { ServerEvents, type PublicRoomsServerEvents } from "@party-games/platform-contracts";
+import {
+  ServerEvents,
+  type PublicRoomsServerEvents,
+} from "@party-games/platform-contracts";
 import { RoomsRepository } from "../rooms/index.js";
 import { TIMER, type Timer } from "../presence/index.js";
 import { PublicRoomsService } from "./public-rooms.service.js";
@@ -22,8 +25,11 @@ export const PUBLIC_ROOMS_THROTTLE_MS = 1000;
   path: "/socket.io",
   cors: { origin: process.env.WEB_ORIGIN ?? "http://localhost:5173" },
 })
-export class PublicRoomsGateway implements OnGatewayInit, OnGatewayConnection, OnModuleDestroy {
-  private namespace: Namespace<Record<string, never>, PublicRoomsServerEvents> | undefined;
+export class PublicRoomsGateway
+  implements OnGatewayInit, OnGatewayConnection, OnModuleDestroy
+{
+  private namespace:
+    Namespace<Record<string, never>, PublicRoomsServerEvents> | undefined;
   private pending: (() => void) | undefined;
   private readonly unsubscribe: () => void;
 

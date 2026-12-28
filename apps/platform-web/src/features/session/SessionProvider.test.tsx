@@ -8,7 +8,13 @@ function Probe() {
   const { status, session, notice, leave } = useSession();
   return (
     <>
-      <p>{status === "restoring" ? "restoring" : session ? `in ${session.roomCode}` : "none"}</p>
+      <p>
+        {status === "restoring"
+          ? "restoring"
+          : session
+            ? `in ${session.roomCode}`
+            : "none"}
+      </p>
       <p>notice: {notice ?? "-"}</p>
       <button onClick={() => leave("kicked")}>kick</button>
     </>
@@ -17,15 +23,28 @@ function Probe() {
 
 const stored = { roomCode: "1234", token: "tok", playerId: "p1" };
 const room = {
-  code: "1234", hostId: "p1", game: null, players: [], spectators: [],
+  code: "1234",
+  hostId: "p1",
+  game: null,
+  players: [],
+  spectators: [],
   settings: { visibility: "private" },
 };
 const ok = () =>
-  vi.fn(async () =>
-    new Response(JSON.stringify({ room, session: { playerId: "p1", token: "tok" } }), { status: 200 }),
+  vi.fn(
+    async () =>
+      new Response(
+        JSON.stringify({ room, session: { playerId: "p1", token: "tok" } }),
+        { status: 200 },
+      ),
   );
 
-const renderProvider = () => render(<SessionProvider><Probe /></SessionProvider>);
+const renderProvider = () =>
+  render(
+    <SessionProvider>
+      <Probe />
+    </SessionProvider>,
+  );
 
 describe("SessionProvider", () => {
   afterEach(() => vi.unstubAllGlobals());
@@ -37,7 +56,10 @@ describe("SessionProvider", () => {
     vi.stubGlobal("fetch", fetchMock);
     renderProvider();
     expect(await screen.findByText("in 1234")).toBeInTheDocument();
-    const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+    const [url, init] = fetchMock.mock.calls[0] as unknown as [
+      string,
+      RequestInit,
+    ];
     expect(url).toMatch(/\/rooms\/1234\/session$/);
     expect(init.headers).toEqual({ Authorization: "Bearer tok" });
   });
@@ -73,9 +95,15 @@ describe("SessionProvider", () => {
   it("drops the stored session on 401 and stays on the room URL", async () => {
     saveSession(stored);
     window.history.replaceState(null, "", "/room/1234");
-    vi.stubGlobal("fetch", vi.fn(async () =>
-      new Response(JSON.stringify({ code: "UNAUTHORIZED" }), { status: 401 }),
-    ));
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(
+        async () =>
+          new Response(JSON.stringify({ code: "UNAUTHORIZED" }), {
+            status: 401,
+          }),
+      ),
+    );
     renderProvider();
     expect(await screen.findByText("none")).toBeInTheDocument();
     await waitFor(() => expect(loadSession("1234")).toBeNull());

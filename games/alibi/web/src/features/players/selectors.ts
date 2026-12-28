@@ -2,7 +2,10 @@ import type { PublicGameState } from "@mystery-game/contracts";
 
 export type GamePlayer = PublicGameState["players"][number];
 
-export function playerById(game: PublicGameState, id: string): GamePlayer | undefined {
+export function playerById(
+  game: PublicGameState,
+  id: string,
+): GamePlayer | undefined {
   return game.players.find((p) => p.id === id);
 }
 
@@ -11,7 +14,10 @@ export function playerName(game: PublicGameState, id: string): string {
   return playerById(game, id)?.name ?? id;
 }
 
-export function myPlayer(game: PublicGameState, myId: string): GamePlayer | undefined {
+export function myPlayer(
+  game: PublicGameState,
+  myId: string,
+): GamePlayer | undefined {
   return playerById(game, myId);
 }
 
@@ -33,10 +39,15 @@ export function isEliminated(game: PublicGameState, id: string): boolean {
 }
 
 /** Plural category used by the card-count texts (Polish needs one/few/many). */
-export function pluralCategory(n: number, locale: "en" | "pl"): "one" | "few" | "many" {
+export function pluralCategory(
+  n: number,
+  locale: "en" | "pl",
+): "one" | "few" | "many" {
   if (n === 1) return "one";
   if (locale === "en") return "many";
   const mod10 = n % 10;
   const mod100 = n % 100;
-  return mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14) ? "few" : "many";
+  return mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)
+    ? "few"
+    : "many";
 }

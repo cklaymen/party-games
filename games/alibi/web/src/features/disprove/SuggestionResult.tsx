@@ -1,6 +1,9 @@
 import type { ReactNode } from "react";
 import { Eye } from "lucide-react";
-import type { PrivateGameState, PublicGameState } from "@mystery-game/contracts";
+import type {
+  PrivateGameState,
+  PublicGameState,
+} from "@mystery-game/contracts";
 import { CardTile } from "../cards/index.js";
 import { playerName } from "../players/index.js";
 import { useT } from "@party-games/ui";
@@ -22,16 +25,26 @@ export function SuggestionResult({ game, me }: Props) {
 
   let content: ReactNode;
   if (outcome.kind === "none") {
-    content = <span>{mine ? t("nobodyDisprovedYou") : t("nobodyDisproved", { name })}</span>;
+    content = (
+      <span>
+        {mine ? t("nobodyDisprovedYou") : t("nobodyDisproved", { name })}
+      </span>
+    );
   } else if (outcome.cardId) {
     content = (
       <>
-        <span>{t("showedYouCard", { name: playerName(game, outcome.byId) })}</span>
+        <span>
+          {t("showedYouCard", { name: playerName(game, outcome.byId) })}
+        </span>
         <CardTile id={outcome.cardId} compact />
       </>
     );
   } else {
-    content = <span>{t("showedCardTo", { by: playerName(game, outcome.byId), name })}</span>;
+    content = (
+      <span>
+        {t("showedCardTo", { by: playerName(game, outcome.byId), name })}
+      </span>
+    );
   }
 
   return (

@@ -30,7 +30,11 @@ export function JoinRoomScreen({ code }: { code: string }) {
     let active = true;
     roomsApi.info(code).catch((error: unknown) => {
       // Only a definite "no such room" blocks joining; anything else is retried by Join.
-      if (active && error instanceof ApiError && error.code === "ROOM_NOT_FOUND") {
+      if (
+        active &&
+        error instanceof ApiError &&
+        error.code === "ROOM_NOT_FOUND"
+      ) {
         setMissing(true);
         setErrorCode("ROOM_NOT_FOUND");
       }
@@ -79,4 +83,3 @@ export function JoinRoomScreen({ code }: { code: string }) {
     </ScreenLayout>
   );
 }
-

@@ -38,17 +38,20 @@ describe("NicknameButton + rename dialog", () => {
 
   it("shows NAME_TAKEN inside the dialog and keeps it open", async () => {
     const user = userEvent.setup();
-    const send = vi.fn(async () => ({ ok: false as const, code: "NAME_TAKEN" as const }));
+    const send = vi.fn(async () => ({
+      ok: false as const,
+      code: "NAME_TAKEN" as const,
+    }));
     renderWithRoom(<NicknameButton />, { send });
     await user.click(screen.getByRole("button", { name: "Change nickname" }));
     const field = screen.getByRole("textbox", { name: "Nickname" });
     await user.clear(field);
     await user.type(field, "Bob{Enter}");
     const dialog = screen.getByRole("dialog", { name: "Change nickname" });
-    expect(dialog).toContainElement(
-      screen.getByRole("alert"),
+    expect(dialog).toContainElement(screen.getByRole("alert"));
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "This nickname is already taken in this room.",
     );
-    expect(screen.getByRole("alert")).toHaveTextContent("This nickname is already taken in this room.");
     expect(loadNickname()).toBe("");
   });
 

@@ -13,9 +13,19 @@ import type {
   ServerToClientEvents,
 } from "@mystery-game/contracts";
 import type { CharacterId } from "@mystery-game/game";
-import { DEV_PLATFORM_SECRET, signGameToken, type GameTokenClaims, type MemberRole } from "@party-games/game-sdk";
+import {
+  DEV_PLATFORM_SECRET,
+  signGameToken,
+  type GameTokenClaims,
+  type MemberRole,
+} from "@party-games/game-sdk";
 import { AppModule, configureApp } from "../src/app.module.js";
-import { CLOCK, TIMER, type Clock, type Timer } from "../src/modules/game/index.js";
+import {
+  CLOCK,
+  TIMER,
+  type Clock,
+  type Timer,
+} from "../src/modules/game/index.js";
 
 /** Secret of the test app (also used to sign member tokens). */
 export const SECRET = DEV_PLATFORM_SECRET;
@@ -35,7 +45,8 @@ export interface StartOptions {
 /** Manually advanced Timer + Clock; `advance` fires due callbacks in order. */
 export class FakeTime implements Timer, Clock {
   private current = 0;
-  private tasks: { at: number; callback: () => void; cancelled: boolean }[] = [];
+  private tasks: { at: number; callback: () => void; cancelled: boolean }[] =
+    [];
 
   public now(): number {
     return this.current;
@@ -71,7 +82,9 @@ export class FakeTime implements Timer, Clock {
 
 export async function startApp(options: StartOptions = {}): Promise<TestApp> {
   let builder = Test.createTestingModule({
-    imports: [AppModule.forRoot({ enableTestApi: true, platformSecret: SECRET })],
+    imports: [
+      AppModule.forRoot({ enableTestApi: true, platformSecret: SECRET }),
+    ],
   });
   if (options.time) {
     builder = builder
@@ -81,7 +94,9 @@ export async function startApp(options: StartOptions = {}): Promise<TestApp> {
       .useValue(options.time);
   }
   const moduleRef = await builder.compile();
-  const app: INestApplication = moduleRef.createNestApplication({ logger: false });
+  const app: INestApplication = moduleRef.createNestApplication({
+    logger: false,
+  });
   configureApp(app);
   await app.listen(0, "127.0.0.1");
   const url = (await app.getUrl()).replace("[::1]", "127.0.0.1");
@@ -135,7 +150,10 @@ export interface Client {
   lastRoom(): RoomSummary | undefined;
   lastPublic(): PublicGameState | undefined;
   lastPrivate(): PrivateGameState | undefined;
-  send(event: keyof ClientToServerEvents, payload?: unknown): Promise<CommandResult>;
+  send(
+    event: keyof ClientToServerEvents,
+    payload?: unknown,
+  ): Promise<CommandResult>;
 }
 
 export function connectSocket(
@@ -151,22 +169,32 @@ export function connectSocket(
   });
 }
 
-export async function connectClient(app: TestApp, member: Member): Promise<Client> {
+export async function connectClient(
+  app: TestApp,
+  member: Member,
+): Promise<Client> {
   const socket = connectSocket(app, member.token);
   const events: RecordedEvent[] = [];
-  socket.on("room:state", (payload) => events.push({ event: "room:state", payload }));
-  socket.on("game:state", (payload) => events.push({ event: "game:state", payload }));
-  socket.on("game:private", (payload) => events.push({ event: "game:private", payload }));
-  socket.on("disconnect", (reason) => events.push({ event: "disconnect", payload: reason }));
+  socket.on("room:state", (payload) =>
+    events.push({ event: "room:state", payload }),
+  );
+  socket.on("game:state", (payload) =>
+    events.push({ event: "game:state", payload }),
+  );
+  socket.on("game:private", (payload) =>
+    events.push({ event: "game:private", payload }),
+  );
+  socket.on("disconnect", (reason) =>
+    events.push({ event: "disconnect", payload: reason }),
+  );
   await new Promise<void>((resolve, reject) => {
     socket.once("connect", () => resolve());
     socket.once("connect_error", reject);
   });
   await waitFor(() => events.some((e) => e.event === "room:state"));
   const last = <E extends RecordedEvent["event"]>(event: E) =>
-    (events.filter((e) => e.event === event).at(-1)?.payload) as
-      | Extract<RecordedEvent, { event: E }>["payload"]
-      | undefined;
+    events.filter((e) => e.event === event).at(-1)?.payload as
+      Extract<RecordedEvent, { event: E }>["payload"] | undefined;
   return {
     name: member.nick,
     playerId: member.id,
@@ -179,16 +207,21 @@ export async function connectClient(app: TestApp, member: Member): Promise<Clien
     lastPrivate: () => last("game:private"),
     send: (event, payload = {}) =>
       new Promise<CommandResult>((resolve) => {
-        (socket.emit as (e: string, p: unknown, ack: (r: CommandResult) => void) => void)(
-          event,
-          payload,
-          resolve,
-        );
+        (
+          socket.emit as (
+            e: string,
+            p: unknown,
+            ack: (r: CommandResult) => void,
+          ) => void
+        )(event, payload, resolve);
       }),
   };
 }
 
-export async function waitFor(predicate: () => boolean, timeoutMs = 3000): Promise<void> {
+export async function waitFor(
+  predicate: () => boolean,
+  timeoutMs = 3000,
+): Promise<void> {
   const start = Date.now();
   while (!predicate()) {
     if (Date.now() - start > timeoutMs) throw new Error("waitFor timed out");
@@ -197,35 +230,70 @@ export async function waitFor(predicate: () => boolean, timeoutMs = 3000): Promi
 }
 
 /** Lets in-flight socket broadcasts arrive. */
-export const settle = (ms = 50): Promise<void> => new Promise((r) => setTimeout(r, ms));
+export const settle = (ms = 50): Promise<void> =>
+  new Promise((r) => setTimeout(r, ms));
 
 /** Presence of `playerId` as seen in the last room:state of `observer`. */
-export const presenceOf = (observer: Client, playerId: string): string | undefined =>
+export const presenceOf = (
+  observer: Client,
+  playerId: string,
+): string | undefined =>
   observer.lastRoom()?.players.find((p) => p.id === playerId)?.presence;
 
 /** A platform call (`Authorization: Bearer <PLATFORM_SECRET>`). */
-export const platform = <T = unknown>(app: TestApp, method: "POST" | "DELETE", path: string, body?: unknown) =>
-  http<T>(app, method, path, body, SECRET);
+export const platform = <T = unknown>(
+  app: TestApp,
+  method: "POST" | "DELETE",
+  path: string,
+  body?: unknown,
+) => http<T>(app, method, path, body, SECRET);
 
-export function signToken(claims: Partial<GameTokenClaims> & { sessionId: string }, secret = SECRET): Promise<string> {
+export function signToken(
+  claims: Partial<GameTokenClaims> & { sessionId: string },
+  secret = SECRET,
+): Promise<string> {
   return signGameToken(
-    { sub: randomUUID(), nick: "Someone", role: "player", game: "alibi", ...claims },
+    {
+      sub: randomUUID(),
+      nick: "Someone",
+      role: "player",
+      game: "alibi",
+      ...claims,
+    },
     secret,
   );
 }
 
 /** A member with a fresh id and a signed token (not added to the game). */
-export async function member(sessionId: string, nick: string, role: MemberRole = "player"): Promise<Member> {
+export async function member(
+  sessionId: string,
+  nick: string,
+  role: MemberRole = "player",
+): Promise<Member> {
   const id = randomUUID();
-  return { id, nick, role, token: await signToken({ sub: id, nick, role, sessionId }) };
+  return {
+    id,
+    nick,
+    role,
+    token: await signToken({ sub: id, nick, role, sessionId }),
+  };
 }
 
-export const newSessionId = (): string => randomInt(100_000, 1_000_000).toString();
+export const newSessionId = (): string =>
+  randomInt(100_000, 1_000_000).toString();
 
 /** Adds a player as the platform does (`POST /sessions/:id/players`); throws on refusal. */
-export async function addPlayer(app: TestApp, code: string, m: Member): Promise<void> {
-  const res = await platform(app, "POST", `/sessions/${code}/players`, { id: m.id, nick: m.nick });
-  if (res.status !== 200) throw new Error(`add player failed: ${JSON.stringify(res.body)}`);
+export async function addPlayer(
+  app: TestApp,
+  code: string,
+  m: Member,
+): Promise<void> {
+  const res = await platform(app, "POST", `/sessions/${code}/players`, {
+    id: m.id,
+    nick: m.nick,
+  });
+  if (res.status !== 200)
+    throw new Error(`add player failed: ${JSON.stringify(res.body)}`);
 }
 
 /**
@@ -239,10 +307,16 @@ export async function createSession(
 ): Promise<{ code: string; clients: Client[]; spectators: Client[] }> {
   const code = newSessionId();
   const players = await Promise.all(names.map((n) => member(code, n)));
-  const spectators = await Promise.all(spectatorNames.map((n) => member(code, n, "spectator")));
+  const spectators = await Promise.all(
+    spectatorNames.map((n) => member(code, n, "spectator")),
+  );
   const hostId = players[0]?.id ?? spectators[0]?.id ?? randomUUID();
-  const created = await platform(app, "POST", "/sessions", { sessionId: code, hostId });
-  if (created.status !== 201) throw new Error(`create failed: ${JSON.stringify(created.body)}`);
+  const created = await platform(app, "POST", "/sessions", {
+    sessionId: code,
+    hostId,
+  });
+  if (created.status !== 201)
+    throw new Error(`create failed: ${JSON.stringify(created.body)}`);
   for (const p of players) await addPlayer(app, code, p);
   const clients: Client[] = [];
   for (const p of players) clients.push(await connectClient(app, p));
@@ -252,13 +326,25 @@ export async function createSession(
 }
 
 /** Sends a session event as the platform does. */
-export async function sessionEvent(app: TestApp, code: string, event: unknown): Promise<void> {
+export async function sessionEvent(
+  app: TestApp,
+  code: string,
+  event: unknown,
+): Promise<void> {
   const res = await platform(app, "POST", `/sessions/${code}/events`, event);
-  if (res.status !== 200) throw new Error(`event failed: ${JSON.stringify(res.body)}`);
+  if (res.status !== 200)
+    throw new Error(`event failed: ${JSON.stringify(res.body)}`);
   await settle();
 }
 
-const SEATS: CharacterId[] = ["red", "yellow", "white", "green", "blue", "purple"];
+const SEATS: CharacterId[] = [
+  "red",
+  "yellow",
+  "white",
+  "green",
+  "blue",
+  "purple",
+];
 
 /** Creates a session, picks characters in seat order and starts the game. */
 export async function startedSession(
@@ -268,7 +354,9 @@ export async function startedSession(
 ): Promise<{ code: string; clients: Client[]; spectators: Client[] }> {
   const room = await createSession(app, names, spectatorNames);
   for (const [i, client] of room.clients.entries()) {
-    const res = await client.send("room:choose_character", { characterId: SEATS[i] });
+    const res = await client.send("room:choose_character", {
+      characterId: SEATS[i],
+    });
     if (!res.ok) throw new Error(`choose_character failed: ${res.code}`);
   }
   const started = await room.clients[0]!.send("room:start");
@@ -277,8 +365,18 @@ export async function startedSession(
   return room;
 }
 
-export async function applyScenario(app: TestApp, code: string, scenario: Scenario): Promise<void> {
-  const res = await http(app, "POST", `/testing/sessions/${code}/scenario`, scenario);
-  if (res.status !== 200) throw new Error(`scenario failed: ${JSON.stringify(res.body)}`);
+export async function applyScenario(
+  app: TestApp,
+  code: string,
+  scenario: Scenario,
+): Promise<void> {
+  const res = await http(
+    app,
+    "POST",
+    `/testing/sessions/${code}/scenario`,
+    scenario,
+  );
+  if (res.status !== 200)
+    throw new Error(`scenario failed: ${JSON.stringify(res.body)}`);
   await settle();
 }

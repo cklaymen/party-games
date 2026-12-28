@@ -20,7 +20,12 @@ export function SuggestAction({ game, myId, send }: ActionProps) {
   };
   return (
     <>
-      <button type="button" className={primaryButtonClass} disabled={!room} onClick={() => setOpen(true)}>
+      <button
+        type="button"
+        className={primaryButtonClass}
+        disabled={!room}
+        onClick={() => setOpen(true)}
+      >
         <Search aria-hidden="true" className="size-5" />
         {t("suggest")}
       </button>
@@ -42,7 +47,9 @@ export function SuggestAction({ game, myId, send }: ActionProps) {
 export function AccuseAction({ game, myId, send }: ActionProps) {
   const t = useT(turnMessages);
   const lockedRoom =
-    game.settings.accusationPlace === "named_room" ? (myRoom(game, myId) ?? undefined) : undefined;
+    game.settings.accusationPlace === "named_room"
+      ? (myRoom(game, myId) ?? undefined)
+      : undefined;
   const [open, setOpen] = useState(false);
   const { run, busy, error, clearError } = useCommand(send);
   const close = () => {
@@ -51,7 +58,11 @@ export function AccuseAction({ game, myId, send }: ActionProps) {
   };
   return (
     <>
-      <button type="button" className={secondaryButtonClass} onClick={() => setOpen(true)}>
+      <button
+        type="button"
+        className={secondaryButtonClass}
+        onClick={() => setOpen(true)}
+      >
         <Gavel aria-hidden="true" className="size-5" />
         {t("accuse")}
       </button>

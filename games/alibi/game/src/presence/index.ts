@@ -11,11 +11,19 @@ import { autoDisprove } from "../suggestion/index.js";
  * Players who left the game (`game.left`) always count as away.
  * Returns the game unchanged when nothing applies.
  */
-export function resolveAway(game: Game, absent: readonly PlayerId[], rng: Rng): Game {
+export function resolveAway(
+  game: Game,
+  absent: readonly PlayerId[],
+  rng: Rng,
+): Game {
   const away = [...absent, ...game.left];
   let current = game;
   // Each iteration resolves one disprove or one skip; bounded by player count.
-  for (let guard = 0; guard < 2 * (game.play?.turnOrder.length ?? 0) + 2; guard++) {
+  for (
+    let guard = 0;
+    guard < 2 * (game.play?.turnOrder.length ?? 0) + 2;
+    guard++
+  ) {
     const play = current.play;
     if (current.phase !== "IN_PROGRESS" || !play) return current;
 

@@ -10,7 +10,16 @@ import {
   useSecretPassage,
   type Game,
 } from "../src/index.js";
-import { cell, diceRng, lobbyWith, pid, room, started, unwrap, withState } from "./helpers.js";
+import {
+  cell,
+  diceRng,
+  lobbyWith,
+  pid,
+  room,
+  started,
+  unwrap,
+  withState,
+} from "./helpers.js";
 
 const RED = pid("red");
 const GREEN = pid("green");
@@ -28,12 +37,25 @@ describe("availableActions", () => {
 
   it("start of turn in a secret-passage room", () => {
     const g = withState(base(), { pawns: { red: room("kitchen") } });
-    expect(availableActions(g, RED)).toEqual(["roll", "passage", "accuse", "end_turn"]);
+    expect(availableActions(g, RED)).toEqual([
+      "roll",
+      "passage",
+      "accuse",
+      "end_turn",
+    ]);
   });
 
   it("start of turn in a summoned room offers a suggestion", () => {
-    const g = withState(base(), { pawns: { red: room("hall") }, turn: { suggestionRoom: "hall" } });
-    expect(availableActions(g, RED)).toEqual(["roll", "suggest", "accuse", "end_turn"]);
+    const g = withState(base(), {
+      pawns: { red: room("hall") },
+      turn: { suggestionRoom: "hall" },
+    });
+    expect(availableActions(g, RED)).toEqual([
+      "roll",
+      "suggest",
+      "accuse",
+      "end_turn",
+    ]);
   });
 
   it("start of turn in a room without summons: no suggestion", () => {
@@ -48,7 +70,13 @@ describe("availableActions", () => {
 
   it("after rolling inside a fully blocked room", () => {
     const g = unwrap(
-      rollDice(withState(base(), { pawns: { red: room("conservatory"), blue: cell(5, 19) } }), RED, diceRng(6, 6)),
+      rollDice(
+        withState(base(), {
+          pawns: { red: room("conservatory"), blue: cell(5, 19) },
+        }),
+        RED,
+        diceRng(6, 6),
+      ),
     );
     expect(availableActions(g, RED)).toEqual(["accuse", "end_turn"]);
   });
@@ -66,12 +94,20 @@ describe("availableActions", () => {
   });
 
   it("after using a secret passage", () => {
-    const g = unwrap(useSecretPassage(withState(base(), { pawns: { red: room("kitchen") } }), RED));
+    const g = unwrap(
+      useSecretPassage(
+        withState(base(), { pawns: { red: room("kitchen") } }),
+        RED,
+      ),
+    );
     expect(availableActions(g, RED)).toEqual(["suggest", "accuse", "end_turn"]);
   });
 
   it("while a suggestion is pending and after it is resolved", () => {
-    const inHall = withState(base(), { pawns: { red: room("hall") }, turn: { suggestionRoom: "hall" } });
+    const inHall = withState(base(), {
+      pawns: { red: room("hall") },
+      turn: { suggestionRoom: "hall" },
+    });
     const g = unwrap(makeSuggestion(inHall, RED, "purple", "rope"));
     expect(availableActions(g, RED)).toEqual([]);
     expect(availableActions(g, GREEN)).toEqual(["disprove"]);
@@ -83,14 +119,31 @@ describe("availableActions", () => {
   });
 
   it("availableActions after suggestion has no roll/passage/move", () => {
-    const inLounge = withState(base(), { pawns: { red: room("lounge") }, turn: { suggestionRoom: "lounge" } });
-    expect(availableActions(inLounge, RED)).toEqual(["roll", "passage", "suggest", "accuse", "end_turn"]);
+    const inLounge = withState(base(), {
+      pawns: { red: room("lounge") },
+      turn: { suggestionRoom: "lounge" },
+    });
+    expect(availableActions(inLounge, RED)).toEqual([
+      "roll",
+      "passage",
+      "suggest",
+      "accuse",
+      "end_turn",
+    ]);
     const suggested = unwrap(makeSuggestion(inLounge, RED, "purple", "wrench"));
     expect(availableActions(suggested, RED)).toEqual(["accuse", "end_turn"]);
     const rolledThenSuggested = unwrap(
-      makeSuggestion(unwrap(rollDice(inLounge, RED, diceRng(1, 1))), RED, "purple", "wrench"),
+      makeSuggestion(
+        unwrap(rollDice(inLounge, RED, diceRng(1, 1))),
+        RED,
+        "purple",
+        "wrench",
+      ),
     );
-    expect(availableActions(rolledThenSuggested, RED)).toEqual(["accuse", "end_turn"]);
+    expect(availableActions(rolledThenSuggested, RED)).toEqual([
+      "accuse",
+      "end_turn",
+    ]);
   });
 
   it("eliminated player can only disprove", () => {
@@ -106,7 +159,13 @@ describe("availableActions", () => {
 
   it("an eliminated active player gets nothing", () => {
     const inHall = withState(base(), { pawns: { red: room("hall") } });
-    const g = unwrap(makeAccusation(inHall, RED, { suspect: "red", weapon: "rope", room: "hall" }));
+    const g = unwrap(
+      makeAccusation(inHall, RED, {
+        suspect: "red",
+        weapon: "rope",
+        room: "hall",
+      }),
+    );
     expect(availableActions(g, RED)).toEqual([]);
     expect(availableActions(g, GREEN)).toEqual(["roll", "end_turn"]);
   });
@@ -116,7 +175,13 @@ describe("availableActions", () => {
     expect(availableActions(base(), playerId("ghost"))).toEqual([]);
     expect(availableActions(lobbyWith(["red", "green"]), RED)).toEqual([]);
     const inHall = withState(base(), { pawns: { red: room("hall") } });
-    const won = unwrap(makeAccusation(inHall, RED, { suspect: "yellow", weapon: "wrench", room: "study" }));
+    const won = unwrap(
+      makeAccusation(inHall, RED, {
+        suspect: "yellow",
+        weapon: "wrench",
+        room: "study",
+      }),
+    );
     expect(availableActions(won, RED)).toEqual([]);
     expect(availableActions(won, GREEN)).toEqual([]);
   });

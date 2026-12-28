@@ -24,7 +24,9 @@ export function PlayerList({ room, myId, onKick }: Props) {
             player={player}
             isMe={player.id === myId}
             isHost={player.id === room.hostId}
-            onKick={onKick && player.id !== myId ? () => onKick(player.id) : undefined}
+            onKick={
+              onKick && player.id !== myId ? () => onKick(player.id) : undefined
+            }
           />
         ))}
       </ul>

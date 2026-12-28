@@ -1,5 +1,12 @@
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
-import { createSession, startApp, startedSession, waitFor, type Client, type TestApp } from "./helpers.js";
+import {
+  createSession,
+  startApp,
+  startedSession,
+  waitFor,
+  type Client,
+  type TestApp,
+} from "./helpers.js";
 
 let app: TestApp;
 let open: Client[] = [];
@@ -27,11 +34,17 @@ describe("removed commands", () => {
       const [alice] = track(clients) as [Client];
       const acked = await Promise.race([
         new Promise<boolean>((resolve) =>
-          (alice.socket.emit as (e: string, p: unknown, ack: () => void) => void)(event, {}, () =>
-            resolve(true),
-          ),
+          (
+            alice.socket.emit as (
+              e: string,
+              p: unknown,
+              ack: () => void,
+            ) => void
+          )(event, {}, () => resolve(true)),
         ),
-        new Promise<boolean>((resolve) => setTimeout(() => resolve(false), 200)),
+        new Promise<boolean>((resolve) =>
+          setTimeout(() => resolve(false), 200),
+        ),
       ]);
       expect(acked).toBe(false);
     },
@@ -56,7 +69,12 @@ describe("room:settings", () => {
   it("room:settings by host broadcasts room:state with new settings to all players", async () => {
     const { clients } = await createSession(app, ["Alice", "Bob"]);
     const [alice, bob] = track(clients) as [Client, Client];
-    expect(await alice.send("room:settings", { turnTimeLimitSec: null, roomCards: 4 })).toEqual({ ok: true });
+    expect(
+      await alice.send("room:settings", {
+        turnTimeLimitSec: null,
+        roomCards: 4,
+      }),
+    ).toEqual({ ok: true });
     await waitFor(() => bob.lastRoom()?.settings.roomCards === 4);
     expect(bob.lastRoom()!.settings.turnTimeLimitSec).toBeNull();
     expect(bob.lastRoom()!.settings.disproveTimeLimitSec).toBe(30);
@@ -65,7 +83,10 @@ describe("room:settings", () => {
   it("room:settings by non-host acks NOT_HOST", async () => {
     const { clients } = await createSession(app, ["Alice", "Bob"]);
     const [, bob] = track(clients) as [Client, Client];
-    expect(await bob.send("room:settings", { roomCards: 2 })).toEqual({ ok: false, code: "NOT_HOST" });
+    expect(await bob.send("room:settings", { roomCards: 2 })).toEqual({
+      ok: false,
+      code: "NOT_HOST",
+    });
   });
 
   it("room:settings with { roomCards: 99 } acks INVALID_PAYLOAD", async () => {
@@ -75,10 +96,12 @@ describe("room:settings", () => {
       ok: false,
       code: "INVALID_PAYLOAD",
     });
-    expect(await alice.send("room:settings", { turnTimeLimitSec: 45 })).toEqual({
-      ok: false,
-      code: "INVALID_PAYLOAD",
-    });
+    expect(await alice.send("room:settings", { turnTimeLimitSec: 45 })).toEqual(
+      {
+        ok: false,
+        code: "INVALID_PAYLOAD",
+      },
+    );
   });
 
   it("room:settings during a game acks GAME_NOT_IN_LOBBY", async () => {

@@ -1,5 +1,10 @@
 import { z } from "zod";
-import { cardIdSchema, characterIdSchema, roomIdSchema, weaponIdSchema } from "../ids.js";
+import {
+  cardIdSchema,
+  characterIdSchema,
+  roomIdSchema,
+  weaponIdSchema,
+} from "../ids.js";
 import { locationSchema, tripleSchema } from "../game/index.js";
 import { updateSettingsSchema } from "../settings/index.js";
 
@@ -13,7 +18,11 @@ export const scenarioSchema = z.object({
   pawns: z.partialRecord(characterIdSchema, locationSchema).optional(),
   weapons: z.partialRecord(weaponIdSchema, roomIdSchema).optional(),
   /** Queue of upcoming dice rolls, e.g. [[3,4],[1,1]]. */
-  dice: z.array(z.tuple([z.number().int().min(1).max(6), z.number().int().min(1).max(6)])).optional(),
+  dice: z
+    .array(
+      z.tuple([z.number().int().min(1).max(6), z.number().int().min(1).max(6)]),
+    )
+    .optional(),
   /** Make this player active with a fresh turn (start of turn). */
   activePlayer: z.string().optional(),
   /** Players summoned to a room by a suggestion (may suggest without moving). */

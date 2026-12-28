@@ -43,7 +43,9 @@ export const roomSummarySchema = z.object({
   settings: roomSettingsSchema,
 });
 
-export const chooseCharacterSchema = z.object({ characterId: characterIdSchema });
+export const chooseCharacterSchema = z.object({
+  characterId: characterIdSchema,
+});
 
 export type PlayerSummary = z.infer<typeof playerSummarySchema>;
 export type RoomSummary = z.infer<typeof roomSummarySchema>;

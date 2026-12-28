@@ -1,5 +1,8 @@
 import { Footprints } from "lucide-react";
-import type { PrivateGameState, PublicGameState } from "@mystery-game/contracts";
+import type {
+  PrivateGameState,
+  PublicGameState,
+} from "@mystery-game/contracts";
 import { isMyTurn, playerName } from "../players/index.js";
 import { useT } from "@party-games/ui";
 import { turnActions, visibleActions } from "./actions.js";
@@ -17,7 +20,13 @@ type Props = {
 };
 
 /** Turn indicator, dice result, waiting state and the allowed action buttons. */
-export function TurnPanel({ game, me, myId, send, registry = turnActions }: Props) {
+export function TurnPanel({
+  game,
+  me,
+  myId,
+  send,
+  registry = turnActions,
+}: Props) {
   const t = useT(turnMessages);
   const mine = isMyTurn(game, myId);
   const activeName = playerName(game, game.turn.playerId);
@@ -27,7 +36,10 @@ export function TurnPanel({ game, me, myId, send, registry = turnActions }: Prop
   const actions = visibleActions(available, registry);
 
   return (
-    <section aria-label={t("region")} className="flex flex-col gap-3 rounded border border-line bg-surface-2 p-3">
+    <section
+      aria-label={t("region")}
+      className="flex flex-col gap-3 rounded border border-line bg-surface-2 p-3"
+    >
       <p role="status" className="m-0 text-lg font-bold">
         {mine ? t("yourTurn") : t("othersTurn", { name: activeName })}
       </p>
@@ -35,7 +47,12 @@ export function TurnPanel({ game, me, myId, send, registry = turnActions }: Prop
         <p className="m-0 text-sm" aria-live="polite">
           {mine
             ? t("youRolled", { a: dice[0], b: dice[1], sum: dice[0] + dice[1] })
-            : t("othersRolled", { name: activeName, a: dice[0], b: dice[1], sum: dice[0] + dice[1] })}
+            : t("othersRolled", {
+                name: activeName,
+                a: dice[0],
+                b: dice[1],
+                sum: dice[0] + dice[1],
+              })}
         </p>
       )}
       {pending && pending.disproverId !== myId && (
@@ -45,7 +62,10 @@ export function TurnPanel({ game, me, myId, send, registry = turnActions }: Prop
       )}
       {available.includes("move") && (
         <p className="m-0 flex items-center gap-2 text-sm">
-          <Footprints aria-hidden="true" className="size-4 shrink-0 text-brand-strong" />
+          <Footprints
+            aria-hidden="true"
+            className="size-4 shrink-0 text-brand-strong"
+          />
           {t("moveHint")}
         </p>
       )}

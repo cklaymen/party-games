@@ -9,7 +9,11 @@ import {
   type RoomSummary,
   type ServerToClientEvents,
 } from "@mystery-game/contracts";
-import { GameContext, type GameContextValue, type MemberRole } from "./GameContext.js";
+import {
+  GameContext,
+  type GameContextValue,
+  type MemberRole,
+} from "./GameContext.js";
 
 /** Socket.IO path of the alibi API on the page's origin (Vite proxy in dev, nginx in production). */
 const SOCKET_PATH = "/games/alibi/socket.io";
@@ -19,7 +23,11 @@ type GameSocket = Socket<ServerToClientEvents, ClientToServerEvents>;
 /** Untyped view used only to emit with a timeout-aware ack. */
 type LooseEmitter = {
   timeout: (ms: number) => {
-    emit: (event: string, payload: unknown, ack: (err: unknown, result?: CommandResult) => void) => void;
+    emit: (
+      event: string,
+      payload: unknown,
+      ack: (err: unknown, result?: CommandResult) => void,
+    ) => void;
   };
 };
 
@@ -75,7 +83,9 @@ export function GameProvider({ token, role, myId, fallback, children }: Props) {
     });
     socket.on(ServerEvents.gameState, (next) => {
       setGame(next);
-      setMe((current) => (current && current.gameId !== next.gameId ? null : current));
+      setMe((current) =>
+        current && current.gameId !== next.gameId ? null : current,
+      );
     });
     socket.on(ServerEvents.gamePrivate, setMe);
     return () => {
@@ -91,12 +101,22 @@ export function GameProvider({ token, role, myId, fallback, children }: Props) {
       new Promise<CommandResult>((resolve) => {
         const socket = socketRef.current as unknown as LooseEmitter | null;
         if (!socket) return resolve({ ok: false, code: "INTERNAL" });
-        socket.timeout(ACK_TIMEOUT_MS).emit(event, payload, (err, result) =>
-          resolve(err || !result ? { ok: false, code: "INTERNAL" } : result),
-        );
+        socket
+          .timeout(ACK_TIMEOUT_MS)
+          .emit(event, payload, (err, result) =>
+            resolve(err || !result ? { ok: false, code: "INTERNAL" } : result),
+          );
       });
     return room
-      ? { room, myId, game, me: me && game && me.gameId !== game.gameId ? null : me, connected, role: connectedRole, send }
+      ? {
+          room,
+          myId,
+          game,
+          me: me && game && me.gameId !== game.gameId ? null : me,
+          connected,
+          role: connectedRole,
+          send,
+        }
       : null;
   }, [room, game, me, connected, connectedRole, myId]);
 

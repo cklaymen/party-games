@@ -14,5 +14,10 @@ export interface GameCatalogEntry {
 
 /** Game catalog (the platform only shows min/max; the game enforces them, ADR-22). */
 export const GAMES: Readonly<Record<GameId, GameCatalogEntry>> = {
-  alibi: { id: "alibi", minPlayers: 2, maxPlayers: 6, remote: "/games/alibi/remoteEntry.js" },
+  alibi: {
+    id: "alibi",
+    minPlayers: 2,
+    maxPlayers: 6,
+    remote: "/games/alibi/remoteEntry.js",
+  },
 };

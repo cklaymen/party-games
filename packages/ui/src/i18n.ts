@@ -48,11 +48,14 @@ export function useLocale(): Locale {
 }
 
 type Widen<T> = { [K in keyof T]: T[K] extends string ? string : Widen<T[K]> };
-export type Messages<T extends Record<string, string>> = { en: T; pl: Widen<T> };
+export type Messages<T extends Record<string, string>> = {
+  en: T;
+  pl: Widen<T>;
+};
 
-export function defineMessages<const T extends Record<string, string>>(
-  messages: { en: T; pl: { [K in keyof T]: string } },
-): Messages<T> {
+export function defineMessages<
+  const T extends Record<string, string>,
+>(messages: { en: T; pl: { [K in keyof T]: string } }): Messages<T> {
   return messages as Messages<T>;
 }
 
@@ -80,5 +83,8 @@ export function translate<T extends Record<string, string>>(
   key: keyof T & string,
   params?: Record<string, string | number>,
 ): string {
-  return format((messages[current] as Record<string, string>)[key] ?? key, params);
+  return format(
+    (messages[current] as Record<string, string>)[key] ?? key,
+    params,
+  );
 }

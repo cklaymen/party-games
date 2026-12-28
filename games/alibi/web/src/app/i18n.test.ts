@@ -15,7 +15,8 @@ const dictionaries: Record<string, Messages<Record<string, string>>> = {
   notebook: notebookMessages,
 };
 
-const placeholders = (s: string) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
+const placeholders = (s: string) =>
+  [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
 
 describe("i18n completeness", () => {
   for (const [name, messages] of Object.entries(dictionaries)) {
@@ -25,12 +26,15 @@ describe("i18n completeness", () => {
       expect(Object.keys(pl).sort()).toEqual(Object.keys(en).sort());
       for (const key of Object.keys(en)) {
         expect(pl[key], `${name}.${key}`).toBeTruthy();
-        expect(placeholders(pl[key]!), `${name}.${key}`).toEqual(placeholders(en[key]!));
+        expect(placeholders(pl[key]!), `${name}.${key}`).toEqual(
+          placeholders(en[key]!),
+        );
       }
     });
   }
 
   it("has a text for every server error code", () => {
-    for (const code of errorCodes) expect(errorMessages.en).toHaveProperty(code);
+    for (const code of errorCodes)
+      expect(errorMessages.en).toHaveProperty(code);
   });
 });

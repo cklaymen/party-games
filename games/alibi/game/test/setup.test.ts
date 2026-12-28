@@ -12,23 +12,42 @@ import {
   weaponIds,
   type CharacterId,
 } from "../src/index.js";
-import { codeOf, constRng, lobbyWith, pid, play, seqRng, started, unwrap } from "./helpers.js";
+import {
+  codeOf,
+  constRng,
+  lobbyWith,
+  pid,
+  play,
+  seqRng,
+  started,
+  unwrap,
+} from "./helpers.js";
 
 const ALL = [...characterIds];
-const rngs = [constRng(0), constRng(0.999), seqRng([0.13, 0.71, 0.42, 0.9, 0.05, 0.33, 0.58])];
+const rngs = [
+  constRng(0),
+  constRng(0.999),
+  seqRng([0.13, 0.71, 0.42, 0.9, 0.05, 0.33, 0.58]),
+];
 
 describe("startGame guards", () => {
   it("rejects non-host, too few players, missing characters, already started", () => {
     const lobby = lobbyWith(["red", "blue"]);
     expect(codeOf(startGame(lobby, pid("blue"), constRng()))).toBe("NOT_HOST");
     const solo = lobbyWith(["red"]);
-    expect(codeOf(startGame(solo, pid("red"), constRng()))).toBe("NOT_ENOUGH_PLAYERS");
+    expect(codeOf(startGame(solo, pid("red"), constRng()))).toBe(
+      "NOT_ENOUGH_PLAYERS",
+    );
     let noChar = createGame(sessionId("R"), playerId("a"));
     noChar = unwrap(addPlayer(noChar, { id: playerId("a"), nick: "A" }));
     noChar = unwrap(addPlayer(noChar, { id: playerId("b"), nick: "B" }));
-    expect(codeOf(startGame(noChar, playerId("a"), constRng()))).toBe("CHARACTER_REQUIRED");
+    expect(codeOf(startGame(noChar, playerId("a"), constRng()))).toBe(
+      "CHARACTER_REQUIRED",
+    );
     const s = unwrap(startGame(lobby, pid("red"), constRng()));
-    expect(codeOf(startGame(s, pid("red"), constRng()))).toBe("GAME_NOT_IN_LOBBY");
+    expect(codeOf(startGame(s, pid("red"), constRng()))).toBe(
+      "GAME_NOT_IN_LOBBY",
+    );
   });
 });
 
@@ -37,7 +56,9 @@ describe("startGame state", () => {
     const g = started(["blue", "red"]);
     const p = play(g);
     expect(g.phase).toBe("IN_PROGRESS");
-    expect(p.events).toEqual([{ type: "game_started", firstPlayerId: pid("red") }]);
+    expect(p.events).toEqual([
+      { type: "game_started", firstPlayerId: pid("red") },
+    ]);
     expect(p.turn).toEqual({
       playerId: pid("red"),
       dice: null,
@@ -56,41 +77,55 @@ describe("startGame state", () => {
   it("places all six pawns on start positions, including unplayed characters", () => {
     const p = play(started(["green", "purple"]));
     for (const c of characterIds)
-      expect(p.pawns[c]).toEqual({ kind: "cell", position: START_POSITIONS[c] });
+      expect(p.pawns[c]).toEqual({
+        kind: "cell",
+        position: START_POSITIONS[c],
+      });
   });
 
-  it.each(rngs.map((r, i) => [i, r] as const))("weapons in six different rooms (rng %i)", (_, rng) => {
-    const p = play(started(["red", "blue"], rng));
-    const rooms = weaponIds.map((w) => p.weapons[w]);
-    expect(new Set(rooms).size).toBe(6);
-    for (const r of rooms) expect(roomIds).toContain(r);
-  });
+  it.each(rngs.map((r, i) => [i, r] as const))(
+    "weapons in six different rooms (rng %i)",
+    (_, rng) => {
+      const p = play(started(["red", "blue"], rng));
+      const rooms = weaponIds.map((w) => p.weapons[w]);
+      expect(new Set(rooms).size).toBe(6);
+      for (const r of rooms) expect(roomIds).toContain(r);
+    },
+  );
 
   it("turn order follows SEAT_ORDER with red first and unplayed skipped", () => {
     expect(play(started(["purple", "white", "red", "blue"])).turnOrder).toEqual(
       ["red", "white", "blue", "purple"].map((c) => pid(c as CharacterId)),
     );
-    expect(play(started(["blue", "yellow"])).turnOrder).toEqual([pid("yellow"), pid("blue")]);
+    expect(play(started(["blue", "yellow"])).turnOrder).toEqual([
+      pid("yellow"),
+      pid("blue"),
+    ]);
     expect(play(started(["purple", "green"])).turn.playerId).toBe(pid("green"));
   });
 
-  it.each([2, 3, 4, 5, 6])("deals all 18 cards round-robin for %i players", (n) => {
-    for (const rng of rngs) {
-      const chars = ALL.slice(0, n);
-      const p = play(started(chars, rng));
-      const sizes = p.turnOrder.map((id) => p.hands[id]?.length ?? 0);
-      const base = Math.floor(18 / n);
-      const extra = 18 % n;
-      expect(sizes).toEqual(p.turnOrder.map((_, i) => base + (i < extra ? 1 : 0)));
-      const dealt = Object.values(p.hands).flat();
-      expect(dealt).toHaveLength(18);
-      const env = [p.envelope.suspect, p.envelope.weapon, p.envelope.room];
-      for (const c of env) expect(dealt).not.toContain(c);
-      expect(new Set([...dealt, ...env])).toEqual(
-        new Set([...characterIds, ...weaponIds, ...roomIds]),
-      );
-    }
-  });
+  it.each([2, 3, 4, 5, 6])(
+    "deals all 18 cards round-robin for %i players",
+    (n) => {
+      for (const rng of rngs) {
+        const chars = ALL.slice(0, n);
+        const p = play(started(chars, rng));
+        const sizes = p.turnOrder.map((id) => p.hands[id]?.length ?? 0);
+        const base = Math.floor(18 / n);
+        const extra = 18 % n;
+        expect(sizes).toEqual(
+          p.turnOrder.map((_, i) => base + (i < extra ? 1 : 0)),
+        );
+        const dealt = Object.values(p.hands).flat();
+        expect(dealt).toHaveLength(18);
+        const env = [p.envelope.suspect, p.envelope.weapon, p.envelope.room];
+        for (const c of env) expect(dealt).not.toContain(c);
+        expect(new Set([...dealt, ...env])).toEqual(
+          new Set([...characterIds, ...weaponIds, ...roomIds]),
+        );
+      }
+    },
+  );
 
   it("2 players get 9/9", () => {
     const p = play(started(["red", "white"]));
@@ -105,18 +140,32 @@ describe("startGame state", () => {
     expect(weaponIds).toContain(a.envelope.weapon);
     expect(roomIds).toContain(a.envelope.room);
     const c = play(started(["red", "white"], constRng(0.999)));
-    expect(c.envelope).not.toEqual(play(started(["red", "white"], constRng(0))).envelope);
+    expect(c.envelope).not.toEqual(
+      play(started(["red", "white"], constRng(0))).envelope,
+    );
   });
 });
 
 describe("startGame room cards", () => {
-  const startWith = (n: number, chars: readonly CharacterId[], rng = constRng(0)) => {
-    const lobby = unwrap(updateSettings(lobbyWith(chars), pid(chars[0] as CharacterId), { roomCards: n }));
+  const startWith = (
+    n: number,
+    chars: readonly CharacterId[],
+    rng = constRng(0),
+  ) => {
+    const lobby = unwrap(
+      updateSettings(lobbyWith(chars), pid(chars[0] as CharacterId), {
+        roomCards: n,
+      }),
+    );
     return play(unwrap(startGame(lobby, lobby.hostId, rng)));
   };
 
   it("roomCards=0 deals as before", () => {
-    const makers = [() => constRng(0), () => constRng(0.999), () => seqRng([0.13, 0.71, 0.42, 0.9])];
+    const makers = [
+      () => constRng(0),
+      () => constRng(0.999),
+      () => seqRng([0.13, 0.71, 0.42, 0.9]),
+    ];
     for (const make of makers) {
       const a = startWith(0, ["red", "white", "blue"], make());
       const b = play(started(["red", "white", "blue"], make()));
@@ -146,12 +195,18 @@ describe("startGame room cards", () => {
       }
       const all = [...dealt, ...env, ...roomCardIds];
       expect(all).toHaveLength(21);
-      expect(new Set(all)).toEqual(new Set([...characterIds, ...weaponIds, ...roomIds]));
+      expect(new Set(all)).toEqual(
+        new Set([...characterIds, ...weaponIds, ...roomIds]),
+      );
     },
   );
 
   it("roomCards=3 with 3 players deals 15 cards 5/5/5", () => {
-    const p = startWith(3, ["red", "white", "blue"], seqRng([0.3, 0.6, 0.1, 0.8]));
+    const p = startWith(
+      3,
+      ["red", "white", "blue"],
+      seqRng([0.3, 0.6, 0.1, 0.8]),
+    );
     expect(Object.keys(p.roomCards)).toHaveLength(3);
     expect(p.turnOrder.map((id) => p.hands[id]?.length)).toEqual([5, 5, 5]);
   });

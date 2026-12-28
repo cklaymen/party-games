@@ -1,5 +1,10 @@
 import { useState } from "react";
-import { ModalDialog, primaryButtonClass, secondaryButtonClass, useT } from "@party-games/ui";
+import {
+  ModalDialog,
+  primaryButtonClass,
+  secondaryButtonClass,
+  useT,
+} from "@party-games/ui";
 import { CommandError, useCommand } from "../turn/index.js";
 import { useGame } from "./GameContext.js";
 import { gameScreenMessages } from "./i18n.js";
@@ -14,7 +19,12 @@ export function EndGameButton() {
 
   return (
     <>
-      <button type="button" className={secondaryButtonClass} disabled={end.busy} onClick={() => setOpen(true)}>
+      <button
+        type="button"
+        className={secondaryButtonClass}
+        disabled={end.busy}
+        onClick={() => setOpen(true)}
+      >
         {t("end_game")}
       </button>
       <CommandError message={end.error} />
@@ -24,7 +34,11 @@ export function EndGameButton() {
           onClose={() => setOpen(false)}
           footer={
             <>
-              <button type="button" className={secondaryButtonClass} onClick={() => setOpen(false)}>
+              <button
+                type="button"
+                className={secondaryButtonClass}
+                onClick={() => setOpen(false)}
+              >
                 {t("cancel")}
               </button>
               <button

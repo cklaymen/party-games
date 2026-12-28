@@ -12,7 +12,16 @@ import {
   useSecretPassage,
   type Game,
 } from "../src/index.js";
-import { constRng, diceRng, pid, play, room, started, unwrap, withState } from "./helpers.js";
+import {
+  constRng,
+  diceRng,
+  pid,
+  play,
+  room,
+  started,
+  unwrap,
+  withState,
+} from "./helpers.js";
 
 const red = pid("red");
 const yellow = pid("yellow");
@@ -21,8 +30,16 @@ const white = pid("white");
 /** Initial state of the scripted game: red in the kitchen, yellow in the conservatory, white in the hall. */
 function setup(): Game {
   const g = withState(started(["red", "yellow", "white"]), {
-    pawns: { red: room("kitchen"), yellow: room("conservatory"), white: room("hall") },
-    hands: { [red]: ["rope", "green"], [yellow]: ["study", "dagger"], [white]: ["blue", "hall"] },
+    pawns: {
+      red: room("kitchen"),
+      yellow: room("conservatory"),
+      white: room("hall"),
+    },
+    hands: {
+      [red]: ["rope", "green"],
+      [yellow]: ["study", "dagger"],
+      [white]: ["blue", "hall"],
+    },
     envelope: { suspect: "purple", weapon: "candlestick", room: "ballroom" },
     roomCards: { study: "wrench", lounge: "library" },
   });
@@ -47,13 +64,26 @@ function finished(): Game {
   g = unwrap(makeSuggestion(g, yellow, "red", "rope"));
   g = unwrap(autoDisprove(g, constRng(0), "timeout"));
   g = unwrap(endTurn(g, yellow));
-  g = unwrap(makeAccusation(g, white, { suspect: "green", weapon: "rope", room: "study" }));
-  g = unwrap(makeAccusation(g, red, { suspect: "purple", weapon: "candlestick", room: "ballroom" }));
+  g = unwrap(
+    makeAccusation(g, white, {
+      suspect: "green",
+      weapon: "rope",
+      room: "study",
+    }),
+  );
+  g = unwrap(
+    makeAccusation(g, red, {
+      suspect: "purple",
+      weapon: "candlestick",
+      room: "ballroom",
+    }),
+  );
   expect(g.phase).toBe("FINISHED");
   return g;
 }
 
-const replayOf = (g: Game) => buildReplay({ play: play(g), players: g.players });
+const replayOf = (g: Game) =>
+  buildReplay({ play: play(g), players: g.players });
 
 describe("buildReplay", () => {
   it("has one frame per event plus the initial one", () => {
@@ -101,7 +131,9 @@ describe("buildReplay", () => {
     expect(frames[4]?.shownCardId).toBe("dagger");
     expect(frames[9]?.shownCardId).toBeNull(); // disprove_timed_out
     expect(frames[10]?.shownCardId).toBe("rope");
-    const shown = frames.filter((f) => f.shownCardId !== null).map((f) => f.shownCardId);
+    const shown = frames
+      .filter((f) => f.shownCardId !== null)
+      .map((f) => f.shownCardId);
     expect(shown).toEqual(["dagger", "rope"]);
   });
 
@@ -120,9 +152,21 @@ describe("buildReplay", () => {
     expect(known(5, yellow)).toEqual(["dagger", "study"]);
     expect(known(6, yellow)).toEqual(["dagger", "library", "study"]);
     expect(known(6, red)).toEqual(["green", "dagger", "rope", "wrench"]);
-    expect(known(7, red)).toEqual(["green", "dagger", "rope", "wrench", "library"]);
+    expect(known(7, red)).toEqual([
+      "green",
+      "dagger",
+      "rope",
+      "wrench",
+      "library",
+    ]);
     expect(known(10, yellow)).toEqual(["dagger", "rope", "library", "study"]);
-    expect(frames.at(-1)?.known[red]).toEqual(["green", "dagger", "rope", "wrench", "library"]);
+    expect(frames.at(-1)?.known[red]).toEqual([
+      "green",
+      "dagger",
+      "rope",
+      "wrench",
+      "library",
+    ]);
   });
 
   it("wrong accusation marks the player eliminated from that frame on", () => {

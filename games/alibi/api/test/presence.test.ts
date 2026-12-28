@@ -31,8 +31,22 @@ const track = (clients: Client[]): Client[] => {
 
 const ENVELOPE = { suspect: "green", weapon: "rope", room: "study" } as const;
 const HANDS: Record<string, CardId[]> = {
-  Alice: ["red", "yellow", "candlestick", "kitchen", "ballroom", "conservatory"],
-  Bob: ["white", "dagger", "lead_pipe", "dining_room", "billiard_room", "library"],
+  Alice: [
+    "red",
+    "yellow",
+    "candlestick",
+    "kitchen",
+    "ballroom",
+    "conservatory",
+  ],
+  Bob: [
+    "white",
+    "dagger",
+    "lead_pipe",
+    "dining_room",
+    "billiard_room",
+    "library",
+  ],
   Carol: ["blue", "purple", "revolver", "wrench", "lounge", "hall"],
 };
 const scenario: Scenario = {
@@ -43,8 +57,11 @@ const scenario: Scenario = {
   activePlayer: "Alice",
 };
 
-const presence = (code: string, playerId: string, status: "online" | "offline" | "away") =>
-  sessionEvent(app, code, { type: "player.presence", playerId, status });
+const presence = (
+  code: string,
+  playerId: string,
+  status: "online" | "offline" | "away",
+) => sessionEvent(app, code, { type: "player.presence", playerId, status });
 
 /** Presence is reported by the platform (`player.presence`); sockets do not change it. */
 describe("presence during a game", () => {
@@ -54,20 +71,30 @@ describe("presence during a game", () => {
     expect(presenceOf(alice, bob.playerId)).toBe("online");
     await presence(code, bob.playerId, "offline");
     await waitFor(() => presenceOf(alice, bob.playerId) === "offline");
-    expect(alice.lastPublic()!.players.find((p) => p.id === bob.playerId)!.presence).toBe("offline");
+    expect(
+      alice.lastPublic()!.players.find((p) => p.id === bob.playerId)!.presence,
+    ).toBe("offline");
   });
 
   it("away player: auto-disprove, turn skipped, normal turns again once online", async () => {
-    const { code, clients } = await startedSession(app, ["Alice", "Bob", "Carol"]);
+    const { code, clients } = await startedSession(app, [
+      "Alice",
+      "Bob",
+      "Carol",
+    ]);
     const [alice, bob, carol] = track(clients) as [Client, Client, Client];
     await applyScenario(app, code, scenario);
 
     await presence(code, bob.playerId, "away");
     await waitFor(() => presenceOf(alice, bob.playerId) === "away");
-    expect(alice.lastPublic()!.players.find((p) => p.id === bob.playerId)!.presence).toBe("away");
+    expect(
+      alice.lastPublic()!.players.find((p) => p.id === bob.playerId)!.presence,
+    ).toBe("away");
 
     // Bob holds white + dagger → the server shows one for him.
-    expect(await alice.send("turn:suggest", { suspect: "white", weapon: "dagger" })).toEqual({ ok: true });
+    expect(
+      await alice.send("turn:suggest", { suspect: "white", weapon: "dagger" }),
+    ).toEqual({ ok: true });
     await waitFor(() => (alice.lastPrivate()?.seenCards.length ?? 0) === 1);
     const seen = alice.lastPrivate()!.seenCards[0]!;
     expect(seen.fromPlayerId).toBe(bob.playerId);
@@ -77,7 +104,12 @@ describe("presence during a game", () => {
     // Alice ends the turn → Bob's turn is skipped → Carol.
     expect(await alice.send("turn:end")).toEqual({ ok: true });
     await waitFor(() => carol.lastPublic()?.turn.playerId === carol.playerId);
-    expect(carol.lastPublic()!.events.slice(-2).map((e) => e.event)).toEqual([
+    expect(
+      carol
+        .lastPublic()!
+        .events.slice(-2)
+        .map((e) => e.event),
+    ).toEqual([
       { type: "turn_ended", playerId: alice.playerId },
       { type: "turn_skipped", playerId: bob.playerId },
     ]);
@@ -94,12 +126,19 @@ describe("presence during a game", () => {
   });
 
   it("an active player who becomes away is skipped right away", async () => {
-    const { code, clients } = await startedSession(app, ["Alice", "Bob", "Carol"]);
+    const { code, clients } = await startedSession(app, [
+      "Alice",
+      "Bob",
+      "Carol",
+    ]);
     const [alice, bob, carol] = track(clients) as [Client, Client, Client];
     await applyScenario(app, code, { activePlayer: "Bob" });
     await presence(code, bob.playerId, "away");
     await waitFor(() => carol.lastPublic()?.turn.playerId === carol.playerId);
-    expect(carol.lastPublic()!.events.at(-1)!.event).toEqual({ type: "turn_skipped", playerId: bob.playerId });
+    expect(carol.lastPublic()!.events.at(-1)!.event).toEqual({
+      type: "turn_skipped",
+      playerId: bob.playerId,
+    });
     expect(alice.lastRoom()!.phase).toBe("IN_PROGRESS");
   });
 

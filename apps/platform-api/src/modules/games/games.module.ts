@@ -1,5 +1,9 @@
 import { Global, Module, type DynamicModule } from "@nestjs/common";
-import { GAMES_OPTIONS, GamesClient, type GamesOptions } from "./games.client.js";
+import {
+  GAMES_OPTIONS,
+  GamesClient,
+  type GamesOptions,
+} from "./games.client.js";
 
 @Global()
 @Module({})

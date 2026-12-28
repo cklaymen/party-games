@@ -1,5 +1,9 @@
 import type { ComponentType } from "react";
-import type { ActionId, PrivateGameState, PublicGameState } from "@mystery-game/contracts";
+import type {
+  ActionId,
+  PrivateGameState,
+  PublicGameState,
+} from "@mystery-game/contracts";
 import type { Send } from "./useCommand.js";
 
 export interface ActionProps {

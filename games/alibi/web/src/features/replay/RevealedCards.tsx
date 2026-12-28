@@ -1,6 +1,11 @@
 import { Eye } from "lucide-react";
 import type { ReplayResponse } from "@mystery-game/contracts";
-import { characterIds, roomIds, weaponIds, type CardId } from "@mystery-game/game";
+import {
+  characterIds,
+  roomIds,
+  weaponIds,
+  type CardId,
+} from "@mystery-game/game";
 import { CardTile, cardMessages } from "../cards/index.js";
 import { orderedPlayers, playerName } from "../players/index.js";
 import { useT } from "@party-games/ui";
@@ -17,7 +22,12 @@ type Props = {
 const allCards: readonly CardId[] = [...characterIds, ...weaponIds, ...roomIds];
 
 /** Replay "Cards" section: every card with its owner; cards the selected player knew are marked. */
-export function RevealedCards({ replay, step, perspective, onPerspective }: Props) {
+export function RevealedCards({
+  replay,
+  step,
+  perspective,
+  onPerspective,
+}: Props) {
   const t = useT(replayMessages);
   const card = useT(cardMessages);
   const known = new Set(replay.frames[step]?.known[perspective] ?? []);
@@ -25,7 +35,9 @@ export function RevealedCards({ replay, step, perspective, onPerspective }: Prop
 
   const owner = (id: CardId): string => {
     if (id === suspect || id === weapon || id === room) return t("envelope");
-    const holder = Object.entries(replay.hands).find(([, cards]) => cards.includes(id));
+    const holder = Object.entries(replay.hands).find(([, cards]) =>
+      cards.includes(id),
+    );
     if (holder) return playerName(replay.game, holder[0]);
     const faceDown = replay.roomCards.find((r) => r.cardId === id);
     return faceDown ? t("face_down", { room: card(faceDown.roomId) }) : "";
@@ -60,7 +72,9 @@ export function RevealedCards({ replay, step, perspective, onPerspective }: Prop
               <span className="min-w-0 flex-1">
                 <CardTile id={id} compact />
               </span>
-              <span className="min-w-0 flex-1 truncate text-sm">{owner(id)}</span>
+              <span className="min-w-0 flex-1 truncate text-sm">
+                {owner(id)}
+              </span>
               <span className="flex w-20 shrink-0 items-center gap-1 text-sm font-bold text-brand-strong">
                 {isKnown && (
                   <>

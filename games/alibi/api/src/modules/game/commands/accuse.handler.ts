@@ -5,5 +5,6 @@ import { defineCommand } from "./command.js";
 export const accuseHandler = defineCommand({
   event: "turn:accuse",
   schema: accuseCommandSchema,
-  execute: (game, playerId, accusation) => makeAccusation(game, playerId, accusation),
+  execute: (game, playerId, accusation) =>
+    makeAccusation(game, playerId, accusation),
 });

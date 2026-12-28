@@ -29,7 +29,12 @@ export interface DevHostOptions {
   root?: HTMLElement;
 }
 
-export function startDevHost({ mount, apiUrl, game, root = document.body }: DevHostOptions): void {
+export function startDevHost({
+  mount,
+  apiUrl,
+  game,
+  root = document.body,
+}: DevHostOptions): void {
   const token = new URLSearchParams(window.location.search).get("token");
   if (token) mountWithToken(root, token, { apiUrl, game }, mount);
   else renderLauncher(root, apiUrl);
@@ -40,13 +45,27 @@ function h<K extends keyof HTMLElementTagNameMap>(
   props: Record<string, string | boolean> = {},
   ...children: (Node | string)[]
 ): HTMLElementTagNameMap[K] {
-  const node: HTMLElementTagNameMap[K] = Object.assign(document.createElement(tag), props);
+  const node: HTMLElementTagNameMap[K] = Object.assign(
+    document.createElement(tag),
+    props,
+  );
   node.append(...children);
   return node;
 }
 
 function numberField(name: string, label: string, value: number) {
-  return h("label", {}, `${label} `, h("input", { type: "number", name, min: "0", max: "10", value: String(value) }));
+  return h(
+    "label",
+    {},
+    `${label} `,
+    h("input", {
+      type: "number",
+      name,
+      min: "0",
+      max: "10",
+      value: String(value),
+    }),
+  );
 }
 
 function renderLauncher(root: HTMLElement, apiUrl: string): void {
@@ -63,12 +82,24 @@ function renderLauncher(root: HTMLElement, apiUrl: string): void {
   form.addEventListener("submit", (event) => {
     event.preventDefault();
     const data = new FormData(form);
-    void createSession(apiUrl, Number(data.get("players")), Number(data.get("spectators")), result);
+    void createSession(
+      apiUrl,
+      Number(data.get("players")),
+      Number(data.get("spectators")),
+      result,
+    );
   });
-  root.replaceChildren(h("main", {}, h("h1", {}, "Game dev host"), form, result));
+  root.replaceChildren(
+    h("main", {}, h("h1", {}, "Game dev host"), form, result),
+  );
 }
 
-async function createSession(apiUrl: string, players: number, spectators: number, result: HTMLElement): Promise<void> {
+async function createSession(
+  apiUrl: string,
+  players: number,
+  spectators: number,
+  result: HTMLElement,
+): Promise<void> {
   try {
     const res = await fetch(`${apiUrl}/testing/sessions`, {
       method: "POST",
@@ -76,17 +107,38 @@ async function createSession(apiUrl: string, players: number, spectators: number
       body: JSON.stringify({ players, spectators }),
     });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const { sessionId, tokens } = createTestSessionResponseSchema.parse(await res.json());
-    const items = tokens.map((m) =>
-      h("li", {}, h("a", { href: `?token=${encodeURIComponent(m.token)}`, target: "_blank" }, `${m.nick} (${m.role})`)),
+    const { sessionId, tokens } = createTestSessionResponseSchema.parse(
+      await res.json(),
     );
-    result.replaceChildren(h("p", {}, `Session ${sessionId}`), h("ul", {}, ...items));
+    const items = tokens.map((m) =>
+      h(
+        "li",
+        {},
+        h(
+          "a",
+          { href: `?token=${encodeURIComponent(m.token)}`, target: "_blank" },
+          `${m.nick} (${m.role})`,
+        ),
+      ),
+    );
+    result.replaceChildren(
+      h("p", {}, `Session ${sessionId}`),
+      h("ul", {}, ...items),
+    );
   } catch (error) {
-    result.replaceChildren(h("p", { role: "alert" }, `Could not create a session: ${(error as Error).message}`));
+    result.replaceChildren(
+      h(
+        "p",
+        { role: "alert" },
+        `Could not create a session: ${(error as Error).message}`,
+      ),
+    );
   }
 }
 
-function createObservable<T>(initial: T): Observable<T> & { set(value: T): void } {
+function createObservable<T>(
+  initial: T,
+): Observable<T> & { set(value: T): void } {
   let value = initial;
   const listeners = new Set<(value: T) => void>();
   return {
@@ -102,8 +154,18 @@ function createObservable<T>(initial: T): Observable<T> & { set(value: T): void 
   };
 }
 
-function select(name: string, label: string, options: string[], value: string, onChange: (value: string) => void) {
-  const el = h("select", { name }, ...options.map((o) => h("option", { value: o, selected: o === value }, o)));
+function select(
+  name: string,
+  label: string,
+  options: string[],
+  value: string,
+  onChange: (value: string) => void,
+) {
+  const el = h(
+    "select",
+    { name },
+    ...options.map((o) => h("option", { value: o, selected: o === value }, o)),
+  );
   el.addEventListener("change", () => onChange(el.value));
   return h("label", {}, `${label} `, el);
 }
@@ -114,46 +176,77 @@ function mountWithToken(
   { apiUrl, game }: Pick<DevHostOptions, "apiUrl" | "game">,
   mount: MountGame,
 ): void {
-  const initialLocale: HostSettings["locale"] = navigator.language.toLowerCase().startsWith("pl") ? "pl" : "en";
+  const initialLocale: HostSettings["locale"] = navigator.language
+    .toLowerCase()
+    .startsWith("pl")
+    ? "pl"
+    : "en";
   const settings = createObservable<HostSettings>({ locale: initialLocale });
   const initialTheme = document.documentElement.dataset.theme ?? "light";
   document.documentElement.dataset.theme = initialTheme;
   const listeners = new Set<(event: HostToGameEvent) => void>();
-  const publish = (event: HostToGameEvent) => listeners.forEach((fn) => fn(event));
+  const publish = (event: HostToGameEvent) =>
+    listeners.forEach((fn) => fn(event));
 
   const toolbar = h(
     "div",
     { className: "dev-host-toolbar" },
-    select("locale", "Locale", ["en", "pl"], initialLocale, (v) => settings.set({ locale: v as HostSettings["locale"] })),
+    select("locale", "Locale", ["en", "pl"], initialLocale, (v) =>
+      settings.set({ locale: v as HostSettings["locale"] }),
+    ),
     " ",
-    select("theme", "Theme", ["light", "dark"], initialTheme, (v) => (document.documentElement.dataset.theme = v)),
+    select(
+      "theme",
+      "Theme",
+      ["light", "dark"],
+      initialTheme,
+      (v) => (document.documentElement.dataset.theme = v),
+    ),
   );
-  const slots = { bar: h("div", { className: "dev-host-bar" }), panel: h("div", { className: "dev-host-panel" }) };
+  const slots = {
+    bar: h("div", { className: "dev-host-bar" }),
+    panel: h("div", { className: "dev-host-panel" }),
+  };
   slots.bar.style.display = "inline-flex";
   toolbar.append(" ", slots.bar);
   const slot = h("div");
   root.replaceChildren(toolbar, slots.panel, slot);
   const sessionOf = (token: string): HostSession => {
     const claims = gameTokenClaimsSchema.parse(decodeJwt(token));
-    return { token, me: { id: claims.sub, nick: claims.nick, role: claims.role } };
+    return {
+      token,
+      me: { id: claims.sub, nick: claims.nick, role: claims.role },
+    };
   };
-  const sessionId = gameTokenClaimsSchema.parse(decodeJwt(firstToken)).sessionId;
+  const sessionId = gameTokenClaimsSchema.parse(
+    decodeJwt(firstToken),
+  ).sessionId;
   const session = createObservable<HostSession>(sessionOf(firstToken));
 
   const requestRole = async (role: MemberRole) => {
     try {
-      const res = await fetch(`${apiUrl}/testing/sessions/${encodeURIComponent(sessionId)}/role`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ token: session.get().token, role }),
-      });
+      const res = await fetch(
+        `${apiUrl}/testing/sessions/${encodeURIComponent(sessionId)}/role`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ token: session.get().token, role }),
+        },
+      );
       const body: unknown = await res.json().catch(() => null);
       if (!res.ok) {
         const code = (body as { code?: unknown } | null)?.code;
-        return publish({ type: "role.refused", code: typeof code === "string" ? code : "INTERNAL" });
+        return publish({
+          type: "role.refused",
+          code: typeof code === "string" ? code : "INTERNAL",
+        });
       }
       const next = setTestRoleResponseSchema.parse(body).token;
-      window.history.replaceState(null, "", `?token=${encodeURIComponent(next)}`);
+      window.history.replaceState(
+        null,
+        "",
+        `?token=${encodeURIComponent(next)}`,
+      );
       session.set(sessionOf(next));
     } catch {
       publish({ type: "role.refused", code: "INTERNAL" });

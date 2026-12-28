@@ -2,7 +2,9 @@
  * Platform e2e servers: platform-api, platform-web (MF host), alibi-api and alibi-web (remote).
  * Ports differ from the game suite and are overridable so several checkouts can run in parallel.
  */
-export const PLATFORM_API_PORT = Number(process.env.E2E_PLATFORM_API_PORT ?? 3100);
+export const PLATFORM_API_PORT = Number(
+  process.env.E2E_PLATFORM_API_PORT ?? 3100,
+);
 export const WEB_PORT = Number(process.env.E2E_WEB_PORT ?? 5174);
 export const ALIBI_API_PORT = Number(process.env.E2E_ALIBI_API_PORT ?? 3120);
 export const ALIBI_WEB_PORT = Number(process.env.E2E_ALIBI_WEB_PORT ?? 5194);

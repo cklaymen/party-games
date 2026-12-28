@@ -10,7 +10,10 @@ import {
 } from "./notifier/game.notifier.js";
 import { StatePublisher } from "./notifier/state.publisher.js";
 import { GameProjector } from "./projection/game.projector.js";
-import { GAME_REPOSITORY, InMemoryGameRepository } from "./repository/game.repository.js";
+import {
+  GAME_REPOSITORY,
+  InMemoryGameRepository,
+} from "./repository/game.repository.js";
 import { DiceQueue, defaultRngFactory, RNG_FACTORY } from "./rng.js";
 import { CLOCK, systemClock } from "./clock/clock.js";
 import { TurnClock } from "./clock/turn-clock.js";

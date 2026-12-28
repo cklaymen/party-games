@@ -27,13 +27,20 @@ export function RoomSettingsForm({ settings, onChange }: Props) {
           <label htmlFor={visibilityId} className="text-sm">
             {t("visibility")}
           </label>
-          <InfoButton about={t("about", { setting: t("visibility") })} info={t("info_visibility")} />
+          <InfoButton
+            about={t("about", { setting: t("visibility") })}
+            info={t("info_visibility")}
+          />
         </span>
         <select
           id={visibilityId}
           disabled={disabled}
           value={settings.visibility}
-          onChange={(e) => onChange?.({ visibility: e.target.value as RoomSettings["visibility"] })}
+          onChange={(e) =>
+            onChange?.({
+              visibility: e.target.value as RoomSettings["visibility"],
+            })
+          }
           className="min-h-11 rounded border border-line bg-surface px-2 text-sm text-fg disabled:text-muted"
         >
           {roomVisibilities.map((id) => (

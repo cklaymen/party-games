@@ -1,11 +1,17 @@
 import { z } from "zod";
 
 /** Platform → game API (`Authorization: Bearer <PLATFORM_SECRET>`), ADR-22. */
-export const sessionPlayerSchema = z.object({ id: z.string(), nick: z.string() });
+export const sessionPlayerSchema = z.object({
+  id: z.string(),
+  nick: z.string(),
+});
 export type SessionPlayer = z.infer<typeof sessionPlayerSchema>;
 
 /** `POST /sessions` → 201 (idempotent for the same sessionId). */
-export const createSessionRequestSchema = z.object({ sessionId: z.string(), hostId: z.string() });
+export const createSessionRequestSchema = z.object({
+  sessionId: z.string(),
+  hostId: z.string(),
+});
 export type CreateSessionRequest = z.infer<typeof createSessionRequestSchema>;
 
 /** `POST /sessions/:id/players` → 200 | 409 `{ code: GameRefusalCode }`. */
@@ -21,8 +27,16 @@ export type RemoveReason = z.infer<typeof removeReasonSchema>;
 
 /** `POST /sessions/:id/events` → 200 (ignored for an unknown/closed session). */
 export const sessionEventSchema = z.discriminatedUnion("type", [
-  z.object({ type: z.literal("player.presence"), playerId: z.string(), status: z.enum(["online", "offline", "away"]) }),
-  z.object({ type: z.literal("player.renamed"), playerId: z.string(), nick: z.string() }),
+  z.object({
+    type: z.literal("player.presence"),
+    playerId: z.string(),
+    status: z.enum(["online", "offline", "away"]),
+  }),
+  z.object({
+    type: z.literal("player.renamed"),
+    playerId: z.string(),
+    nick: z.string(),
+  }),
   z.object({ type: z.literal("host.changed"), hostId: z.string() }),
   z.object({ type: z.literal("session.closed") }),
 ]);

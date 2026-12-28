@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { act, render, screen } from "@testing-library/react";
-import { navigate, newGamePath, parseRoute, roomPath, routeCode, useRoute } from "./index.js";
+import {
+  navigate,
+  newGamePath,
+  parseRoute,
+  roomPath,
+  routeCode,
+  useRoute,
+} from "./index.js";
 
 function Probe() {
   const route = useRoute();
@@ -11,14 +18,20 @@ describe("router", () => {
   it("parses / and /room/<code>", () => {
     expect(parseRoute("/")).toEqual({ name: "home" });
     expect(parseRoute("/room/1234")).toEqual({ name: "room", code: "1234" });
-    expect(parseRoute("/room/123456/")).toEqual({ name: "room", code: "123456" });
+    expect(parseRoute("/room/123456/")).toEqual({
+      name: "room",
+      code: "123456",
+    });
     expect(parseRoute("/room/abc")).toEqual({ name: "home" });
     expect(parseRoute("/elsewhere")).toEqual({ name: "home" });
     expect(roomPath("1234")).toBe("/room/1234");
   });
 
   it("parses /games/<game> (create a room with a catalog game)", () => {
-    expect(parseRoute("/games/alibi")).toEqual({ name: "new-game", game: "alibi" });
+    expect(parseRoute("/games/alibi")).toEqual({
+      name: "new-game",
+      game: "alibi",
+    });
     expect(parseRoute("/games/alibi/123456")).toEqual({ name: "home" });
     expect(parseRoute("/games/chess")).toEqual({ name: "home" });
     expect(newGamePath("alibi")).toBe("/games/alibi");

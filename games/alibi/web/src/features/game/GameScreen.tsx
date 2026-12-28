@@ -1,10 +1,19 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { UserX } from "lucide-react";
-import type { PrivateGameState, PublicGameState } from "@mystery-game/contracts";
+import type {
+  PrivateGameState,
+  PublicGameState,
+} from "@mystery-game/contracts";
 import { Board } from "../board/index.js";
 import { EnvelopeCards } from "../cards/index.js";
 import { EventLog } from "../event-log/index.js";
-import { ReplayControls, RevealedCards, replayMessages, replayView, useReplay } from "../replay/index.js";
+import {
+  ReplayControls,
+  RevealedCards,
+  replayMessages,
+  replayView,
+  useReplay,
+} from "../replay/index.js";
 import { Notebook } from "../notebook/index.js";
 import { RoomSettingsView } from "../room-settings/index.js";
 import { PlayersBar, myPlayer } from "../players/index.js";
@@ -35,7 +44,8 @@ export function GameScreen() {
  */
 export function ReplayScreen() {
   const { myId, send } = useGame();
-  const { replay, step, goTo, close, perspective, setPerspective } = useReplay();
+  const { replay, step, goTo, close, perspective, setPerspective } =
+    useReplay();
   const rt = useT(replayMessages);
   const prevStep = useRef(step);
   useEffect(() => {
@@ -51,7 +61,14 @@ export function ReplayScreen() {
       send={send}
       animate={Math.abs(step - prevStep.current) <= 1}
       replay={{
-        actions: <ReplayControls step={step} total={total} onGoTo={goTo} onExit={close} />,
+        actions: (
+          <ReplayControls
+            step={step}
+            total={total}
+            onGoTo={goTo}
+            onExit={close}
+          />
+        ),
         log: (
           <EventLog
             game={replay.game}
@@ -65,7 +82,12 @@ export function ReplayScreen() {
         ),
         cardsTitle: rt("revealed"),
         cards: (
-          <RevealedCards replay={replay} step={step} perspective={perspective} onPerspective={setPerspective} />
+          <RevealedCards
+            replay={replay}
+            step={step}
+            perspective={perspective}
+            onPerspective={setPerspective}
+          />
         ),
       }}
     />
@@ -73,7 +95,12 @@ export function ReplayScreen() {
 }
 
 /** Replay mode: these replace the action section, the event log and the Cards section. */
-type ReplaySlots = { actions: ReactNode; log: ReactNode; cardsTitle: string; cards: ReactNode };
+type ReplaySlots = {
+  actions: ReactNode;
+  log: ReactNode;
+  cardsTitle: string;
+  cards: ReactNode;
+};
 
 /** `me` null = spectator: no reachable cells, no Cards section, spectator banner in Actions. */
 type LayoutProps = {
@@ -91,10 +118,20 @@ type LayoutProps = {
  * Below `lg` the right column is `display: contents`, so the sticky action section is a
  * direct child of <main> and sticks to the top or bottom of the viewport.
  */
-export function GameLayout({ game, me, myId, send, animate = true, replay }: LayoutProps) {
+export function GameLayout({
+  game,
+  me,
+  myId,
+  send,
+  animate = true,
+  replay,
+}: LayoutProps) {
   const t = useT(gameScreenMessages);
   const move = useCommand(send);
-  const eliminated = !replay && game.status === "IN_PROGRESS" && (myPlayer(game, myId)?.eliminated ?? false);
+  const eliminated =
+    !replay &&
+    game.status === "IN_PROGRESS" &&
+    (myPlayer(game, myId)?.eliminated ?? false);
 
   return (
     <main className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col gap-4 px-4 py-3 lg:grid lg:grid-cols-[minmax(0,1fr)_400px] lg:items-start lg:gap-6">
@@ -123,7 +160,11 @@ export function GameLayout({ game, me, myId, send, animate = true, replay }: Lay
           </div>
         )}
 
-        {replay ? replay.actions : <ActionSection game={game} me={me} myId={myId} send={send} />}
+        {replay ? (
+          replay.actions
+        ) : (
+          <ActionSection game={game} me={me} myId={myId} send={send} />
+        )}
 
         <Collapsible id="log" title={t("log")}>
           {replay ? replay.log : <EventLog game={game} />}

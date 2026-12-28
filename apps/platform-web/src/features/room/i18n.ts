@@ -21,7 +21,8 @@ export const roomMessages = defineMessages({
     info_visibility:
       "Private: only people with the link or the code can join. Public: the room is listed on the home screen so anyone can join.",
     change_game: "Change game",
-    change_game_text: "The current game ends for everyone and the room returns to the game choice.",
+    change_game_text:
+      "The current game ends for everyone and the room returns to the game choice.",
     cancel: "Cancel",
     leave_room: "Leave room",
     leave_room_text: "You leave the room and go to the home screen.",
@@ -53,7 +54,8 @@ export const roomMessages = defineMessages({
     info_visibility:
       "Prywatny: dołączyć mogą tylko osoby z linkiem lub kodem. Publiczny: pokój jest na liście na ekranie głównym, więc każdy może dołączyć.",
     change_game: "Zmień grę",
-    change_game_text: "Bieżąca gra kończy się dla wszystkich, a pokój wraca do wyboru gry.",
+    change_game_text:
+      "Bieżąca gra kończy się dla wszystkich, a pokój wraca do wyboru gry.",
     cancel: "Anuluj",
     leave_room: "Opuść pokój",
     leave_room_text: "Opuszczasz pokój i przechodzisz do ekranu głównego.",

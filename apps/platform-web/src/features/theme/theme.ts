@@ -6,7 +6,11 @@ import { useSyncExternalStore } from "react";
  */
 export type ThemePreference = "light" | "dark" | "system";
 export type ResolvedTheme = "light" | "dark";
-export const themePreferences: readonly ThemePreference[] = ["light", "dark", "system"];
+export const themePreferences: readonly ThemePreference[] = [
+  "light",
+  "dark",
+  "system",
+];
 export const THEME_STORAGE_KEY = "theme";
 
 const DARK_QUERY = "(prefers-color-scheme: dark)";
@@ -16,7 +20,10 @@ export function parsePreference(value: string | null): ThemePreference {
   return value === "light" || value === "dark" ? value : "system";
 }
 
-export function resolveTheme(pref: ThemePreference, systemDark: boolean): ResolvedTheme {
+export function resolveTheme(
+  pref: ThemePreference,
+  systemDark: boolean,
+): ResolvedTheme {
   if (pref === "system") return systemDark ? "dark" : "light";
   return pref;
 }

@@ -17,11 +17,15 @@ import {
 
 describe("board geometry", () => {
   it("draws a door on the room wall facing the corridor", () => {
-    const kitchenBottom = DOORS.find((d) => d.roomId === "kitchen" && d.outside.row === 6)!;
+    const kitchenBottom = DOORS.find(
+      (d) => d.roomId === "kitchen" && d.outside.row === 6,
+    )!;
     const seg = doorSegment(kitchenBottom);
     expect(seg.y1).toBe(6 * CELL);
     expect(seg.y2).toBe(6 * CELL);
-    const kitchenRight = DOORS.find((d) => d.roomId === "kitchen" && d.outside.col === 6)!;
+    const kitchenRight = DOORS.find(
+      (d) => d.roomId === "kitchen" && d.outside.col === 6,
+    )!;
     expect(doorSegment(kitchenRight).x1).toBe(6 * CELL);
   });
 
@@ -52,7 +56,9 @@ describe("board geometry", () => {
     const far = panView(z, -10_000, -10_000);
     expect(far.x + far.width).toBe(BOARD_WIDTH);
     expect(far.y + far.height).toBeCloseTo(BOARD_HEIGHT);
-    expect(clampView({ x: -5, y: -5, width: 1e6, height: 1 })).toEqual(FULL_VIEW);
+    expect(clampView({ x: -5, y: -5, width: 1e6, height: 1 })).toEqual(
+      FULL_VIEW,
+    );
   });
 });
 
@@ -63,13 +69,20 @@ describe("tooltipAnchor", () => {
     expect(tooltipAnchor({ x: 10, y: 200 }, text, FULL_VIEW).x).toBe(half);
   });
   it("keeps a long text inside the right edge", () => {
-    expect(tooltipAnchor({ x: BOARD_WIDTH - 5, y: 200 }, text, FULL_VIEW).x).toBe(BOARD_WIDTH - half);
+    expect(
+      tooltipAnchor({ x: BOARD_WIDTH - 5, y: 200 }, text, FULL_VIEW).x,
+    ).toBe(BOARD_WIDTH - half);
   });
   it("goes below the token at the top edge", () => {
-    expect(tooltipAnchor({ x: 200, y: 10 }, "Rope", FULL_VIEW).y).toBeGreaterThan(10);
+    expect(
+      tooltipAnchor({ x: 200, y: 10 }, "Rope", FULL_VIEW).y,
+    ).toBeGreaterThan(10);
   });
   it("unchanged in the middle", () => {
-    expect(tooltipAnchor({ x: 200, y: 200 }, "Rope", FULL_VIEW)).toEqual({ x: 200, y: 185 });
+    expect(tooltipAnchor({ x: 200, y: 200 }, "Rope", FULL_VIEW)).toEqual({
+      x: 200,
+      y: 185,
+    });
   });
   it("respects a zoomed view", () => {
     const view = { x: 100, y: 100, width: 120, height: 120 };

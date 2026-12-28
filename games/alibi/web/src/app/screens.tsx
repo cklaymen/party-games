@@ -8,7 +8,12 @@ import { Loading } from "./Loading.js";
 export function Screens({ token }: { token: string }) {
   const { room, myId } = useGame();
   return (
-    <ReplayProvider phase={room.phase} sessionId={room.code} token={token} myId={myId}>
+    <ReplayProvider
+      phase={room.phase}
+      sessionId={room.code}
+      token={token}
+      myId={myId}
+    >
       <HostSlots />
       <PhaseScreen />
     </ReplayProvider>

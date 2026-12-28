@@ -4,7 +4,9 @@ import type { GameContextValue } from "../game/index.js";
 import { useErrorText } from "../../shared/errors/index.js";
 
 export type Send = GameContextValue["send"];
-type PayloadOf<E extends keyof ClientToServerEvents> = Parameters<ClientToServerEvents[E]>[0];
+type PayloadOf<E extends keyof ClientToServerEvents> = Parameters<
+  ClientToServerEvents[E]
+>[0];
 
 /**
  * Wraps `send` with a busy flag and a translated error from the server ack.
@@ -24,7 +26,10 @@ export function useCommand(send: Send) {
   }, []);
 
   const run = useCallback(
-    async <E extends keyof ClientToServerEvents>(event: E, payload: PayloadOf<E>): Promise<boolean> => {
+    async <E extends keyof ClientToServerEvents>(
+      event: E,
+      payload: PayloadOf<E>,
+    ): Promise<boolean> => {
       setBusy(true);
       setCode(null);
       try {

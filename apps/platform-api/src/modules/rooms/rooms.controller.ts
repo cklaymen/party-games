@@ -1,4 +1,14 @@
-import { Body, Controller, Get, Headers, HttpCode, HttpStatus, Inject, Param, Post } from "@nestjs/common";
+import {
+  Body,
+  Controller,
+  Get,
+  Headers,
+  HttpCode,
+  HttpStatus,
+  Inject,
+  Param,
+  Post,
+} from "@nestjs/common";
 import {
   createRoomSchema,
   joinRoomSchema,
@@ -13,7 +23,9 @@ import { RoomsService } from "./rooms.service.js";
 
 @Controller("rooms")
 export class RoomsController {
-  public constructor(@Inject(RoomsService) private readonly rooms: RoomsService) {}
+  public constructor(
+    @Inject(RoomsService) private readonly rooms: RoomsService,
+  ) {}
 
   @Post()
   public create(@Body() body: unknown): Promise<RoomSessionResponse> {

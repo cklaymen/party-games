@@ -25,7 +25,8 @@ export function LobbyScreen() {
   const isHost = room.hostId === myId;
   const watching = isSpectator(room, myId);
   const canStart =
-    room.players.length >= 2 && room.players.every((p) => p.characterId != null);
+    room.players.length >= 2 &&
+    room.players.every((p) => p.characterId != null);
 
   async function run(command: Promise<CommandResult>) {
     setErrorCode(null);
@@ -51,7 +52,8 @@ export function LobbyScreen() {
 
   /** A spectator asks the shell to become a player; a player just chooses. */
   function choose(characterId: CharacterId) {
-    if (!watching) return void run(send("room:choose_character", { characterId }));
+    if (!watching)
+      return void run(send("room:choose_character", { characterId }));
     setErrorCode(null);
     setPending(characterId);
     host.emit({ type: "role.requested", role: "player" });
@@ -59,15 +61,27 @@ export function LobbyScreen() {
 
   return (
     <ScreenLayout top>
-      {room.lastResult ? <LastGame result={room.lastResult} myId={myId} /> : null}
+      {room.lastResult ? (
+        <LastGame result={room.lastResult} myId={myId} />
+      ) : null}
       <PlayerList
         room={room}
         myId={myId}
-        onKick={isHost ? (memberId) => host.emit({ type: "member.kick.requested", memberId }) : undefined}
+        onKick={
+          isHost
+            ? (memberId) =>
+                host.emit({ type: "member.kick.requested", memberId })
+            : undefined
+        }
       />
       <CharacterPicker players={room.players} myId={myId} onChoose={choose} />
       {watching ? null : (
-        <Button variant="secondary" onClick={() => host.emit({ type: "role.requested", role: "spectator" })}>
+        <Button
+          variant="secondary"
+          onClick={() =>
+            host.emit({ type: "role.requested", role: "spectator" })
+          }
+        >
           {t("give_up_seat")}
         </Button>
       )}
@@ -81,9 +95,14 @@ export function LobbyScreen() {
       {isHost ? (
         <>
           {!canStart ? (
-            <p className="m-0 text-center text-sm text-muted">{t("start_hint")}</p>
+            <p className="m-0 text-center text-sm text-muted">
+              {t("start_hint")}
+            </p>
           ) : null}
-          <Button disabled={!canStart} onClick={() => void run(send("room:start", {}))}>
+          <Button
+            disabled={!canStart}
+            onClick={() => void run(send("room:start", {}))}
+          >
             {t("start_game")}
           </Button>
         </>
