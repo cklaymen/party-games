@@ -29,7 +29,7 @@ e2e         game Playwright, standalone (may import alibi contracts, game-sdk)
 
 - Domain changes need Vitest tests per rule in `game/test` (helpers in `test/helpers.ts`: `started`, `withState`, `unwrap`, `codeOf`, `diceRng`).
 - Game UI changes need a Playwright spec in `games/alibi/e2e`. Use the scenario API (`POST /games/alibi/api/testing/sessions/:id/scenario`, `ENABLE_TEST_API=1`; players by nickname) to set hands, pawns, dice and the active player.
-- Single package: `pnpm --filter <@mystery-game/game|contracts|api|web> test -- <pattern>`; the suite: `pnpm --filter @mystery-game/game-e2e e2e`.
+- Single package: `pnpm --filter <@mystery-game/game|contracts|api|web> test -- <pattern>`; the suite: `pnpm --filter @mystery-game/game-e2e e2e`. Locally run only the specs you touched – the full suite runs in CI on every pull request to `main` (`e2e (game)`).
 
 ## Hot files (append-only, keep both entries on conflict)
 
