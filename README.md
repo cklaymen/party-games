@@ -13,7 +13,7 @@ The first game, **The Last Alibi**, is an online deduction board game for 2–6 
 - public rooms listed live on the home screen; spectators who watch a game without seeing any cards;
 - after a game ends, an end screen with the solution and a step-by-step replay with all cards revealed; the host's "New game" returns everyone to the game setup.
 
-Documentation: [`docs/README.md`](docs/README.md) – features ([`docs/product/features.md`](docs/product/features.md)), game rules ([`docs/product/game-rules.md`](docs/product/game-rules.md), the "Implementation clarifications" section is binding), decisions, architecture, protocol and testing.
+Documentation: [`docs/README.md`](docs/README.md) – the repository and the platform (features, decisions, architecture, protocol, testing); [`docs/games/README.md`](docs/games/README.md) – what every game shares (the platform ↔ game contract); [`games/alibi/docs/README.md`](games/alibi/docs/README.md) – The Last Alibi (features, game rules – the "Implementation clarifications" section is binding –, decisions, architecture, protocol, testing).
 
 ## Technologies
 
@@ -47,11 +47,11 @@ apps/e2e, games/alibi/e2e   Playwright: platform suite, game suite (standalone)
 - **Projections.** The public state (`game:state`) goes to everyone, while the private state (`game:private`: hand, allowed actions, reachable cells, disprove request, shown cards) goes only to its owner. The envelope and other players' cards never reach the public state.
 - **Feature folders** in every layer; i18n dictionaries per feature (EN + PL).
 
-Details: [`docs/technical/architecture.md`](docs/technical/architecture.md).
+Details: [`docs/technical/architecture.md`](docs/technical/architecture.md) and [`games/alibi/docs/architecture.md`](games/alibi/docs/architecture.md).
 
 ## Room settings
 
-The host sets house rules in the game setup (visible to everyone, kept between games): accusation location (any room / the named room), accusing after a suggestion in the same turn, suggesting after staying in a room, turn time limit (none–180 s, default 90 s), time to show a card (none–60 s, default 30 s), face-down cards in rooms (0–8) and automatic notes. Room settings (platform, any time): visibility (private by default / public) and whether spectators can join (default on). Details: [`docs/product/features.md`](docs/product/features.md) §4.0–4.2 and `docs/product/game-rules.md` → "Implementation clarifications".
+The host sets house rules in the game setup (visible to everyone, kept between games): accusation location (any room / the named room), accusing after a suggestion in the same turn, suggesting after staying in a room, turn time limit (none–180 s, default 90 s), time to show a card (none–60 s, default 30 s), face-down cards in rooms (0–8) and automatic notes. Room settings (platform, any time): visibility (private by default / public); watching is always allowed. Details: [`games/alibi/docs/features.md`](games/alibi/docs/features.md) §4.1–4.2, [`docs/product/features.md`](docs/product/features.md) §4.0 and `games/alibi/docs/game-rules.md` → "Implementation clarifications".
 
 ## Running locally (dev)
 
@@ -135,6 +135,8 @@ games/alibi/
   api/        NestJS: modules/{auth,sessions,game,testing}, shared/
   web/        React: mount.tsx, main.tsx, app/, features/<feature>/, shared/
   e2e/        game Playwright (standalone): fixtures/, pages/, tests/
+  docs/       the game's own docs: rules, features, decisions, architecture, protocol, testing, todo.md, history/
+  CLAUDE.md   game-specific instructions for AI agents
 docker/       nginx configuration
-docs/         product/ (features, rules, decisions), technical/ (architecture, protocol, ADRs, testing), todo.md, history/
+docs/         platform + repository: product/ (overview, features, decisions), technical/ (architecture, protocol, ADRs, testing), games/ (common game contract), todo.md, history/
 ```

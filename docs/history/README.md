@@ -1,6 +1,6 @@
 # History – completed work batches
 
-Archive of finished batches. **Not current** – the state of the app is described in [`../README.md`](../README.md). Files here are never edited except for the archive banner.
+Archive of finished batches of the platform and the repository. **Not current** – the state is described in [`../README.md`](../README.md). Batches 01–08 were done before the docs were split into platform / games and cover The Last Alibi too; later game-only batches go to `games/<id>/docs/history/`. The "Described in" column refers to the joint documents of that time (`features.md`, PD/ADR ids) – ids are unchanged, but entries now live in either `docs/` or `games/alibi/docs/`. Files here are never edited except for the archive banner.
 
 One folder per batch: `NN-<short-topic>/` with `todo.md` (the original requirements, Polish) and/or `plan.md` (the agent task plan). The number gives the order; add the next number when archiving a batch (see [`../README.md` → Work lifecycle](../README.md#work-lifecycle-todo--plan--docs--history)).
 
