@@ -4,12 +4,12 @@
 
 FROM node:24-alpine AS base
 ENV PNPM_HOME=/pnpm PATH=/pnpm:$PATH
-RUN corepack enable && corepack prepare pnpm@10.18.3 --activate
+RUN corepack enable && corepack prepare pnpm@12.31.0 --activate
 WORKDIR /app
 
 FROM base AS build
 # Install with only manifests first for better layer caching.
-COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc turbo.json tsconfig.base.json ./
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml turbo.json tsconfig.base.json ./
 COPY apps/e2e/package.json apps/e2e/
 COPY apps/platform-api/package.json apps/platform-api/
 COPY apps/platform-web/package.json apps/platform-web/
