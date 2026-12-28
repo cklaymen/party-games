@@ -31,9 +31,17 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
 
+  # The two suites run side by side, each on its own runner (game: games/alibi/e2e, platform: apps/e2e).
   e2e:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        suite:
+          - { name: game, package: "@mystery-game/game-e2e", dir: games/alibi/e2e }
+          - { name: platform, package: "@mystery-game/e2e", dir: apps/e2e }
+    name: e2e (${{ matrix.suite.name }})
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
@@ -42,15 +50,14 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter @mystery-game/e2e exec playwright install --with-deps chromium
-      - run: pnpm test:e2e
+      - run: pnpm --filter ${{ matrix.suite.package }} exec playwright install --with-deps chromium
+      - run: pnpm --filter @mystery-game/game --filter @mystery-game/contracts --filter @party-games/game-sdk --filter @party-games/platform-contracts build
+      - run: pnpm --filter ${{ matrix.suite.package }} e2e
       - if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: e2e-test-results
-          path: |
-            games/alibi/e2e/test-results
-            apps/e2e/test-results
+          name: e2e-test-results-${{ matrix.suite.name }}
+          path: ${{ matrix.suite.dir }}/test-results
           retention-days: 7
 
   deploy:
