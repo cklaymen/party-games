@@ -1,6 +1,6 @@
 # TODO
 
-Otwarty backlog / wymagania bieżącej partii prac. Cykl życia (todo → plan → aktualizacja dokumentacji → archiwum w `history/NN-<temat>/`): [`docs/README.md` → Work lifecycle](README.md#work-lifecycle-todo--plan--docs--history). Obecny stan aplikacji: [`docs/README.md`](README.md). Zakończone partie: [`history/`](history/README.md).
+Otwarty backlog **platformy i całego repozytorium** / wymagania bieżącej partii prac. Backlog gry The Last Alibi: [`games/alibi/docs/todo.md`](../games/alibi/docs/todo.md). Cykl życia (todo → plan → aktualizacja dokumentacji → archiwum w `history/NN-<temat>/`): [`docs/README.md` → Work lifecycle](README.md#work-lifecycle-todo--plan--docs--history). Obecny stan aplikacji: [`docs/README.md`](README.md). Zakończone partie: [`history/`](history/README.md).
 
 ## Do zrobienia – partia 06: stan w Redisie, panel administratora, logi błędów
 
@@ -9,7 +9,7 @@ Otwarty backlog / wymagania bieżącej partii prac. Cykl życia (todo → plan �
 2. Administrator widzi wszystkie pokoje i zakończone partie i może dyskretnie zajrzeć do pokoju.
 3. Błędy serwerów i przeglądarki widać w panelu.
 
-Wymagania są opisane pod podział platforma / gra (partia 07 – zrealizowana, [`history/07-game-platform/`](history/07-game-platform/)).
+Wymagania są opisane pod podział platforma / gra (partia 07 – zrealizowana, [`history/07-game-platform/`](history/07-game-platform/)). Partia obejmuje platformę i grę, więc jest opisana tutaj; część Alibi wskazuje [`games/alibi/docs/todo.md`](../games/alibi/docs/todo.md).
 
 **Zasada: maksymalnie prosto.** Redis jest zawsze (bez alternatywnej implementacji w pamięci). **Każdy serwis ma swój Redis** i nie czyta danych innego serwisu. Panel administratora jest częścią platformy i **reużywa istniejących widoków** (lista pokoi, widok widza, przegląd partii) – dokłada tylko to, czego zwykły użytkownik nie widzi.
 
@@ -70,11 +70,13 @@ Wiele instancji API, konta / role administratorów, karty w trwających grach dl
 ### Dokumentacja (ostatnie zadanie planu)
 
 Pliki:
-- `overview.md`, `features.md` (panel administratora, raportowanie błędów),
+- platforma (`docs/`): `overview.md`, `features.md` (panel administratora, raportowanie błędów),
 - `decisions.md` (nowe `PD-*`: Redis zawsze i osobno dla każdego serwisu, admin incognito, retencje 24 h / 30 dni / 2000),
 - `protocol.md` (`/admin/*`, `POST /client-errors`, ukrycie/ujawnienie, rozszerzenie API sesji gry),
 - `architecture.md` §7 (`REDIS_URL` na serwis, `ADMIN_PASSWORD`, compose) i `adr.md` (Redis jako jedyne źródło stanu, kolejka na klucz),
-- `testing.md` (Redis w testach), root `README.md`.
+- `testing.md` (Redis w testach), root `README.md`;
+- gra (`games/alibi/docs/`): `architecture.md` (Redis, terminy timerów), `protocol.md` (zakończone partie i logi dla platformy), `testing.md`;
+- `docs/games/README.md`: rozszerzenie kontraktu (zakończone partie, logi, token serwisowy).
 
 Na koniec archiwizacja do `history/09-<temat>/` (numer według kolejności archiwizacji).
 
@@ -85,10 +87,9 @@ Punkty, które nie zostały zrobione w `history/02-mvp-vertical-slices/plan.md`.
 - [ ] **Prettier** w repo (formatowanie, spójne z ESLint).
 - [ ] **Dostępność:** testy `@axe-core/playwright` na każdym ekranie w obu motywach; focus trap w dialogach i obsługa planszy z klawiatury (sprawdzić stan obecny).
 - [ ] **Testy wizualne:** zrzuty ekranu planszy i głównych widoków w obu motywach (`toHaveScreenshot`).
-- [ ] **Pełne gry w e2e:** scenariusz 2- i 6-osobowy od lobby do zwycięzcy.
 - [ ] **Projekt w Figmie:** eksport ekranów (mobile/desktop, oba motywy) i planszy jako SVG.
 - [x] ~~**Trwałość (opcjonalnie):** PostgreSQL + Prisma …~~ → zastąpione przez partię 06 (Redis).
 
 ## Poza zakresem (świadomie)
 
-Konta, czat, ranking (na razie – kiedyś w platformie, ADR-22), boty, gra offline, karty wskazówek, dołączanie **jako gracz** w trakcie gry, ręczne przekazanie roli gospodarza. (Pokoje publiczne i widzowie – zrealizowane w partii 05, [`history/05-public-rooms-spectators-replay/`](history/05-public-rooms-spectators-replay/); platforma gier – partia 07, [`history/07-game-platform/`](history/07-game-platform/).) Uzasadnienia: `docs/product/overview.md`, `docs/product/decisions.md`.
+Konta, czat, ranking (na razie – kiedyś w platformie, ADR-22), ręczne przekazanie roli gospodarza. (Pokoje publiczne i widzowie – zrealizowane w partii 05, [`history/05-public-rooms-spectators-replay/`](history/05-public-rooms-spectators-replay/); platforma gier – partia 07, [`history/07-game-platform/`](history/07-game-platform/).) Uzasadnienia: `docs/product/overview.md`, `docs/product/decisions.md`. Poza zakresem gry: [`games/alibi/docs/todo.md`](../games/alibi/docs/todo.md).

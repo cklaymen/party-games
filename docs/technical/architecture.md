@@ -1,6 +1,6 @@
 # Architecture
 
-How the application is built and the technical requirements every change must respect. Reasons for the main choices are in [`adr.md`](adr.md); the wire protocol is in [`protocol.md`](protocol.md); testing in [`testing.md`](testing.md).
+How the repository and the **platform** are built, and the technical requirements every change must respect. Reasons for the main choices are in [`adr.md`](adr.md); the platform wire protocol in [`protocol.md`](protocol.md); the platform ↔ game contract in [`../games/README.md`](../games/README.md); testing in [`testing.md`](testing.md). Each game describes its own internals in `games/<id>/docs/architecture.md` (The Last Alibi: [`games/alibi/docs/architecture.md`](../../games/alibi/docs/architecture.md)).
 
 **Party Games** is a **platform** (shell + `platform-api`: people, rooms, presence, public list, choice of game) into which independent **games** are loaded. Today there is one game, **The Last Alibi** (`games/alibi/*`). Platform and game talk only through the contract in `@party-games/game-sdk` (ADR-22); the game web is a Module Federation remote of the shell (ADR-23) and also runs standalone (ADR-24).
 
@@ -62,52 +62,13 @@ Enforced by `pnpm lint` (`eslint.config.mjs`):
 | `games/` | `GamesClient` – HTTP client of the session API (bearer `PLATFORM_SECRET`, base URL per game from `GAME_API_URL_<GAME>`), signs members' game JWTs |
 | `shared/` (src) | Zod validation, `AppError` → HTTP status filter, ack helper |
 
-### `games/alibi/game/src`
-
-| Module | Responsibility |
-|---|---|
-| `shared/` | Types and ids (`types.ts`), `Result` (`ok`/`fail`, `GameErrorCode`), guards (`requireActivePlayer`…), play helpers (`startTurn`, `nextPlayer`, `withEvents`), `shuffle`/random helpers |
-| `board/` | `layout.ts` – 24×25 grid, rooms, doors with direction, passages, start squares, render geometry (`BOARD_LAYOUT`) |
-| `lobby/` | Game setup: `createGame(sessionId, hostId)`, `addPlayer` (`GAME_ALREADY_STARTED` outside `LOBBY`, `GAME_FULL` above `MAX_PLAYERS` = 6), `removePlayer(game, id, reason)` (`LOBBY`: removed; in play/end screen `left` → `Game.left`, other reasons `GAME_ALREADY_STARTED`), `renamePlayer`, `setHost`, character choice, settings validation (`settings.ts`), `returnToLobby` (host's "New game") |
-| `setup/` | `startGame`: pawns, weapons, envelope, dealing, turn order |
-| `room-cards/` | Laying out face-down room cards, visibility per player |
-| `movement/` | Roll, `reachableFor`, move, secret passage |
-| `suggestion/` | Suggest, disprove queue, `autoDisprove`, `matchingCards` |
-| `accusation/` | Accuse, elimination, win conditions |
-| `turn-flow/` | `endTurn`, `availableActions`, timeouts |
-| `presence/` | `resolveAway` – skipping away players (incl. `Game.left`), auto-disproving for them |
-| `replay/` | `replaySource` (finished game: `FINISHED` play or `lastPlay` in the lobby) and `buildReplay` – folds the event log into frames (ADR-21) |
-
-Every rule function is **pure and immutable**: `(game, …args) → GameResult` = `{ ok: true, game } | { ok: false, code }`. No exceptions, no I/O. Randomness via injected `Rng` (`() => number`), time never read inside the domain. The game knows no rooms, roles or room settings: `Game.id` is the game id, `Game.sessionId` the platform room code, and a member who is not in `players` is a spectator.
-
-### `games/alibi/contracts/src`
-
-`ids.ts` (Zod enums built from game ids), `rooms/` (`RoomSummary` of the game session – setup/end screen state), `settings/`, `replay/` (`ReplayResponse`, `ReplayFrame`), `game/` (public/private state, events, commands), `errors.ts` (`errorCodes`, `CommandResult`), `events.ts` (socket event names + typed `ClientToServerEvents` / `ServerToClientEvents`), `testing/` (scenario schema). Compile-time guards keep contract types identical to domain types (e.g. `RoomSettings`).
-
-### `games/alibi/api/src/modules`
-
-| Module | Responsibility |
-|---|---|
-| `auth/` | `AuthService`: bearer `PLATFORM_SECRET` check for the session API, `verifyGameToken` for sockets and the replay |
-| `sessions/` | Session API (`SessionsController`, `SessionsService`): create, add/remove player, events (presence → `PresenceStore` + `resolveAway`, rename, `setHost`, `session.closed` → delete the game and disconnect its sockets), `GET /sessions/:id/replay` |
-| `game/` | `GameGateway` (Socket.IO transport, JWT handshake), `GameService` (orchestration, commit pipeline), `commands/` (one handler per socket command + append-only registry `commands/index.ts`), `projection/GameProjector` (visibility), `notifier/` (session + per-player channels), `repository/` (in-memory `GameRepository`), `presence.store.ts` (presence reported by the platform), `clock/` (`Clock`, `TurnClock`), `rng.ts` |
-| `testing/` | `POST /testing/sessions` and `POST /testing/sessions/:id/scenario`, only when `ENABLE_TEST_API=1` |
-| `shared/` (src) | Zod payload validation, `AppError` → error code mapping filter, ack helper |
-
-Global HTTP prefix `/games/alibi/api`, socket path `/games/alibi/socket.io`.
-
 ### `apps/platform-web/src`
 
 - `app/` – `App`, `AppHeader` (logo linking home – in a room via the "Leave room" confirmation, nickname in a room, locale, theme), `screens.tsx` (home / `/games/<game>` new-room screen / join-by-link / room = room bar + game picker or game slot; maps the game's `role.requested` to `room:set_role`, ADR-25; holds `playing` from `game.status` and the room bar's slot containers for `ctx.slots`, ADR-27), version.
 - `features/` – `join` (home, invite-link and `/games/<game>` screens), `public-rooms` (`/rooms` socket), `session` (`SessionProvider`, `roomsApi`, storage), `room` (`RoomProvider`/context with the room socket and the `game:token`, `RoomBar`, `PlayerList`, `SpectatorList`, `RoomSettingsForm`, `CopyInviteLink`, `ChangeGameButton`, `GamePicker`), `game-slot` (`GameSlot` with `ctx.emit` / `ctx.events`, `remotes.ts` with `import("alibi/mount")`, host settings observable), `nickname`, `theme`, `locale`.
 - `shared/` – `errors/` (platform error texts EN+PL), `lib/router` (History API router: `/`, `/room/<code>`, `/games/<game>`), `ui/PlatformTitle`.
 
-### `games/alibi/web/src`
-
-- `mount.tsx` – the MF remote entry (`MountGame`): creates a React root with the game providers, sets the locale from `ctx.settings`; no CSS (the shell's single Tailwind build styles the game, ADR-28). `main.tsx` – standalone entry: `startDevHost({ mount, apiUrl: "/games/alibi/api", game: "alibi" })`.
-- `app/` – `App` (connects with `ctx.token`), `screens.tsx` (setup / game / end screen by phase; an open replay wins over `LOBBY` / `FINISHED`), `HostSlots.tsx` (portals Rules into `ctx.slots.bar` and the host's End game into `ctx.slots.panel`; emits `game.status`, ADR-27).
-- `features/` – `lobby` (game setup: players with the host's Remove, characters – a spectator's pick is a role request, chosen once the socket reconnected as a player –, "Give up my seat", house rules, last game), `game` (provider, context, selectors, `GameScreen` / `GameLayout`, `ActionSection`, `SpectatorBanner`, `EndPanel`), `replay` (`ReplayProvider`, `ReplayControls`, `RevealedCards`, `replayView`), `board`, `players`, `turn` (`TurnPanel`, action registry `actions.ts`, `useCommand`), `suggestion`, `accusation`, `disprove`, `room-cards`, `timer`, `event-log`, `notebook` (UI section "Cards"), `cards` (`CardTile`, `CardSelectGrid`, `CardHint`, avatars, `cardArt.ts`), `room-settings` (`RoomSettingsView`), `rules-help`.
-- `shared/` – `errors/`, `host/` (`HostContext`: `ctx.emit` / `ctx.events` / `ctx.me` / `ctx.slots`, ADR-25, ADR-27). Shared components (Button, ModalDialog, Collapsible, Tooltip, ToggleGroup, TextField, ErrorMessage, ScreenLayout), i18n helpers (`defineMessages`, `useT`, locale) and the `localStorage` helper come from `@party-games/ui`.
+The games' modules: `games/<id>/docs/architecture.md`.
 
 ## 4. Runtime data flow
 
@@ -140,65 +101,27 @@ The platform asks, the game decides who plays (ADR-22):
 - spectator → player → `POST …/players`; player → spectator, kick, leave → `DELETE …/players/:id?reason=spectate|kicked|left`; a 409 refuses the room command with the same code;
 - rename → `player.renamed`; host change → `host.changed`; "Change game" or the room deleted → `session.closed`.
 
-### 4.4 Game command lifecycle (alibi)
+### 4.4 Room command lifecycle
 
-```
-client emit("turn:move", payload, ack)
-  → GameGateway: find handler in registry, identity from socket.data (never from payload)
-  → GameService.execute: Zod-parse payload → spectator? (NOT_A_PLAYER unless handler.allowSpectator)
-      → handler.execute(game, playerId, payload, deps)
-      → pure domain function → GameResult
-  → fail: ack({ ok:false, code })
-  → ok:  commit(game):
-          settle   (IN_PROGRESS: resolveAway – skip away players / auto-disprove)
-          save     (GameRepository)
-          clock.sync (start/pause/resume/cancel countdowns)
-          publish  (StatePublisher → GameNotifier) room:state + game:state to the session,
-                   game:private to each player
-         (skipped when the domain returned the unchanged game)
-         ack({ ok:true })
-```
+Room commands in platform-api follow the same pattern as game commands (ADR-6): a handler per command in `rooms.commands.ts`, identity from the socket, a pure rule in `rooms/domain`, then `RoomsService.commit` (host fallback → save → `room:state` → `host.changed` to the game; an empty room is deleted with `session.closed`). The game's own command pipeline: the game's architecture doc.
 
-Timer expiry and session API calls (players, events) go through the same `commit` path, so every state change is settled, saved and broadcast identically. Room commands in platform-api follow the same pattern in `RoomsService.commit` (host fallback → save → `room:state` → `host.changed` to the game; an empty room is deleted with `session.closed`).
-
-### 4.5 Projections and privacy
-
-`GameProjector` is **the only place** that decides visibility:
-- **Public** (`game:state`, to the session): players with card counts and presence, turn order, turn (dice, pending suggestion without cards), pawns, weapons, full event log, winner, envelope only when finished, settings, timer, rooms holding a room card.
-- **Private** (`game:private`, per player of the running/finished game; never to spectators – spectator sockets do not join player channels and `privateState` returns null for anyone not in `turnOrder`): hand, `availableActions`, `reachable`, `disproveRequest` (matching cards, disprover only), `seenCards`, envelope (only for a player eliminated by a wrong accusation), room cards of rooms the player has stood in.
-- **Replay** (`GET /games/alibi/api/sessions/:id/replay`, any member's JWT): `GameProjector.replay` – everything revealed (hands, envelope, room cards, frames from `buildReplay`), but only when `replaySource` finds a finished game (`FINISHED`, or `lastPlay` in the lobby); otherwise `REPLAY_NOT_AVAILABLE`.
-
-Domain events are public by construction (they never contain card ids of shown or room cards). Any new private data requires an API test proving another player's socket never receives it. The platform never sees game state: its room state carries only members, roles, presence, settings and the selected game.
-
-### 4.6 Timers
-
-`TurnClock` (`games/alibi/api/src/modules/game/clock/turn-clock.ts`) keeps per-session countdowns using an injected `Clock` and `Timer`:
-- A **turn key** (`<gameId>:<index of last turn-start event>`) identifies the current turn; a new key starts a fresh turn countdown.
-- While a suggestion is pending the turn countdown is **paused** (remaining time kept) and a disprove countdown runs, keyed by the suggestion.
-- On expiry the service re-checks `isCurrent(key)`; stale expiries (turn changed, game ended, session closed) are ignored. The domain then applies the timeout (end turn / random card).
-- The public `timer` field shows the disprove countdown when running, otherwise the turn countdown.
-
-### 4.7 Presence
+### 4.5 Presence
 
 The platform states the fact, the game decides the effect. `PresenceRegistry` (platform-api) counts sockets per member (multiple tabs; room sockets only). On the last disconnect the member becomes `offline` and a grace timer (`PRESENCE_GRACE_MS`, default 30 000 ms) starts; reconnecting cancels it. Every change of a player of a game is sent to the game as `player.presence`. On expiry:
 - no game selected, or a spectator → removed from the room;
 - a player with a game → the platform asks the game `DELETE …/players/:id?reason=kicked`: in setup the game removes the player (and the platform removes them from the room); during play or on the end screen the game refuses (409), so the member stays and becomes `away` (`player.presence away`) – the game skips their turns and shows cards for them (`resolveAway`).
 - An away host is replaced by the first present player, else spectator, in any state (`host.changed` to the game).
 
-### 4.8 State storage
+### 4.6 State storage
 
 All state lives **in memory**, in each service separately: platform-api keeps rooms, session tokens and presence; alibi-api keeps one `Game` per session (plus presence reported by the platform). Restarting an API wipes its state. A room is deleted when its last member leaves (the game session is closed). A finished game is kept for the replay – as `play` while `FINISHED`, then as `Game.lastPlay` in the lobby until the next start (only the last game).
 
-## 5. Web client design
+## 5. Web client design (shell)
 
 - **Shell:** `SessionProvider` (session lifecycle) and `RoomProvider` (room socket, `room`, my id, `gameToken`, `send`, `leave`) in React context. The shell sets `data-theme` on `<html>` (inline script in `index.html`, no flash) and passes the locale to the game through `ctx.settings`.
 - **Game slot (MF host):** remotes are declared in `apps/platform-web/vite.config.ts` from the `GAMES` catalog (`entry: /games/alibi/remoteEntry.js`); `react` and `react-dom` are shared singletons. `GameSlot` mounts into a fresh element and unmounts on leave / token change.
-- **Game:** `GameProvider` (game socket, `room`, public `game`, private `me`, `send`) in React context; derived values via **pure selectors** (`features/*/selectors.ts`). Spectator = my id not in `room.players`. No Redux, no router library in either web.
-- **Replay:** `ReplayProvider` (context) holds the fetched `ReplayResponse`, the current step and the "knowledge" perspective – local per browser; `replayView(replay, step)` turns a frame into a `PublicGameState`, so `GameLayout` renders the replay with the normal board, players bar and log. The web never computes frames.
-- **Server-driven UI:** buttons only from `me.availableActions`; clickable board targets only from `me.reachable`. Turn actions are registered in `features/turn/actions.ts` (each action is a component from its own feature).
-- **Commands:** `useCommand` emits with ack and exposes pending/error state; errors are translated codes.
-- **Shared card UI:** `CardTile`, `CardSelectGrid`, `CardIcon`, `CharacterAvatar`, `EnvelopeCards`; appearance mapped in one place (`cards/cardArt.ts`).
-- **Browser storage keys:** shell – `theme`, `locale`, `nickname`, `session:<code>` / `session:last`, `ui:collapsed:room-members`; game – `locale` (written by `mount`), `notebook:v2:<gameId>:<playerId>`, `notebook:showPlayers`, `ui:collapsed:<id>`. Every access is wrapped in try/catch.
+- **Browser storage keys (shell):** `theme`, `locale`, `nickname`, `session:<code>` / `session:last`, `ui:collapsed:room-members`. Every access is wrapped in try/catch. A game's keys are listed in its own architecture doc.
+- No Redux, no router library (ADR-10).
 
 ## 6. Technical requirements (binding)
 

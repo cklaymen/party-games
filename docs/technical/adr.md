@@ -1,6 +1,8 @@
-# Architecture decision records
+# Architecture decision records – repository and platform
 
-Short ADRs: **Context → Decision → Consequences**. Status is *Accepted* unless noted. Ids are stable; to change a decision add a new ADR that supersedes the old one and mark the old one *Superseded by ADR-n*.
+Short ADRs: **Context → Decision → Consequences**. Status is *Accepted* unless noted. Ids are stable; the next platform ADR is `ADR-29` (numbering: [`../README.md` → Ids](../README.md#ids)); to change a decision add a new ADR that supersedes the old one and mark the old one *Superseded by ADR-n*.
+
+This file holds decisions for the whole repository, the platform and the platform ↔ game contract. Decisions that concern only one game live with it – The Last Alibi: [`games/alibi/docs/adr.md`](../../games/alibi/docs/adr.md) (ADR-3, 5, 11–14, 17, 20, 21). Several early ADRs were written for the first game but apply to every server in the repo (authoritative server, error codes, commands with ack). Paths in older ADRs (`packages/game`, `packages/contracts`, `apps/api`, `apps/web`) refer to the layout before the platform split: today `games/alibi/{game,contracts,api,web}`.
 
 ---
 
@@ -14,20 +16,10 @@ Short ADRs: **Context → Decision → Consequences**. Status is *Accepted* unle
 **Decision:** the client sends intents; the server validates with `packages/game` and pushes state. Allowed actions (`availableActions`) and reachable targets (`reachable`) are computed by the domain and sent privately. The web never calls rule functions (lint-enforced whitelist: static data + types only).
 **Consequences:** zero rule duplication in the UI; every UI affordance needs a server field; latency of one round trip per action (acceptable for a turn-based game).
 
-### ADR-3 – Pure, immutable domain returning `Result`
-**Context:** deterministic, easily testable rules; no hidden control flow.
-**Decision:** every domain function is `(game, …) → { ok: true, game } | { ok: false, code }`; no exceptions, no mutation; randomness via injected `Rng`; time is never read in the domain – the API owns clocks and timers (injected `Clock`/`Timer`).
-**Consequences:** tests use `diceRng`/fixed RNG and fake clocks; the API maps failures to error codes.
-
 ### ADR-4 – Error codes instead of messages
 **Context:** the UI is bilingual; server texts cannot be translated.
 **Decision:** domain `GameErrorCode` union → `errorCodes` in contracts → translated in the web. The server never sends UI text.
 **Consequences:** adding an error touches three files (domain, contracts, web i18n); TypeScript keeps them in sync.
-
-### ADR-5 – One projector decides visibility
-**Context:** leaks of private cards are the worst possible bug.
-**Decision:** `GameProjector` is the only code that builds public (`game:state`) and private (`game:private`) views. Domain events are designed to be public (never carry hidden card ids). New private data requires an API test asserting another player's socket never receives it.
-**Consequences:** privacy reviews focus on one file plus event types.
 
 ### ADR-6 – Socket commands with ack + state pushes
 **Context:** clients need immediate success/failure feedback, but all players need the resulting state.
@@ -54,26 +46,6 @@ Short ADRs: **Context → Decision → Consequences**. Status is *Accepted* unle
 **Decision:** `SessionProvider` and `GameProvider` in React context; derivations in pure `selectors.ts`; a tiny History-API router with two routes.
 **Consequences:** minimal dependencies; selectors are unit-tested in isolation.
 
-### ADR-11 – Contract-first changes
-**Context:** a batch of features (house rules, timers, room cards, notebook) had to be built in parallel.
-**Decision:** add all new types, settings, error codes, events and projection fields to contracts/domain first (with neutral placeholders), then implement behaviour per feature.
-**Consequences:** hot files are touched once; later work stays inside feature folders. Recommended for future multi-task batches.
-
-### ADR-12 – Turn clock in the API with turn keys
-**Context:** timeouts can race with player actions (the turn may already have changed when a timer fires).
-**Decision:** `TurnClock` keeps countdowns per room keyed by the current turn (and suggestion); every expiry re-checks `isCurrent(key)` and is a no-op when stale. The turn countdown pauses during a disproof. The timeout itself is a pure domain function (`timeOutTurn`, `autoDisprove`).
-**Consequences:** no timer logic in the domain; race-safety is tested with fake timers.
-
-### ADR-13 – One commit pipeline for every state change
-**Context:** state changes come from commands, timers and presence; they must be handled identically.
-**Decision:** `GameService.commit` always runs settle (`resolveAway`, auto return to lobby) → save → `TurnClock.sync` → publish.
-**Consequences:** away handling and timers can't be bypassed by a new command.
-
-### ADR-14 – Notebook deduction on the client, from public facts only
-**Context:** automatic notes need the player's private knowledge (hand, seen cards) plus public history; the server should not hold UI-level derived data.
-**Decision:** a pure `deduce()` in `web/features/notebook` computes marks from the full event log and the player's private state; only manual marks are persisted (`localStorage`). The server sends the full event history (no window).
-**Consequences:** consistent results across refreshes/devices; deduction is unit-testable; it is "advice", not a rule, so it lives in the web without violating ADR-2.
-
 ### ADR-15 – CSS tokens and Tailwind; themes via `data-theme`
 **Context:** light/dark themes with AA contrast and no hardcoded colours.
 **Decision:** all colours are CSS custom properties (today: shared tokens in `packages/ui/src/styles.css`, game-only tokens in `games/alibi/web/src/styles.css`), defined for both themes; Tailwind utilities reference tokens; `data-theme` on `<html>` is set before paint.
@@ -83,11 +55,6 @@ Short ADRs: **Context → Decision → Consequences**. Status is *Accepted* unle
 **Context:** testers need to identify a build; `.git` is excluded from the Docker context.
 **Decision:** Vite `define` injects `__APP_VERSION__` = UTC build time (+ optional `GIT_SHA` build arg); `dev` locally.
 **Consequences:** to show the hash run `GIT_SHA=$(git rev-parse --short HEAD) docker compose build`.
-
-### ADR-17 – Black-box e2e with a test-only scenario API
-**Context:** e2e tests need deterministic hands, dice and positions without reaching into server internals.
-**Decision:** Playwright tests import only contracts; deterministic setup through the scenario endpoint (now `POST /games/alibi/api/testing/sessions/:id/scenario`), enabled only by `ENABLE_TEST_API=1`. Since ADR-24 there are two suites: the game suite (`games/alibi/e2e`, standalone) and the platform suite (`apps/e2e`), which may also import `platform-contracts` and `game-sdk`.
-**Consequences:** the scenario schema grows append-only with each feature; it must never be enabled in production.
 
 ### ADR-18 – Continuous deployment through a self-hosted runner
 **Context:** the app runs on the owner's own server behind a Cloudflare Tunnel (no inbound ports); a push to `main` should rebuild and restart it. The repository is public.
@@ -99,17 +66,6 @@ Short ADRs: **Context → Decision → Consequences**. Status is *Accepted* unle
 **Decision:** a separate namespace `/rooms` (same `/socket.io` path) with no auth middleware and no client commands. On connect it emits the full `rooms:list`; after every `GameRepository` save/delete one full-list broadcast is scheduled through the injected `Timer`, at most once per `PUBLIC_ROOMS_THROTTLE_MS` (1 s). `PublicRoomsService` decides what is listed (public rooms in `LOBBY`, or `IN_PROGRESS` with spectators allowed) and an entry carries only the host's name, counts, phase and settings. The authenticated game namespace is unchanged.
 **Consequences:** anyone can read the public list, so entries must never gain private or per-member data; the list is always sent whole (simple, small at this scale).
 *Since ADR-22 the namespace lives in `platform-api` and is driven by room changes; it lists every public room (the platform does not know the game's phase) and entries carry the game, counts and the host's name instead of phase and settings.*
-
-### ADR-20 – Spectators are room members in the domain
-*Status: Superseded by ADR-22 – spectators are platform room members (`apps/platform-api/src/modules/rooms/domain`); the game only receives a JWT with `role` and treats a member outside its `players` as a spectator.*
-**Context:** spectators need roles, name uniqueness, host fallback, limits and a role switch that are testable like other rules.
-**Decision:** `Game.spectators` next to `Game.players`; spectators use the same session tokens and sockets as players. Rules (`joinAsSpectator`, `setRole`, `removeSpectator`, `reassignHost`) live in `packages/game/src/lobby`. The API refuses player commands from spectators in one place (`GameService.execute`, `NOT_A_PLAYER` unless the handler sets `allowSpectator`), and `GameProjector.privateState` returns nothing for a member outside the game's `turnOrder`.
-**Consequences:** no second identity mechanism; privacy for spectators rests on the projector like everything else and is covered by API tests.
-
-### ADR-21 – Replay frames built in the domain from the finished game
-**Context:** a step-by-step replay needs the board after every event, but weapons are placed randomly and are not in the event log, and the web must not contain game logic (ADR-2).
-**Decision:** `startGame` stores the initial pawn and weapon positions in `PlayState.initial`; the finished play is kept (`FINISHED`, then `Game.lastPlay` until the next start). A pure domain function `buildReplay` folds the event log into `events.length + 1` frames (pawns, weapons, eliminated, active player, last roll, shown card from the k-th `reveals` entry, per-player known cards). The API serves it on demand (now `GET /games/alibi/api/sessions/:id/replay`); the web only switches frames. Rejected: storing snapshots during the game (more state, more code paths) and replaying in the browser (rule logic in the web).
-**Consequences:** frames are deterministic and unit-tested in `packages/game/test/replay.test.ts`; only the last game is available and only in memory; a new event type must be handled in `buildReplay` if it changes board state.
 
 ### ADR-22 – Game platform: the platform owns rooms and people, a game owns only its mechanics
 *Status: Accepted (implemented in batch 07). Supersedes ADR-20.*
@@ -178,4 +134,3 @@ Since ADR-28 the role change does not remount either: `ctx.token`/`ctx.me` becam
 **Context:** the shell and each game web built their own Tailwind CSS from the shared `@party-games/ui` sources plus their own. The same utilities (`px-2`, `sm:px-4`, …) were defined in both stylesheets; the game's, loaded later, won the cascade and restyled the shell (e.g. the header lost `sm:px-4`). The owner wants the micro-frontends to share their common parts.
 **Decision:** the shell's `styles.css` scans every game's web sources (`@source "../../../games/<game>/web/src"`) and imports the game's own `game.css` (tokens, `@theme` colours, component CSS – no Tailwind import). A game mounted in the shell loads **no CSS**; its standalone page (dev host, ADR-24) loads the game's full `styles.css` (`@party-games/ui` + `game.css`). `apps/platform-web/turbo.json` lists the games' `src/**` as build inputs so a class added in a game rebuilds the shell.
 **Consequences:** each utility is defined once; no cascade fights; less CSS to download. A new game adds three lines to the shell (`@source`, `@import`, turbo input), and a class added in a game needs a shell rebuild (shell and games are built and deployed together from one repo). Rejected: `@scope`-isolated game CSS (rules still duplicated, a CSS transform in the game build, games stay independently deployable – not needed here); a class prefix per game (rewrites every class name).
-
