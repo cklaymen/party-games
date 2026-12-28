@@ -46,7 +46,9 @@ export interface GameSlots {
  * `role.refused`: the `role.requested` was refused; `code` is an error code (e.g. `GAME_FULL`).
  * `member.kick.refused`: the `member.kick.requested` was refused (e.g. `GAME_ALREADY_STARTED`).
  */
-export type HostToGameEvent = { type: "role.refused"; code: string } | { type: "member.kick.refused"; code: string };
+export type HostToGameEvent =
+  | { type: "role.refused"; code: string }
+  | { type: "member.kick.refused"; code: string };
 
 /** Who the member is in the game and the JWT for the game API; a new role brings a new token. */
 export interface HostSession {

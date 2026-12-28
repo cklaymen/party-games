@@ -84,7 +84,7 @@ Na koniec archiwizacja do `history/09-<temat>/` (numer według kolejności archi
 
 Punkty, które nie zostały zrobione w `history/02-mvp-vertical-slices/plan.md`. Nie są zobowiązaniem – przed podjęciem warto potwierdzić, czy są nadal potrzebne.
 
-- [ ] **Prettier** w repo (formatowanie, spójne z ESLint).
+- [x] **Prettier** w repo – `pnpm format` / `pnpm format:check` (w CI), domyślne ustawienia + `prettier-plugin-tailwindcss` (sortowanie klas), bez `*.md`. ESLint ma tylko reguły architektury, więc bez konfliktu.
 - [ ] **Dostępność:** testy `@axe-core/playwright` na każdym ekranie w obu motywach; focus trap w dialogach i obsługa planszy z klawiatury (sprawdzić stan obecny).
 - [ ] **Testy wizualne:** zrzuty ekranu planszy i głównych widoków w obu motywach (`toHaveScreenshot`).
 - [ ] **Projekt w Figmie:** eksport ekranów (mobile/desktop, oba motywy) i planszy jako SVG.

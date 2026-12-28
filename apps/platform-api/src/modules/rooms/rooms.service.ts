@@ -14,7 +14,10 @@ import {
 import { AppError } from "../../shared/app-error.js";
 import { GamesClient } from "../games/index.js";
 import { PresenceRegistry } from "../presence/index.js";
-import { SESSION_REPOSITORY, type SessionRepository } from "../session/index.js";
+import {
+  SESSION_REPOSITORY,
+  type SessionRepository,
+} from "../session/index.js";
 import {
   changeGame,
   createRoom,
@@ -38,7 +41,8 @@ import { RoomsNotifier } from "./rooms.notifier.js";
 import { RoomsRepository } from "./rooms.repository.js";
 
 const isRefusal = (err: unknown): err is AppError =>
-  err instanceof AppError && (err.code === "GAME_FULL" || err.code === "GAME_ALREADY_STARTED");
+  err instanceof AppError &&
+  (err.code === "GAME_FULL" || err.code === "GAME_ALREADY_STARTED");
 
 /**
  * Rooms and their members (ADR-22). Every change: validate on the current room → ask the
@@ -60,7 +64,10 @@ export class RoomsService {
   // ── HTTP ────────────────────────────────────────────────────────────────
 
   /** Selects `game`, or else the only game of the catalog, right away. The host starts as a spectator. */
-  public async create(playerName: string, requested?: GameId): Promise<RoomSessionResponse> {
+  public async create(
+    playerName: string,
+    requested?: GameId,
+  ): Promise<RoomSessionResponse> {
     const host = { id: randomUUID(), name: playerName.trim() };
     const game = requested ?? (gameIds.length === 1 ? gameIds[0] : null);
     const room = createRoom(this.newCode(), host, game);
@@ -91,22 +98,34 @@ export class RoomsService {
   public restore(code: string, token: string | undefined): RoomSessionResponse {
     const session = token ? this.sessions.find(token) : undefined;
     const room = this.rooms.get(code);
-    if (!session || session.roomCode !== code || !room || !isMember(room, session.playerId))
+    if (
+      !session ||
+      session.roomCode !== code ||
+      !room ||
+      !isMember(room, session.playerId)
+    )
       throw new AppError("UNAUTHORIZED");
     return this.response(code, session.playerId);
   }
 
   /** The member behind a session token (socket handshake), or undefined. */
-  public authenticate(token: string): { code: string; memberId: string } | undefined {
+  public authenticate(
+    token: string,
+  ): { code: string; memberId: string } | undefined {
     const session = this.sessions.find(token);
     const room = session ? this.rooms.get(session.roomCode) : undefined;
-    if (!session || !room || !isMember(room, session.playerId)) return undefined;
+    if (!session || !room || !isMember(room, session.playerId))
+      return undefined;
     return { code: session.roomCode, memberId: session.playerId };
   }
 
   public summary(code: string): RoomSummary {
     const room = this.find(code);
-    const view = (m: Member) => ({ id: m.id, name: m.name, presence: this.presence.status(code, m.id) });
+    const view = (m: Member) => ({
+      id: m.id,
+      name: m.name,
+      presence: this.presence.status(code, m.id),
+    });
     return {
       code: room.code,
       hostId: room.hostId,
@@ -119,10 +138,15 @@ export class RoomsService {
 
   // ── Socket commands ─────────────────────────────────────────────────────
 
-  public async kick(code: string, byId: string, targetId: string): Promise<void> {
+  public async kick(
+    code: string,
+    byId: string,
+    targetId: string,
+  ): Promise<void> {
     const room = this.find(code);
     unwrap(kickMember(room, byId, targetId));
-    if (room.game && !isSpectator(room, targetId)) await this.games.removePlayer(room.game, code, targetId, "kicked");
+    if (room.game && !isSpectator(room, targetId))
+      await this.games.removePlayer(room.game, code, targetId, "kicked");
     this.commit(unwrap(kickMember(this.find(code), byId, targetId)));
     this.notifier.toMember(targetId, "room:kicked");
     this.release(code, targetId);
@@ -133,10 +157,18 @@ export class RoomsService {
     this.commit(room);
     const member = findMember(room, memberId);
     if (room.game && member && !isSpectator(room, memberId))
-      this.games.notify(room.game, code, { type: "player.renamed", playerId: memberId, nick: member.name });
+      this.games.notify(room.game, code, {
+        type: "player.renamed",
+        playerId: memberId,
+        nick: member.name,
+      });
   }
 
-  public updateSettings(code: string, byId: string, patch: UpdateRoomSettingsRequest): void {
+  public updateSettings(
+    code: string,
+    byId: string,
+    patch: UpdateRoomSettingsRequest,
+  ): void {
     this.commit(unwrap(updateSettings(this.find(code), byId, patch)));
   }
 
@@ -144,18 +176,31 @@ export class RoomsService {
    * The game may refuse (spectator → player when full or started; player → spectator during play).
    * A member who left while the game was adding them is removed from the game again.
    */
-  public async setRole(code: string, memberId: string, role: MemberRole): Promise<void> {
+  public async setRole(
+    code: string,
+    memberId: string,
+    role: MemberRole,
+  ): Promise<void> {
     const room = this.find(code);
     const changed = unwrap(setRole(room, memberId, role));
     if (changed === room) return;
     if (room.game) {
-      if (role === "player") await this.games.addPlayer(room.game, code, this.sessionPlayer(room, memberId));
+      if (role === "player")
+        await this.games.addPlayer(
+          room.game,
+          code,
+          this.sessionPlayer(room, memberId),
+        );
       else await this.games.removePlayer(room.game, code, memberId, "spectate");
     }
     try {
       this.commit(unwrap(setRole(this.find(code), memberId, role)));
     } catch (err) {
-      if (room.game && role === "player" && this.rooms.get(code)?.game === room.game)
+      if (
+        room.game &&
+        role === "player" &&
+        this.rooms.get(code)?.game === room.game
+      )
         await this.games.removePlayer(room.game, code, memberId, "left");
       throw err;
     }
@@ -163,7 +208,11 @@ export class RoomsService {
   }
 
   /** Opens a game session; players join it in join order, refused ones become spectators. */
-  public async selectGame(code: string, byId: string, game: GameId): Promise<void> {
+  public async selectGame(
+    code: string,
+    byId: string,
+    game: GameId,
+  ): Promise<void> {
     unwrap(selectGame(this.find(code), byId, game));
     const refused = await this.openSession(this.find(code), game);
     let room = unwrap(selectGame(this.find(code), byId, game));
@@ -192,7 +241,8 @@ export class RoomsService {
   // ── Presence ────────────────────────────────────────────────────────────
 
   public async socketConnected(code: string, memberId: string): Promise<void> {
-    if (this.presence.connected(code, memberId)) this.presenceChanged(code, memberId, "online");
+    if (this.presence.connected(code, memberId))
+      this.presenceChanged(code, memberId, "online");
     await this.sendToken(code, memberId);
   }
 
@@ -200,7 +250,11 @@ export class RoomsService {
     const room = this.rooms.get(code);
     // Removed / kicked members (or deleted rooms) are already forgotten.
     if (!room || !isMember(room, memberId)) return;
-    const changed = this.presence.disconnected(code, memberId, () => void this.graceExpired(code, memberId));
+    const changed = this.presence.disconnected(
+      code,
+      memberId,
+      () => void this.graceExpired(code, memberId),
+    );
     if (changed) this.presenceChanged(code, memberId, "offline");
   }
 
@@ -220,8 +274,12 @@ export class RoomsService {
     try {
       await this.remove(code, memberId, "kicked");
     } catch (err) {
-      if (!isRefusal(err)) this.logger.warn(`removing ${memberId} from ${code} failed: ${String(err)}`);
-      else if (this.presence.markAway(code, memberId)) this.presenceChanged(code, memberId, "away");
+      if (!isRefusal(err))
+        this.logger.warn(
+          `removing ${memberId} from ${code} failed: ${String(err)}`,
+        );
+      else if (this.presence.markAway(code, memberId))
+        this.presenceChanged(code, memberId, "away");
       // Ask again after another grace period: the game may be back in setup ("New game") or reachable again.
       this.expect(code, memberId);
     }
@@ -230,10 +288,16 @@ export class RoomsService {
   // ── Internals ───────────────────────────────────────────────────────────
 
   /** Removes a member; a player of a game is first removed from the game with `reason`. */
-  private async remove(code: string, memberId: string, reason: RemoveReason, disconnect = true): Promise<void> {
+  private async remove(
+    code: string,
+    memberId: string,
+    reason: RemoveReason,
+    disconnect = true,
+  ): Promise<void> {
     const room = this.find(code);
     unwrap(removeMember(room, memberId));
-    if (room.game && !isSpectator(room, memberId)) await this.games.removePlayer(room.game, code, memberId, reason);
+    if (room.game && !isSpectator(room, memberId))
+      await this.games.removePlayer(room.game, code, memberId, reason);
     this.commit(unwrap(removeMember(this.find(code), memberId)));
     this.release(code, memberId, disconnect);
   }
@@ -244,7 +308,10 @@ export class RoomsService {
     const refused: string[] = [];
     for (const player of room.players) {
       try {
-        await this.games.addPlayer(game, room.code, { id: player.id, nick: player.name });
+        await this.games.addPlayer(game, room.code, {
+          id: player.id,
+          nick: player.name,
+        });
       } catch (err) {
         if (!isRefusal(err)) throw err;
         refused.push(player.id);
@@ -263,21 +330,37 @@ export class RoomsService {
     }
     this.rooms.save(room);
     this.notifier.toRoom(room.code, "room:state", this.summary(room.code));
-    if (room.game && previous?.game === room.game && previous.hostId !== room.hostId)
-      this.games.notify(room.game, room.code, { type: "host.changed", hostId: room.hostId });
+    if (
+      room.game &&
+      previous?.game === room.game &&
+      previous.hostId !== room.hostId
+    )
+      this.games.notify(room.game, room.code, {
+        type: "host.changed",
+        hostId: room.hostId,
+      });
   }
 
-  private presenceChanged(code: string, memberId: string, status: "online" | "offline" | "away"): void {
+  private presenceChanged(
+    code: string,
+    memberId: string,
+    status: "online" | "offline" | "away",
+  ): void {
     const room = this.rooms.get(code);
     if (!room) return;
     if (status === "away") this.commit(room);
     else this.notifier.toRoom(code, "room:state", this.summary(code));
     if (room.game && !isSpectator(room, memberId))
-      this.games.notify(room.game, code, { type: "player.presence", playerId: memberId, status });
+      this.games.notify(room.game, code, {
+        type: "player.presence",
+        playerId: memberId,
+        status,
+      });
   }
 
   private deleteRoom(room: Room): void {
-    if (room.game) this.games.notify(room.game, room.code, { type: "session.closed" });
+    if (room.game)
+      this.games.notify(room.game, room.code, { type: "session.closed" });
     this.rooms.delete(room.code);
     this.sessions.deleteRoom(room.code);
     this.presence.forgetRoom(room.code);
@@ -295,22 +378,36 @@ export class RoomsService {
     const room = this.rooms.get(code);
     const member = room && findMember(room, memberId);
     if (!room?.game || !member) return;
-    const role: MemberRole = isSpectator(room, memberId) ? "spectator" : "player";
+    const role: MemberRole = isSpectator(room, memberId)
+      ? "spectator"
+      : "player";
     const token = await this.games.token(room.game, code, member, role);
-    this.notifier.toMember(memberId, "game:token", { game: room.game, role, token });
+    this.notifier.toMember(memberId, "game:token", {
+      game: room.game,
+      role,
+      token,
+    });
   }
 
   private async sendTokens(code: string): Promise<void> {
     const room = this.find(code);
-    for (const m of [...room.players, ...room.spectators]) await this.sendToken(code, m.id);
+    for (const m of [...room.players, ...room.spectators])
+      await this.sendToken(code, m.id);
   }
 
-  private sessionPlayer(room: Room, memberId: string): { id: string; nick: string } {
+  private sessionPlayer(
+    room: Room,
+    memberId: string,
+  ): { id: string; nick: string } {
     return { id: memberId, nick: findMember(room, memberId)?.name ?? "" };
   }
 
   private expect(code: string, memberId: string): void {
-    this.presence.expect(code, memberId, () => void this.graceExpired(code, memberId));
+    this.presence.expect(
+      code,
+      memberId,
+      () => void this.graceExpired(code, memberId),
+    );
   }
 
   private find(code: string): Room {
@@ -336,4 +433,3 @@ function unwrap(result: RoomResult): Room {
   if (!result.ok) throw new AppError(result.code);
   return result.room;
 }
-

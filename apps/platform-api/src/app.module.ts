@@ -1,4 +1,10 @@
-import { Controller, Get, Module, type DynamicModule, type INestApplication } from "@nestjs/common";
+import {
+  Controller,
+  Get,
+  Module,
+  type DynamicModule,
+  type INestApplication,
+} from "@nestjs/common";
 import { APP_FILTER } from "@nestjs/core";
 import { DEV_PLATFORM_SECRET } from "@party-games/game-sdk";
 import { gameIds, type GameId } from "@party-games/platform-contracts";
@@ -29,11 +35,21 @@ export interface AppOptions {
  * `PLATFORM_SECRET` (with `ENABLE_TEST_API=1` the fixed dev secret is the fallback; refuses to
  * start otherwise) and `GAME_API_URL_<ID>` per game (default `http://localhost:3000`).
  */
-export function appOptionsFromEnv(env: NodeJS.ProcessEnv = process.env): AppOptions {
-  const platformSecret = env.PLATFORM_SECRET || (env.ENABLE_TEST_API === "1" ? DEV_PLATFORM_SECRET : undefined);
-  if (!platformSecret) throw new Error("PLATFORM_SECRET is required (or ENABLE_TEST_API=1 for dev)");
+export function appOptionsFromEnv(
+  env: NodeJS.ProcessEnv = process.env,
+): AppOptions {
+  const platformSecret =
+    env.PLATFORM_SECRET ||
+    (env.ENABLE_TEST_API === "1" ? DEV_PLATFORM_SECRET : undefined);
+  if (!platformSecret)
+    throw new Error(
+      "PLATFORM_SECRET is required (or ENABLE_TEST_API=1 for dev)",
+    );
   const gameApiUrls = Object.fromEntries(
-    gameIds.map((id) => [id, env[`GAME_API_URL_${id.toUpperCase()}`] || "http://localhost:3000"]),
+    gameIds.map((id) => [
+      id,
+      env[`GAME_API_URL_${id.toUpperCase()}`] || "http://localhost:3000",
+    ]),
   ) as Record<GameId, string>;
   return { platformSecret, gameApiUrls };
 }
@@ -49,7 +65,10 @@ export class AppModule {
     return {
       module: AppModule,
       imports: [
-        GamesModule.forRoot({ platformSecret: options.platformSecret, apiUrls: options.gameApiUrls }),
+        GamesModule.forRoot({
+          platformSecret: options.platformSecret,
+          apiUrls: options.gameApiUrls,
+        }),
         RoomsModule,
         PublicRoomsModule,
       ],

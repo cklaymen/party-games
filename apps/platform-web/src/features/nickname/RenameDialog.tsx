@@ -53,7 +53,11 @@ export function RenameDialog({ current, rename, onClose }: Props) {
       onClose={onClose}
       footer={
         <>
-          <button type="button" className={secondaryButtonClass} onClick={onClose}>
+          <button
+            type="button"
+            className={secondaryButtonClass}
+            onClick={onClose}
+          >
             {t("cancel")}
           </button>
           <button

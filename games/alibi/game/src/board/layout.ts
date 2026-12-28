@@ -40,25 +40,101 @@ export interface Door {
 }
 
 export const DOORS: readonly Door[] = [
-  { roomId: "kitchen", inside: { row: 5, col: 4 }, outside: { row: 6, col: 4 } },
-  { roomId: "kitchen", inside: { row: 3, col: 5 }, outside: { row: 3, col: 6 } },
-  { roomId: "ballroom", inside: { row: 2, col: 8 }, outside: { row: 2, col: 7 } },
-  { roomId: "ballroom", inside: { row: 2, col: 15 }, outside: { row: 2, col: 16 } },
-  { roomId: "ballroom", inside: { row: 6, col: 9 }, outside: { row: 7, col: 9 } },
-  { roomId: "ballroom", inside: { row: 6, col: 14 }, outside: { row: 7, col: 14 } },
-  { roomId: "conservatory", inside: { row: 4, col: 19 }, outside: { row: 5, col: 19 } },
-  { roomId: "dining_room", inside: { row: 9, col: 4 }, outside: { row: 8, col: 4 } },
-  { roomId: "dining_room", inside: { row: 12, col: 6 }, outside: { row: 12, col: 7 } },
-  { roomId: "dining_room", inside: { row: 15, col: 5 }, outside: { row: 16, col: 5 } },
-  { roomId: "billiard_room", inside: { row: 8, col: 20 }, outside: { row: 7, col: 20 } },
-  { roomId: "billiard_room", inside: { row: 11, col: 18 }, outside: { row: 11, col: 17 } },
-  { roomId: "library", inside: { row: 14, col: 20 }, outside: { row: 13, col: 20 } },
-  { roomId: "library", inside: { row: 16, col: 17 }, outside: { row: 16, col: 16 } },
-  { roomId: "lounge", inside: { row: 19, col: 6 }, outside: { row: 18, col: 6 } },
-  { roomId: "hall", inside: { row: 18, col: 11 }, outside: { row: 17, col: 11 } },
-  { roomId: "hall", inside: { row: 18, col: 12 }, outside: { row: 17, col: 12 } },
-  { roomId: "hall", inside: { row: 21, col: 14 }, outside: { row: 21, col: 15 } },
-  { roomId: "study", inside: { row: 21, col: 18 }, outside: { row: 20, col: 18 } },
+  {
+    roomId: "kitchen",
+    inside: { row: 5, col: 4 },
+    outside: { row: 6, col: 4 },
+  },
+  {
+    roomId: "kitchen",
+    inside: { row: 3, col: 5 },
+    outside: { row: 3, col: 6 },
+  },
+  {
+    roomId: "ballroom",
+    inside: { row: 2, col: 8 },
+    outside: { row: 2, col: 7 },
+  },
+  {
+    roomId: "ballroom",
+    inside: { row: 2, col: 15 },
+    outside: { row: 2, col: 16 },
+  },
+  {
+    roomId: "ballroom",
+    inside: { row: 6, col: 9 },
+    outside: { row: 7, col: 9 },
+  },
+  {
+    roomId: "ballroom",
+    inside: { row: 6, col: 14 },
+    outside: { row: 7, col: 14 },
+  },
+  {
+    roomId: "conservatory",
+    inside: { row: 4, col: 19 },
+    outside: { row: 5, col: 19 },
+  },
+  {
+    roomId: "dining_room",
+    inside: { row: 9, col: 4 },
+    outside: { row: 8, col: 4 },
+  },
+  {
+    roomId: "dining_room",
+    inside: { row: 12, col: 6 },
+    outside: { row: 12, col: 7 },
+  },
+  {
+    roomId: "dining_room",
+    inside: { row: 15, col: 5 },
+    outside: { row: 16, col: 5 },
+  },
+  {
+    roomId: "billiard_room",
+    inside: { row: 8, col: 20 },
+    outside: { row: 7, col: 20 },
+  },
+  {
+    roomId: "billiard_room",
+    inside: { row: 11, col: 18 },
+    outside: { row: 11, col: 17 },
+  },
+  {
+    roomId: "library",
+    inside: { row: 14, col: 20 },
+    outside: { row: 13, col: 20 },
+  },
+  {
+    roomId: "library",
+    inside: { row: 16, col: 17 },
+    outside: { row: 16, col: 16 },
+  },
+  {
+    roomId: "lounge",
+    inside: { row: 19, col: 6 },
+    outside: { row: 18, col: 6 },
+  },
+  {
+    roomId: "hall",
+    inside: { row: 18, col: 11 },
+    outside: { row: 17, col: 11 },
+  },
+  {
+    roomId: "hall",
+    inside: { row: 18, col: 12 },
+    outside: { row: 17, col: 12 },
+  },
+  {
+    roomId: "hall",
+    inside: { row: 21, col: 14 },
+    outside: { row: 21, col: 15 },
+  },
+  {
+    roomId: "study",
+    inside: { row: 21, col: 18 },
+    outside: { row: 20, col: 18 },
+  },
 ];
 
 /** Bidirectional secret passages between opposite corner rooms. */

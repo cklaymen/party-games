@@ -1,5 +1,10 @@
 import { useEffect, useRef, useState } from "react";
-import type { GameSlots, HostSession, GameToHostEvent, HostToGameEvent } from "@party-games/game-sdk";
+import type {
+  GameSlots,
+  HostSession,
+  GameToHostEvent,
+  HostToGameEvent,
+} from "@party-games/game-sdk";
 import type { GameId } from "@party-games/platform-contracts";
 import { ErrorMessage, useLocale, useT } from "@party-games/ui";
 import { createStore } from "./store.js";
@@ -26,15 +31,23 @@ export function GameSlot({ game, token, me, basePath, slots, onEvent }: Props) {
   const t = useT(gameSlotMessages);
   const locale = useLocale();
   const ref = useRef<HTMLDivElement>(null);
-  const [settings] = useState(() => createStore({ locale }, (a, b) => a.locale === b.locale));
+  const [settings] = useState(() =>
+    createStore({ locale }, (a, b) => a.locale === b.locale),
+  );
   const [session] = useState(() =>
     createStore(
       { token, me },
-      (a, b) => a.token === b.token && a.me.id === b.me.id && a.me.nick === b.me.nick && a.me.role === b.me.role,
+      (a, b) =>
+        a.token === b.token &&
+        a.me.id === b.me.id &&
+        a.me.nick === b.me.nick &&
+        a.me.role === b.me.role,
     ),
   );
   const [failed, setFailed] = useState(false);
-  const [listeners] = useState(() => new Set<(event: HostToGameEvent) => void>());
+  const [listeners] = useState(
+    () => new Set<(event: HostToGameEvent) => void>(),
+  );
   const ctxRef = useRef({ basePath, slots, onEvent });
   ctxRef.current = { basePath, slots, onEvent };
 
@@ -60,7 +73,9 @@ export function GameSlot({ game, token, me, basePath, slots, onEvent }: Props) {
           basePath: path,
           slots: gameSlots,
           emit: (event) =>
-            void ctxRef.current.onEvent(event).then((reply) => reply && listeners.forEach((fn) => fn(reply))),
+            void ctxRef.current
+              .onEvent(event)
+              .then((reply) => reply && listeners.forEach((fn) => fn(reply))),
           events: {
             subscribe(fn) {
               listeners.add(fn);

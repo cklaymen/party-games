@@ -7,7 +7,10 @@ import { HostContext } from "../shared/host/index.js";
 import { Screens } from "./screens.js";
 import { Loading } from "./Loading.js";
 
-type Props = { ctx: Pick<GameHostContext, "session" | "emit" | "events"> & Partial<Pick<GameHostContext, "slots">> };
+type Props = {
+  ctx: Pick<GameHostContext, "session" | "emit" | "events"> &
+    Partial<Pick<GameHostContext, "slots">>;
+};
 
 /**
  * The game for one member: connects with the session's token and shows the screen of the current
@@ -16,11 +19,19 @@ type Props = { ctx: Pick<GameHostContext, "session" | "emit" | "events"> & Parti
 export function App({ ctx }: Props) {
   const { session } = ctx;
   const { token, me } = useSyncExternalStore(session.subscribe, session.get);
-  const host = useMemo(() => ({ emit: ctx.emit, events: ctx.events, slots: ctx.slots, me }), [ctx, me]);
+  const host = useMemo(
+    () => ({ emit: ctx.emit, events: ctx.events, slots: ctx.slots, me }),
+    [ctx, me],
+  );
   return (
     <div className="flex min-h-full flex-1 flex-col bg-bg text-fg">
       <HostContext.Provider value={host}>
-        <GameProvider token={token} role={me.role} myId={me.id} fallback={(code) => <Waiting code={code} />}>
+        <GameProvider
+          token={token}
+          role={me.role}
+          myId={me.id}
+          fallback={(code) => <Waiting code={code} />}
+        >
           <Screens token={token} />
         </GameProvider>
       </HostContext.Provider>

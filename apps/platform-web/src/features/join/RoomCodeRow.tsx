@@ -31,7 +31,12 @@ export function RoomCodeRow({ canJoin, onJoin }: Props) {
         placeholder={t("room_code_placeholder")}
         value={roomCode}
       />
-      <Button type="submit" variant="icon" aria-label={t("join_room")} disabled={!canSubmit}>
+      <Button
+        type="submit"
+        variant="icon"
+        aria-label={t("join_room")}
+        disabled={!canSubmit}
+      >
         <ArrowRight aria-hidden="true" className="size-7" />
       </Button>
     </form>

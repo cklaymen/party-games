@@ -9,12 +9,22 @@ import { API_URL } from "./urls.js";
 
 export { API_URL };
 
-async function post(request: APIRequestContext, path: string, data: object, auth = false) {
+async function post(
+  request: APIRequestContext,
+  path: string,
+  data: object,
+  auth = false,
+) {
   const response = await request.post(`${API_URL}${path}`, {
     data,
-    ...(auth ? { headers: { Authorization: `Bearer ${DEV_PLATFORM_SECRET}` } } : {}),
+    ...(auth
+      ? { headers: { Authorization: `Bearer ${DEV_PLATFORM_SECRET}` } }
+      : {}),
   });
-  if (!response.ok()) throw new Error(`POST ${path} failed: ${response.status()} ${await response.text()}`);
+  if (!response.ok())
+    throw new Error(
+      `POST ${path} failed: ${response.status()} ${await response.text()}`,
+    );
   return response;
 }
 
@@ -24,17 +34,28 @@ export async function createSession(
   players: number,
   spectators = 0,
 ): Promise<CreateTestSessionResponse> {
-  const response = await post(request, "/testing/sessions", { players, spectators });
+  const response = await post(request, "/testing/sessions", {
+    players,
+    spectators,
+  });
   return (await response.json()) as CreateTestSessionResponse;
 }
 
 /** What the platform would send: a session event (with the dev platform secret). */
-export async function sessionEvent(request: APIRequestContext, sessionId: string, event: SessionEvent): Promise<void> {
+export async function sessionEvent(
+  request: APIRequestContext,
+  sessionId: string,
+  event: SessionEvent,
+): Promise<void> {
   await post(request, `/sessions/${sessionId}/events`, event, true);
 }
 
 /** What the platform would do when someone joins the room as a player. */
-export async function addPlayer(request: APIRequestContext, sessionId: string, player: SessionPlayer): Promise<void> {
+export async function addPlayer(
+  request: APIRequestContext,
+  sessionId: string,
+  player: SessionPlayer,
+): Promise<void> {
   await post(request, `/sessions/${sessionId}/players`, player, true);
 }
 
@@ -74,7 +95,14 @@ export const cell = (row: number, col: number): Location => ({
 export const ENVELOPE = { suspect: "purple", weapon: "wrench", room: "study" };
 export const HANDS_3 = {
   Ada: ["red", "yellow", "candlestick", "kitchen", "ballroom", "conservatory"],
-  Bob: ["white", "green", "dagger", "lead_pipe", "dining_room", "billiard_room"],
+  Bob: [
+    "white",
+    "green",
+    "dagger",
+    "lead_pipe",
+    "dining_room",
+    "billiard_room",
+  ],
   Cyd: ["blue", "revolver", "rope", "library", "lounge", "hall"],
 };
 export const HANDS_2 = {

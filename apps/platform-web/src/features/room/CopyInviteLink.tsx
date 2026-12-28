@@ -11,7 +11,9 @@ export function CopyInviteLink({ code }: { code: string }) {
 
   async function copy() {
     try {
-      await navigator.clipboard.writeText(`${window.location.origin}${roomPath(code)}`);
+      await navigator.clipboard.writeText(
+        `${window.location.origin}${roomPath(code)}`,
+      );
       setCopied(true);
     } catch {
       setCopied(false);
@@ -20,7 +22,11 @@ export function CopyInviteLink({ code }: { code: string }) {
 
   return (
     <>
-      <button type="button" className={secondaryButtonClass} onClick={() => void copy()}>
+      <button
+        type="button"
+        className={secondaryButtonClass}
+        onClick={() => void copy()}
+      >
         <Link aria-hidden="true" className="size-4" />
         {t("copy_link")}
       </button>

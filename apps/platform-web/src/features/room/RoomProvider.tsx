@@ -9,7 +9,11 @@ import {
   type RoomSummary,
   type ServerToClientEvents,
 } from "@party-games/platform-contracts";
-import { useSession, type ActiveSession, type SessionContextValue } from "../session/index.js";
+import {
+  useSession,
+  type ActiveSession,
+  type SessionContextValue,
+} from "../session/index.js";
 import { RoomContext, type RoomContextValue } from "./RoomContext.js";
 
 const ACK_TIMEOUT_MS = 8000;
@@ -18,7 +22,11 @@ type RoomSocket = Socket<ServerToClientEvents, ClientToServerEvents>;
 /** Untyped view used only to emit with a timeout-aware ack. */
 type LooseEmitter = {
   timeout: (ms: number) => {
-    emit: (event: string, payload: unknown, ack: (err: unknown, result?: CommandResult) => void) => void;
+    emit: (
+      event: string,
+      payload: unknown,
+      ack: (err: unknown, result?: CommandResult) => void,
+    ) => void;
   };
 };
 
@@ -30,7 +38,12 @@ export function RoomProvider({ children }: { children: ReactNode }) {
   const { session, leave, expire } = useSession();
   if (!session) return null;
   return (
-    <ConnectedRoom key={session.token} session={session} leave={leave} expire={expire}>
+    <ConnectedRoom
+      key={session.token}
+      session={session}
+      leave={leave}
+      expire={expire}
+    >
       {children}
     </ConnectedRoom>
   );
@@ -54,20 +67,25 @@ function ConnectedRoom({ session, leave, expire, children }: Props) {
   endRef.current = { leave, expire };
 
   useEffect(() => {
-    const socket: RoomSocket = io({ path: "/socket.io", auth: { token: session.token } });
+    const socket: RoomSocket = io({
+      path: "/socket.io",
+      auth: { token: session.token },
+    });
     socketRef.current = socket;
     socket.on("connect", () => setConnected(true));
     socket.on("disconnect", (reason) => {
       setConnected(false);
       // The server closed the socket (Socket.IO won't retry by itself): reconnect,
       // the handshake then either restores us or rejects the token (UNAUTHORIZED).
-      if (reason === "io server disconnect" && !endedRef.current) socket.connect();
+      if (reason === "io server disconnect" && !endedRef.current)
+        socket.connect();
     });
     socket.on("connect_error", (error) => {
       setConnected(false);
       // The server no longer knows this session (e.g. removed while away): stay on
       // the room URL so the join-by-link form lets the member come back.
-      if (error.message === "UNAUTHORIZED" && !endedRef.current) endRef.current.expire();
+      if (error.message === "UNAUTHORIZED" && !endedRef.current)
+        endRef.current.expire();
     });
     socket.on(ServerEvents.kicked, () => {
       endedRef.current = true;
@@ -79,7 +97,11 @@ function ConnectedRoom({ session, leave, expire, children }: Props) {
     });
     // Every (re)connect brings a fresh token; only a new game or role remounts the game (the old token stays valid).
     socket.on(ServerEvents.gameToken, (next) =>
-      setGameToken((prev) => (prev && prev.game === next.game && prev.role === next.role ? prev : next)),
+      setGameToken((prev) =>
+        prev && prev.game === next.game && prev.role === next.role
+          ? prev
+          : next,
+      ),
     );
     return () => {
       socket.removeAllListeners();
@@ -93,9 +115,11 @@ function ConnectedRoom({ session, leave, expire, children }: Props) {
       new Promise<CommandResult>((resolve) => {
         const socket = socketRef.current as unknown as LooseEmitter | null;
         if (!socket) return resolve({ ok: false, code: "INTERNAL" });
-        socket.timeout(ACK_TIMEOUT_MS).emit(event, payload, (err, result) =>
-          resolve(err || !result ? { ok: false, code: "INTERNAL" } : result),
-        );
+        socket
+          .timeout(ACK_TIMEOUT_MS)
+          .emit(event, payload, (err, result) =>
+            resolve(err || !result ? { ok: false, code: "INTERNAL" } : result),
+          );
       });
     return {
       room,

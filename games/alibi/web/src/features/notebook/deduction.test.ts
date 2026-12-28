@@ -22,9 +22,14 @@ const input = (over: Partial<DeductionInput> = {}): DeductionInput => ({
 const suggested = (
   playerId: string,
   suspect: "red" | "yellow" | "white" | "green" | "blue" | "purple",
-  weapon: "candlestick" | "dagger" | "lead_pipe" | "revolver" | "rope" | "wrench",
+  weapon:
+    "candlestick" | "dagger" | "lead_pipe" | "revolver" | "rope" | "wrench",
   room: "kitchen" | "ballroom" | "hall" | "study" | "library" | "lounge",
-): GameEvent => ({ type: "suggested", playerId, suggestion: { suspect, weapon, room } });
+): GameEvent => ({
+  type: "suggested",
+  playerId,
+  suggestion: { suspect, weapon, room },
+});
 
 describe("deduction engine", () => {
   it("cannot_disprove marks the three cards ✗ for that player", () => {
@@ -41,7 +46,9 @@ describe("deduction engine", () => {
   });
 
   it("card shown to me marks ✓ and records shownToMe", () => {
-    const d = deduce(input({ seenCards: [{ cardId: "rope", fromPlayerId: "c" }] }));
+    const d = deduce(
+      input({ seenCards: [{ cardId: "rope", fromPlayerId: "c" }] }),
+    );
     expect(d.cells.c?.rope).toBe("has");
     expect(d.shownToMe).toEqual({ rope: "c" });
     expect(d.general.rope).toBe("has");
@@ -57,7 +64,11 @@ describe("deduction engine", () => {
         hand: ["hall"],
       }),
     );
-    expect(d.cells.c).toMatchObject({ red: "maybe", rope: "maybe", hall: "not" });
+    expect(d.cells.c).toMatchObject({
+      red: "maybe",
+      rope: "maybe",
+      hall: "not",
+    });
     expect(d.cells.b?.red).toBeUndefined();
   });
 
@@ -79,7 +90,9 @@ describe("deduction engine", () => {
   });
 
   it("✓ at one player propagates ✗ to the others", () => {
-    const d = deduce(input({ seenCards: [{ cardId: "hall", fromPlayerId: "b" }] }));
+    const d = deduce(
+      input({ seenCards: [{ cardId: "hall", fromPlayerId: "b" }] }),
+    );
     expect(d.cells.c?.hall).toBe("not");
   });
 
@@ -151,12 +164,19 @@ describe("deduction engine", () => {
       { id: "b", cardCount: 5 },
       { id: "c", cardCount: 5 },
     ];
-    const unseen = deduce(input({ players: fewer, events, hand: ["study"], roomCards: ["red"] }));
+    const unseen = deduce(
+      input({ players: fewer, events, hand: ["study"], roomCards: ["red"] }),
+    );
     expect(unseen.envelope.has("white")).toBe(false);
     expect(unseen.envelope.has("dagger")).toBe(false);
 
     const allSeen = deduce(
-      input({ players: fewer, events, hand: ["study"], roomCards: ["red", "rope", "hall"] }),
+      input({
+        players: fewer,
+        events,
+        hand: ["study"],
+        roomCards: ["red", "rope", "hall"],
+      }),
     );
     expect(allSeen.envelope.has("white")).toBe(true);
     expect(allSeen.envelope.has("dagger")).toBe(true);

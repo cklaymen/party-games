@@ -1,4 +1,11 @@
-import { expect, test as base, type Browser, type BrowserContext, type Page, type TestInfo } from "@playwright/test";
+import {
+  expect,
+  test as base,
+  type Browser,
+  type BrowserContext,
+  type Page,
+  type TestInfo,
+} from "@playwright/test";
 import { GamePage } from "../pages/GamePage.js";
 import { LobbyPage } from "../pages/LobbyPage.js";
 import { createSession, sessionEvent } from "./api.js";
@@ -22,7 +29,14 @@ export interface Table {
 }
 
 /** Default seats: the host plays red, so the host moves first. */
-const CHARACTERS = ["Ms. Red", "Col. Yellow", "Mrs. White", "Mr. Green", "Mrs. Blue", "Prof. Purple"];
+const CHARACTERS = [
+  "Ms. Red",
+  "Col. Yellow",
+  "Mrs. White",
+  "Mr. Green",
+  "Mrs. Blue",
+  "Prof. Purple",
+];
 const NAMES = ["Ada", "Bob", "Cyd", "Dan", "Eve", "Fay"];
 
 type Fixtures = {
@@ -31,10 +45,18 @@ type Fixtures = {
    * spectators, opens the standalone game page with each member's token in its own browser
    * context and lets every player choose a character.
    */
-  table: (n: number, opts?: { characters?: string[]; spectators?: number }) => Promise<Table>;
+  table: (
+    n: number,
+    opts?: { characters?: string[]; spectators?: number },
+  ) => Promise<Table>;
 };
 
-async function openMember(browser: Browser, testInfo: TestInfo, token: string, contexts: BrowserContext[]) {
+async function openMember(
+  browser: Browser,
+  testInfo: TestInfo,
+  token: string,
+  contexts: BrowserContext[],
+) {
   const u = testInfo.project.use;
   const context = await browser.newContext({
     ...(u.viewport ? { viewport: u.viewport } : {}),
@@ -48,7 +70,12 @@ async function openMember(browser: Browser, testInfo: TestInfo, token: string, c
   contexts.push(context);
   const page = await context.newPage();
   await page.goto(`${GAME_PATH}?token=${encodeURIComponent(token)}`);
-  return { page, context, lobby: new LobbyPage(page), game: new GamePage(page) };
+  return {
+    page,
+    context,
+    lobby: new LobbyPage(page),
+    game: new GamePage(page),
+  };
 }
 
 export const test = base.extend<Fixtures>({
@@ -56,11 +83,19 @@ export const test = base.extend<Fixtures>({
     const contexts: BrowserContext[] = [];
     await use(async (n, opts) => {
       const characters = opts?.characters ?? CHARACTERS;
-      const { sessionId, tokens } = await createSession(request, n, opts?.spectators ?? 0);
+      const { sessionId, tokens } = await createSession(
+        request,
+        n,
+        opts?.spectators ?? 0,
+      );
       const playerTokens = tokens.filter((m) => m.role === "player");
       // The platform owns nicknames; rename through its session event so specs read naturally.
       for (const [i, m] of playerTokens.entries())
-        await sessionEvent(request, sessionId, { type: "player.renamed", playerId: m.id, nick: NAMES[i]! });
+        await sessionEvent(request, sessionId, {
+          type: "player.renamed",
+          playerId: m.id,
+          nick: NAMES[i]!,
+        });
 
       const players: PlayerHandle[] = [];
       for (const [i, m] of playerTokens.entries()) {
@@ -69,9 +104,13 @@ export const test = base.extend<Fixtures>({
       }
       const spectators: PlayerHandle[] = [];
       for (const m of tokens.filter((t) => t.role === "spectator"))
-        spectators.push({ name: m.nick, ...(await openMember(browser, testInfo, m.token, contexts)) });
+        spectators.push({
+          name: m.nick,
+          ...(await openMember(browser, testInfo, m.token, contexts)),
+        });
 
-      for (let i = 0; i < n; i++) await players[i]!.lobby.chooseCharacter(characters[i]!);
+      for (let i = 0; i < n; i++)
+        await players[i]!.lobby.chooseCharacter(characters[i]!);
       return {
         code: sessionId,
         players,

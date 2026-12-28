@@ -15,7 +15,11 @@ const variants: Record<Variant, string> = {
 
 type Props = ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant };
 
-export function Button({ variant = "primary", className = "", ...props }: Props) {
+export function Button({
+  variant = "primary",
+  className = "",
+  ...props
+}: Props) {
   return (
     <button
       type="button"

@@ -27,7 +27,9 @@ describe("Board", () => {
       ]),
     );
     expect(imgs).toHaveLength(12);
-    expect(within(board).queryByRole("button", { name: /^Move to|^Enter/ })).toBeNull();
+    expect(
+      within(board).queryByRole("button", { name: /^Move to|^Enter/ }),
+    ).toBeNull();
   });
 
   it("renders reachable destinations as buttons that send the move", async () => {
@@ -40,8 +42,13 @@ describe("Board", () => {
     });
     render(<Board game={makeGame()} me={me} myId="p1" onMove={onMove} />);
 
-    await userEvent.click(screen.getByRole("button", { name: "Move to row 24, column 8" }));
-    expect(onMove).toHaveBeenCalledWith({ kind: "cell", position: { row: 23, col: 7 } });
+    await userEvent.click(
+      screen.getByRole("button", { name: "Move to row 24, column 8" }),
+    );
+    expect(onMove).toHaveBeenCalledWith({
+      kind: "cell",
+      position: { row: 23, col: 7 },
+    });
 
     const room = screen.getByRole("button", { name: "Enter Lounge" });
     room.focus();
@@ -73,7 +80,9 @@ describe("Board", () => {
   it("no tooltip after a drag", async () => {
     render(<Board game={makeGame()} me={makeMe()} myId="p1" />);
     await userEvent.click(screen.getByRole("button", { name: "Zoom in" }));
-    const svg = screen.getByRole("region", { name: "Board" }).querySelector("svg")!;
+    const svg = screen
+      .getByRole("region", { name: "Board" })
+      .querySelector("svg")!;
     const white = screen.getByRole("img", { name: "Mrs. White – Kitchen" });
     fireEvent.pointerDown(svg, { pointerId: 1, clientX: 10, clientY: 10 });
     fireEvent.pointerMove(svg, { pointerId: 1, clientX: 40, clientY: 40 });
@@ -86,28 +95,50 @@ describe("Board", () => {
     const onMove = vi.fn();
     const me = makeMe({ reachable: [{ kind: "room", roomId: "kitchen" }] });
     render(<Board game={makeGame()} me={me} myId="p1" onMove={onMove} />);
-    await userEvent.click(screen.getByRole("img", { name: "Mrs. White – Kitchen" }));
+    await userEvent.click(
+      screen.getByRole("img", { name: "Mrs. White – Kitchen" }),
+    );
     expect(onMove).toHaveBeenCalledWith({ kind: "room", roomId: "kitchen" });
     expect(screen.queryByRole("tooltip")).toBeNull();
   });
 
   it("room-card marker rendered for roomsWithCards", () => {
-    render(<Board game={makeGame({ roomsWithCards: ["hall", "lounge"] })} me={makeMe()} myId="p1" />);
-    expect(screen.getAllByRole("img", { name: "Face-down card" })).toHaveLength(2);
+    render(
+      <Board
+        game={makeGame({ roomsWithCards: ["hall", "lounge"] })}
+        me={makeMe()}
+        myId="p1"
+      />,
+    );
+    expect(screen.getAllByRole("img", { name: "Face-down card" })).toHaveLength(
+      2,
+    );
   });
 
   it("highlights the active pawn", () => {
     render(<Board game={makeGame()} me={makeMe()} myId="p1" />);
     const red = screen.getByRole("img", { name: "Ms. Red – corridor" });
     expect(red.querySelector('[data-highlight="active"]')).not.toBeNull();
-    expect(screen.getByRole("img", { name: "Mrs. White – Kitchen" }).querySelector("[data-highlight]")).toBeNull();
+    expect(
+      screen
+        .getByRole("img", { name: "Mrs. White – Kitchen" })
+        .querySelector("[data-highlight]"),
+    ).toBeNull();
   });
 
   it("animate={false} renders tokens without the move transition", () => {
-    const { rerender } = render(<Board game={makeGame()} me={null} myId="p1" />);
-    expect(screen.getByRole("img", { name: "Ms. Red – corridor" })).toHaveClass("transition-transform");
+    const { rerender } = render(
+      <Board game={makeGame()} me={null} myId="p1" />,
+    );
+    expect(screen.getByRole("img", { name: "Ms. Red – corridor" })).toHaveClass(
+      "transition-transform",
+    );
     rerender(<Board game={makeGame()} me={null} myId="p1" animate={false} />);
-    expect(screen.getByRole("img", { name: "Ms. Red – corridor" })).not.toHaveClass("transition-transform");
-    expect(screen.getByRole("img", { name: "Rope – Library" })).not.toHaveClass("transition-transform");
+    expect(
+      screen.getByRole("img", { name: "Ms. Red – corridor" }),
+    ).not.toHaveClass("transition-transform");
+    expect(screen.getByRole("img", { name: "Rope – Library" })).not.toHaveClass(
+      "transition-transform",
+    );
   });
 });

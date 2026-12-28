@@ -13,7 +13,13 @@ type Props = {
 };
 
 /** One room member: nick, "(you)", "host", presence and (for the host) a remove button. */
-export function PlayerRow({ player, isMe, isHost, onKick, kickDisabled = false }: Props) {
+export function PlayerRow({
+  player,
+  isMe,
+  isHost,
+  onKick,
+  kickDisabled = false,
+}: Props) {
   const t = useT(roomMessages);
   const offline = player.presence !== "online";
   return (
@@ -22,11 +28,15 @@ export function PlayerRow({ player, isMe, isHost, onKick, kickDisabled = false }
         aria-hidden="true"
         className={`size-2.5 shrink-0 rounded-full ${offline ? "border border-line" : "bg-brand"}`}
       />
-      <span className={`truncate ${isMe ? "font-bold" : ""} ${offline ? "text-muted" : ""}`}>
+      <span
+        className={`truncate ${isMe ? "font-bold" : ""} ${offline ? "text-muted" : ""}`}
+      >
         {player.name}
       </span>
       {isMe ? <span className="text-sm text-muted">{t("you")}</span> : null}
-      {isHost ? <span className="text-sm text-brand-strong">{t("host")}</span> : null}
+      {isHost ? (
+        <span className="text-sm text-brand-strong">{t("host")}</span>
+      ) : null}
       {offline ? (
         <span className="inline-flex items-center gap-1 text-sm text-muted">
           <WifiOff aria-hidden="true" className="size-4 shrink-0" />

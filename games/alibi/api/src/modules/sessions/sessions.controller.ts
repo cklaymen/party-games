@@ -34,9 +34,15 @@ export class SessionsController {
   ) {}
 
   @Post()
-  public create(@Headers("authorization") authorization: string | undefined, @Body() body: unknown): Ok {
+  public create(
+    @Headers("authorization") authorization: string | undefined,
+    @Body() body: unknown,
+  ): Ok {
     this.auth.assertPlatform(authorization);
-    const { sessionId, hostId } = parseOrThrow(createSessionRequestSchema, body);
+    const { sessionId, hostId } = parseOrThrow(
+      createSessionRequestSchema,
+      body,
+    );
     this.sessions.create(sessionId, hostId);
     return OK;
   }
@@ -61,7 +67,11 @@ export class SessionsController {
     @Query("reason") reason: unknown,
   ): Ok {
     this.auth.assertPlatform(authorization);
-    this.sessions.removePlayer(id, playerId, parseOrThrow(removeReasonSchema, reason));
+    this.sessions.removePlayer(
+      id,
+      playerId,
+      parseOrThrow(removeReasonSchema, reason),
+    );
     return OK;
   }
 

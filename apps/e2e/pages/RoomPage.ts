@@ -17,7 +17,8 @@ export class RoomPage {
   async expand(): Promise<void> {
     const toggle = this.toggle();
     await expect(toggle).toBeVisible();
-    if ((await toggle.getAttribute("aria-expanded")) !== "true") await toggle.click();
+    if ((await toggle.getAttribute("aria-expanded")) !== "true")
+      await toggle.click();
     await expect(toggle).toHaveAttribute("aria-expanded", "true");
   }
 
@@ -33,13 +34,16 @@ export class RoomPage {
 
   private async showPopover(name: RegExp): Promise<void> {
     const trigger = this.bar().getByRole("button", { name });
-    if ((await trigger.getAttribute("aria-expanded")) !== "true") await trigger.click();
+    if ((await trigger.getAttribute("aria-expanded")) !== "true")
+      await trigger.click();
     await expect(trigger).toHaveAttribute("aria-expanded", "true");
   }
 
   /** The open member popovers (players / spectators); open them with showPlayers / showSpectators. */
   members() {
-    return this.bar().getByRole("dialog", { name: /^(Players|Spectators): \d+$/ });
+    return this.bar().getByRole("dialog", {
+      name: /^(Players|Spectators): \d+$/,
+    });
   }
 
   /** A member row in the open popovers by nickname. */
@@ -55,7 +59,10 @@ export class RoomPage {
   async changeGame(): Promise<void> {
     await this.expand();
     await this.bar().getByRole("button", { name: "Change game" }).click();
-    await this.page.getByRole("dialog", { name: "Change game" }).getByRole("button", { name: "Change game" }).click();
+    await this.page
+      .getByRole("dialog", { name: "Change game" })
+      .getByRole("button", { name: "Change game" })
+      .click();
   }
 
   async leave(): Promise<void> {

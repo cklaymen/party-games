@@ -18,7 +18,8 @@ export function ackError(err: unknown): CommandResult {
 /** Socket.IO passes the ack as the last argument; it may be missing. */
 export function splitArgs(args: unknown[]): { payload: unknown; ack: AckFn } {
   const last = args[args.length - 1];
-  const ack: AckFn = typeof last === "function" ? (last as AckFn) : () => undefined;
+  const ack: AckFn =
+    typeof last === "function" ? (last as AckFn) : () => undefined;
   const payload = typeof args[0] === "function" ? undefined : args[0];
   return { payload, ack };
 }

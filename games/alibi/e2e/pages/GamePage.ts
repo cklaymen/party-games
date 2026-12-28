@@ -18,7 +18,9 @@ export class GamePage {
 
   /** A notebook cell button by card, column ("Overall" or a player name) and state. */
   notebookCell(card: string, column: string, state: string) {
-    return this.notebook().getByRole("button", { name: new RegExp(`^${card} – ${column} – ${state} `) });
+    return this.notebook().getByRole("button", {
+      name: new RegExp(`^${card} – ${column} – ${state} `),
+    });
   }
 
   log() {
@@ -34,7 +36,9 @@ export class GamePage {
   }
 
   pawn(character: string) {
-    return this.board().getByRole("img", { name: new RegExp(`^${character} – `) });
+    return this.board().getByRole("img", {
+      name: new RegExp(`^${character} – `),
+    });
   }
 
   async expectInGame(): Promise<void> {
@@ -97,7 +101,10 @@ export class GamePage {
 
   /** A row of the replay's "Revealed cards" list by card name. */
   revealedCard(card: string) {
-    return this.section("Revealed cards").getByRole("listitem", { name: card, exact: true });
+    return this.section("Revealed cards").getByRole("listitem", {
+      name: card,
+      exact: true,
+    });
   }
 
   /** An event log entry by (part of) its text. */

@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { roomsVisitedBy, visibleRoomCards, type GameEvent } from "../src/index.js";
+import {
+  roomsVisitedBy,
+  visibleRoomCards,
+  type GameEvent,
+} from "../src/index.js";
 import { cell, pid, room, started, withState } from "./helpers.js";
 
 const base = () => started(["red", "white", "blue"]);
@@ -15,7 +19,12 @@ describe("roomsVisitedBy", () => {
       { type: "game_started", firstPlayerId: pid("red") },
       { type: "moved", playerId: pid("red"), to: room("kitchen") },
       { type: "moved", playerId: pid("red"), to: cell(5, 5) },
-      { type: "passage_used", playerId: pid("red"), from: "kitchen", to: "study" },
+      {
+        type: "passage_used",
+        playerId: pid("red"),
+        from: "kitchen",
+        to: "study",
+      },
       { type: "moved", playerId: pid("red"), to: room("kitchen") },
       // white summons red's character to the ballroom
       {
@@ -25,7 +34,12 @@ describe("roomsVisitedBy", () => {
       },
       // other players' movement does not count for red
       { type: "moved", playerId: pid("white"), to: room("library") },
-      { type: "passage_used", playerId: pid("blue"), from: "lounge", to: "conservatory" },
+      {
+        type: "passage_used",
+        playerId: pid("blue"),
+        from: "lounge",
+        to: "conservatory",
+      },
       {
         type: "suggested",
         playerId: pid("red"),
@@ -35,7 +49,10 @@ describe("roomsVisitedBy", () => {
     const g = withState(base(), { events, pawns: { red: room("ballroom") } });
     const visited = roomsVisitedBy(g, pid("red"));
     expect([...visited].sort()).toEqual(["ballroom", "kitchen", "study"]);
-    expect([...roomsVisitedBy(g, pid("blue"))].sort()).toEqual(["conservatory", "hall"]);
+    expect([...roomsVisitedBy(g, pid("blue"))].sort()).toEqual([
+      "conservatory",
+      "hall",
+    ]);
   });
 
   it("includes the pawn's current room even without events", () => {
@@ -55,7 +72,12 @@ describe("visibleRoomCards", () => {
     const events: GameEvent[] = [
       { type: "game_started", firstPlayerId: pid("red") },
       { type: "moved", playerId: pid("red"), to: room("kitchen") },
-      { type: "passage_used", playerId: pid("red"), from: "kitchen", to: "study" },
+      {
+        type: "passage_used",
+        playerId: pid("red"),
+        from: "kitchen",
+        to: "study",
+      },
     ];
     const g = withState(base(), {
       events,

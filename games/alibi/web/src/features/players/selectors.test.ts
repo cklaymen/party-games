@@ -1,11 +1,21 @@
 import { describe, expect, it } from "vitest";
 import { makeGame } from "../game/testFixtures.js";
-import { isMyTurn, myPlayer, orderedPlayers, playerName, pluralCategory } from "./selectors.js";
+import {
+  isMyTurn,
+  myPlayer,
+  orderedPlayers,
+  playerName,
+  pluralCategory,
+} from "./selectors.js";
 
 describe("player selectors", () => {
   it("orders players by turn order", () => {
     const game = makeGame({ turnOrder: ["p3", "p1", "p2"] });
-    expect(orderedPlayers(game).map((p) => p.name)).toEqual(["Cleo", "Alice", "Bob"]);
+    expect(orderedPlayers(game).map((p) => p.name)).toEqual([
+      "Cleo",
+      "Alice",
+      "Bob",
+    ]);
   });
 
   it("resolves names and falls back to the id", () => {
@@ -23,9 +33,9 @@ describe("player selectors", () => {
   });
 
   it("picks Polish plural forms", () => {
-    expect([1, 2, 4, 5, 9, 12, 22, 25].map((n) => pluralCategory(n, "pl"))).toEqual([
-      "one", "few", "few", "many", "many", "many", "few", "many",
-    ]);
+    expect(
+      [1, 2, 4, 5, 9, 12, 22, 25].map((n) => pluralCategory(n, "pl")),
+    ).toEqual(["one", "few", "few", "many", "many", "many", "few", "many"]);
     expect(pluralCategory(1, "en")).toBe("one");
     expect(pluralCategory(3, "en")).toBe("many");
   });

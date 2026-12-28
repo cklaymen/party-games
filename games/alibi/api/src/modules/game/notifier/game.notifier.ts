@@ -7,13 +7,22 @@ type EventArgs<E extends EventName> = Parameters<ServerToClientEvents[E]>;
 
 /** Small emission interface (ISP): a session channel (players + spectators) and a per-player channel. */
 export interface GameNotifier {
-  toSession<E extends EventName>(sessionId: string, event: E, ...args: EventArgs<E>): void;
-  toPlayer<E extends EventName>(playerId: string, event: E, ...args: EventArgs<E>): void;
+  toSession<E extends EventName>(
+    sessionId: string,
+    event: E,
+    ...args: EventArgs<E>
+  ): void;
+  toPlayer<E extends EventName>(
+    playerId: string,
+    event: E,
+    ...args: EventArgs<E>
+  ): void;
 }
 
 export const GAME_NOTIFIER = Symbol("GAME_NOTIFIER");
 
-export const sessionChannel = (sessionId: string): string => `session:${sessionId}`;
+export const sessionChannel = (sessionId: string): string =>
+  `session:${sessionId}`;
 export const playerChannel = (playerId: string): string => `player:${playerId}`;
 
 /** Holds the Socket.IO server once the gateway is initialised. */
@@ -24,13 +33,23 @@ export class SocketServerRef {
 
 @Injectable()
 export class SocketIoGameNotifier implements GameNotifier {
-  public constructor(@Inject(SocketServerRef) private readonly ref: SocketServerRef) {}
+  public constructor(
+    @Inject(SocketServerRef) private readonly ref: SocketServerRef,
+  ) {}
 
-  public toSession<E extends EventName>(sessionId: string, event: E, ...args: EventArgs<E>): void {
+  public toSession<E extends EventName>(
+    sessionId: string,
+    event: E,
+    ...args: EventArgs<E>
+  ): void {
     this.ref.server?.to(sessionChannel(sessionId)).emit(event, ...args);
   }
 
-  public toPlayer<E extends EventName>(playerId: string, event: E, ...args: EventArgs<E>): void {
+  public toPlayer<E extends EventName>(
+    playerId: string,
+    event: E,
+    ...args: EventArgs<E>
+  ): void {
     this.ref.server?.to(playerChannel(playerId)).emit(event, ...args);
   }
 }
@@ -45,7 +64,9 @@ export const CONNECTION_CONTROL = Symbol("CONNECTION_CONTROL");
 
 @Injectable()
 export class SocketIoConnectionControl implements ConnectionControl {
-  public constructor(@Inject(SocketServerRef) private readonly ref: SocketServerRef) {}
+  public constructor(
+    @Inject(SocketServerRef) private readonly ref: SocketServerRef,
+  ) {}
 
   public disconnectPlayer(playerId: string): void {
     // `false`: send a disconnect packet after already queued events.

@@ -6,5 +6,6 @@ export const endGameHandler = defineCommand({
   event: "room:end_game",
   allowSpectator: true,
   schema: emptyPayloadSchema,
-  execute: (game, playerId, _payload, deps) => endGame(game, playerId, gameId(deps.newId())),
+  execute: (game, playerId, _payload, deps) =>
+    endGame(game, playerId, gameId(deps.newId())),
 });

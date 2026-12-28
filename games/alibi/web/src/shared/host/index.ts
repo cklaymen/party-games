@@ -1,5 +1,10 @@
 import { createContext, useContext } from "react";
-import type { GameHostContext, GameSlots, HostSession, HostToGameEvent } from "@party-games/game-sdk";
+import type {
+  GameHostContext,
+  GameSlots,
+  HostSession,
+  HostToGameEvent,
+} from "@party-games/game-sdk";
 
 export type { HostToGameEvent };
 export type { MemberRole } from "@party-games/game-sdk";
@@ -14,7 +19,10 @@ export type HostChannel = Pick<GameHostContext, "emit" | "events"> & {
 };
 
 /** Without a host (unit tests): events go nowhere. */
-const detached: HostChannel = { emit: () => {}, events: { subscribe: () => () => {} } };
+const detached: HostChannel = {
+  emit: () => {},
+  events: { subscribe: () => () => {} },
+};
 
 export const HostContext = createContext<HostChannel>(detached);
 

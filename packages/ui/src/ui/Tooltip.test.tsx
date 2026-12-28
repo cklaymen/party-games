@@ -59,17 +59,28 @@ describe("Tooltip", () => {
     const user = userEvent.setup();
     let clicked = false;
     render(
-      <Tooltip label="Players: 2" interactive content={<button type="button" onClick={() => (clicked = true)}>Remove Bob</button>}>
+      <Tooltip
+        label="Players: 2"
+        interactive
+        content={
+          <button type="button" onClick={() => (clicked = true)}>
+            Remove Bob
+          </button>
+        }
+      >
         2
       </Tooltip>,
     );
     const btn = screen.getByRole("button", { name: "Players: 2" });
     await user.hover(btn);
-    expect(screen.getByRole("dialog", { name: "Players: 2" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("dialog", { name: "Players: 2" }),
+    ).toBeInTheDocument();
     await user.click(btn);
     await user.click(screen.getByRole("button", { name: "Remove Bob" }));
     expect(clicked).toBe(true);
-    expect(screen.getByRole("dialog", { name: "Players: 2" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("dialog", { name: "Players: 2" }),
+    ).toBeInTheDocument();
   });
 });
-

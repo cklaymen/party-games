@@ -6,12 +6,16 @@ import { gameIds, type GameId } from "@party-games/platform-contracts";
  * `/games/<game>` (create a room with that game). `navigate()` notifies subscribers;
  * `popstate` (back/forward) does too.
  */
-export type Route = { name: "home" } | { name: "room"; code: string } | { name: "new-game"; game: GameId };
+export type Route =
+  | { name: "home" }
+  | { name: "room"; code: string }
+  | { name: "new-game"; game: GameId };
 
 const ROOM_PATH = /^\/room\/(\d{4,6})\/?$/;
 const GAME_PATH = /^\/games\/([a-z0-9-]+)$/;
 
-const isGameId = (value: string): value is GameId => (gameIds as readonly string[]).includes(value);
+const isGameId = (value: string): value is GameId =>
+  (gameIds as readonly string[]).includes(value);
 
 export function parseRoute(pathname: string): Route {
   const room = ROOM_PATH.exec(pathname);
@@ -22,7 +26,8 @@ export function parseRoute(pathname: string): Route {
 }
 
 /** Room code of a room route; null elsewhere. */
-export const routeCode = (route: Route): string | null => (route.name === "room" ? route.code : null);
+export const routeCode = (route: Route): string | null =>
+  route.name === "room" ? route.code : null;
 
 export const homePath = "/";
 export const roomPath = (code: string) => `/room/${encodeURIComponent(code)}`;
@@ -31,7 +36,10 @@ export const newGamePath = (game: GameId) => `/games/${game}`;
 const listeners = new Set<() => void>();
 const notify = () => listeners.forEach((l) => l());
 
-export function navigate(path: string, { replace = false }: { replace?: boolean } = {}): void {
+export function navigate(
+  path: string,
+  { replace = false }: { replace?: boolean } = {},
+): void {
   if (path === window.location.pathname) return;
   if (replace) window.history.replaceState(null, "", path);
   else window.history.pushState(null, "", path);

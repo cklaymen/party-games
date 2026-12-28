@@ -1,6 +1,9 @@
 import { useEffect, useState } from "react";
 import { io, type Socket } from "socket.io-client";
-import type { PublicRoom, PublicRoomsServerEvents } from "@party-games/platform-contracts";
+import type {
+  PublicRoom,
+  PublicRoomsServerEvents,
+} from "@party-games/platform-contracts";
 
 type PublicRoomsSocket = Socket<PublicRoomsServerEvents, Record<string, never>>;
 

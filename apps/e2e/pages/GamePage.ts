@@ -10,7 +10,9 @@ export class GamePage {
   }
 
   character(name: string) {
-    return this.page.getByRole("region", { name: "Select character" }).getByRole("button", { name });
+    return this.page
+      .getByRole("region", { name: "Select character" })
+      .getByRole("button", { name });
   }
 
   async chooseCharacter(name: string): Promise<void> {
@@ -48,6 +50,8 @@ export class GamePage {
 
   /** Banner shown to spectators in the action section. */
   spectatorBanner() {
-    return this.page.getByRole("region", { name: "Actions" }).getByText("You are watching this game");
+    return this.page
+      .getByRole("region", { name: "Actions" })
+      .getByText("You are watching this game");
   }
 }

@@ -11,7 +11,8 @@ const defaults: RoomSettings = {
   roomCards: 0,
   autoNotes: true,
 };
-const optional = (s: RoomSettings | null) => rulesItems(s).filter((i) => i.optional);
+const optional = (s: RoomSettings | null) =>
+  rulesItems(s).filter((i) => i.optional);
 
 describe("rulesItems", () => {
   it("null settings → base rules + one host note", () => {
@@ -52,6 +53,10 @@ describe("rulesItems", () => {
   });
 
   it("base items are never optional", () => {
-    expect(rulesItems(defaults).slice(0, 5).every((i) => !i.optional)).toBe(true);
+    expect(
+      rulesItems(defaults)
+        .slice(0, 5)
+        .every((i) => !i.optional),
+    ).toBe(true);
   });
 });

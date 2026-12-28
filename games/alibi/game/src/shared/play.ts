@@ -7,11 +7,17 @@ import type {
   PlayerId,
 } from "./types.js";
 
-export function characterOf(game: Game, playerId: PlayerId): CharacterId | undefined {
+export function characterOf(
+  game: Game,
+  playerId: PlayerId,
+): CharacterId | undefined {
   return game.players.find((p) => p.id === playerId)?.characterId;
 }
 
-export function playerOfCharacter(game: Game, characterId: CharacterId): PlayerId | undefined {
+export function playerOfCharacter(
+  game: Game,
+  characterId: CharacterId,
+): PlayerId | undefined {
   const id = game.players.find((p) => p.characterId === characterId)?.id;
   return id !== undefined && game.play?.turnOrder.includes(id) ? id : undefined;
 }

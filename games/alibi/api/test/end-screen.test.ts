@@ -42,8 +42,22 @@ const track = <T extends Client | Client[]>(clients: T): T => {
 
 const ENVELOPE = { suspect: "green", weapon: "rope", room: "study" } as const;
 const HANDS: Record<string, CardId[]> = {
-  Alice: ["red", "yellow", "candlestick", "kitchen", "ballroom", "conservatory"],
-  Bob: ["white", "dagger", "lead_pipe", "dining_room", "billiard_room", "library"],
+  Alice: [
+    "red",
+    "yellow",
+    "candlestick",
+    "kitchen",
+    "ballroom",
+    "conservatory",
+  ],
+  Bob: [
+    "white",
+    "dagger",
+    "lead_pipe",
+    "dining_room",
+    "billiard_room",
+    "library",
+  ],
   Carol: ["blue", "purple", "revolver", "wrench", "lounge", "hall"],
 };
 const scenario: Scenario = {
@@ -55,32 +69,65 @@ const scenario: Scenario = {
 };
 
 const replay = (code: string, token: string | undefined) =>
-  http<ReplayResponse & ErrorResponse>(app, "GET", `/sessions/${code}/replay`, undefined, token);
+  http<ReplayResponse & ErrorResponse>(
+    app,
+    "GET",
+    `/sessions/${code}/replay`,
+    undefined,
+    token,
+  );
 
 /** Started 3-player game with the scenario applied (Alice active in the kitchen). */
-async function game(): Promise<{ code: string; alice: Client; bob: Client; carol: Client }> {
-  const { code, clients } = await startedSession(app, ["Alice", "Bob", "Carol"]);
+async function game(): Promise<{
+  code: string;
+  alice: Client;
+  bob: Client;
+  carol: Client;
+}> {
+  const { code, clients } = await startedSession(app, [
+    "Alice",
+    "Bob",
+    "Carol",
+  ]);
   const [alice, bob, carol] = track(clients) as [Client, Client, Client];
   await applyScenario(app, code, scenario);
   return { code, alice, bob, carol };
 }
 
 /** Alice suggests (Bob shows the dagger), then accuses correctly. */
-async function finish(alice: Client, bob: Client, observer: Client): Promise<void> {
-  expect(await alice.send("turn:suggest", { suspect: "white", weapon: "dagger" })).toEqual({ ok: true });
+async function finish(
+  alice: Client,
+  bob: Client,
+  observer: Client,
+): Promise<void> {
+  expect(
+    await alice.send("turn:suggest", { suspect: "white", weapon: "dagger" }),
+  ).toEqual({ ok: true });
   await waitFor(() => bob.lastPrivate()?.disproveRequest != null);
-  expect(await bob.send("turn:disprove", { cardId: "dagger" })).toEqual({ ok: true });
+  expect(await bob.send("turn:disprove", { cardId: "dagger" })).toEqual({
+    ok: true,
+  });
   expect(await alice.send("turn:accuse", ENVELOPE)).toEqual({ ok: true });
   await waitFor(() => observer.lastRoom()?.phase === "FINISHED");
   await settle();
 }
 
 /** The platform removes a player who left the room during play (permanently away). */
-async function leave(code: string, client: Client, observer: Client): Promise<void> {
-  const res = await platform(app, "DELETE", `/sessions/${code}/players/${client.playerId}?reason=left`);
+async function leave(
+  code: string,
+  client: Client,
+  observer: Client,
+): Promise<void> {
+  const res = await platform(
+    app,
+    "DELETE",
+    `/sessions/${code}/players/${client.playerId}?reason=left`,
+  );
   expect(res.status).toBe(200);
   await waitFor(
-    () => observer.lastRoom()?.players.find((p) => p.id === client.playerId)?.presence === "away",
+    () =>
+      observer.lastRoom()?.players.find((p) => p.id === client.playerId)
+        ?.presence === "away",
   );
 }
 
@@ -95,7 +142,10 @@ describe("end screen", () => {
     expect(pub.status).toBe("FINISHED");
     expect(pub.envelope).toEqual(ENVELOPE);
     expect(pub.timer).toBeNull();
-    expect(pub.winner).toEqual({ playerId: alice.playerId, reason: "ACCUSATION" });
+    expect(pub.winner).toEqual({
+      playerId: alice.playerId,
+      reason: "ACCUSATION",
+    });
     // Own view of the finished game is kept.
     expect(carol.lastPrivate()!.hand).toEqual(HANDS.Carol);
 
@@ -103,14 +153,23 @@ describe("end screen", () => {
     await waitFor(() => carol.lastRoom()?.phase === "LOBBY");
     const room = carol.lastRoom()!;
     expect(room.id).not.toBe(oldId);
-    expect(room.lastResult).toMatchObject({ winnerId: alice.playerId, envelope: ENVELOPE });
+    expect(room.lastResult).toMatchObject({
+      winnerId: alice.playerId,
+      envelope: ENVELOPE,
+    });
   });
 
   it("room:new_game by a non-host is NOT_HOST", async () => {
     const { alice, bob, carol } = await game();
-    expect(await alice.send("room:new_game")).toEqual({ ok: false, code: "GAME_NOT_FINISHED" });
+    expect(await alice.send("room:new_game")).toEqual({
+      ok: false,
+      code: "GAME_NOT_FINISHED",
+    });
     await finish(alice, bob, carol);
-    expect(await bob.send("room:new_game")).toEqual({ ok: false, code: "NOT_HOST" });
+    expect(await bob.send("room:new_game")).toEqual({
+      ok: false,
+      code: "NOT_HOST",
+    });
   });
 
   it("room:new_game returns everyone to the lobby with characters kept and players who left removed", async () => {
@@ -118,31 +177,58 @@ describe("end screen", () => {
     await leave(code, carol, alice);
     await finish(alice, bob, bob);
     // On the end screen the player who left is still there.
-    expect(bob.lastRoom()!.players.map((p) => p.name)).toEqual(["Alice", "Bob", "Carol"]);
+    expect(bob.lastRoom()!.players.map((p) => p.name)).toEqual([
+      "Alice",
+      "Bob",
+      "Carol",
+    ]);
 
     expect(await alice.send("room:new_game")).toEqual({ ok: true });
     await waitFor(() => bob.lastRoom()?.phase === "LOBBY");
     const room = bob.lastRoom()!;
     expect(room.players.map((p) => p.name)).toEqual(["Alice", "Bob"]);
     expect(room.players.map((p) => p.characterId)).toEqual(["red", "yellow"]);
-    expect(await bob.send("room:choose_character", { characterId: "green" })).toEqual({ ok: true });
+    expect(
+      await bob.send("room:choose_character", { characterId: "green" }),
+    ).toEqual({ ok: true });
     // Carol's player token is no longer accepted.
-    await expect(connectClient(app, { id: carol.playerId, nick: "Carol", role: "player", token: carol.token })).rejects.toThrow("UNAUTHORIZED");
+    await expect(
+      connectClient(app, {
+        id: carol.playerId,
+        nick: "Carol",
+        role: "player",
+        token: carol.token,
+      }),
+    ).rejects.toThrow("UNAUTHORIZED");
   });
 
   it("nobody can join as a player while FINISHED (GAME_ALREADY_STARTED)", async () => {
     const { code, alice, bob, carol } = await game();
     await finish(alice, bob, carol);
-    const res = await platform<ErrorResponse>(app, "POST", `/sessions/${code}/players`, { id: "new", nick: "New" });
-    expect(res).toEqual({ status: 409, body: { code: "GAME_ALREADY_STARTED" } });
+    const res = await platform<ErrorResponse>(
+      app,
+      "POST",
+      `/sessions/${code}/players`,
+      { id: "new", nick: "New" },
+    );
+    expect(res).toEqual({
+      status: 409,
+      body: { code: "GAME_ALREADY_STARTED" },
+    });
   });
 
   it("the host chosen by the platform (host.changed) can start a new game", async () => {
     const { code, alice, bob, carol } = await game();
     await finish(alice, bob, carol);
-    await sessionEvent(app, code, { type: "host.changed", hostId: bob.playerId });
+    await sessionEvent(app, code, {
+      type: "host.changed",
+      hostId: bob.playerId,
+    });
     await waitFor(() => carol.lastRoom()?.hostId === bob.playerId);
-    expect(await alice.send("room:new_game")).toEqual({ ok: false, code: "NOT_HOST" });
+    expect(await alice.send("room:new_game")).toEqual({
+      ok: false,
+      code: "NOT_HOST",
+    });
     expect(await bob.send("room:new_game")).toEqual({ ok: true });
     await waitFor(() => carol.lastRoom()?.phase === "LOBBY");
   });
@@ -151,7 +237,10 @@ describe("end screen", () => {
 describe("replay", () => {
   it("replay is REPLAY_NOT_AVAILABLE during a game", async () => {
     const { code, alice, bob, carol } = await game();
-    const notAvailable = { status: 409, body: { code: "REPLAY_NOT_AVAILABLE" } };
+    const notAvailable = {
+      status: 409,
+      body: { code: "REPLAY_NOT_AVAILABLE" },
+    };
     expect(await replay(code, alice.token)).toEqual(notAvailable);
 
     // Also once the room has a previous game (lastPlay) and the next one runs.
@@ -172,8 +261,12 @@ describe("replay", () => {
     expect(await replay(code, "nope")).toEqual(unauthorized);
     const other = await game();
     expect(await replay(code, other.alice.token)).toEqual(unauthorized);
-    expect(await replay(code, await signToken({ sessionId: code }, "wrong-secret"))).toEqual(unauthorized);
-    expect(await replay(code, await signToken({ sessionId: code, game: "other" }))).toEqual(unauthorized);
+    expect(
+      await replay(code, await signToken({ sessionId: code }, "wrong-secret")),
+    ).toEqual(unauthorized);
+    expect(
+      await replay(code, await signToken({ sessionId: code, game: "other" })),
+    ).toEqual(unauthorized);
   });
 
   it("replay after the game reveals all hands and frames match events", async () => {
@@ -196,11 +289,15 @@ describe("replay", () => {
 
     // Frame 0 = the state right after the scenario.
     const [first] = body.frames;
-    expect(first!.pawns.find((p) => p.characterId === "red")!.location).toEqual({
-      kind: "room",
-      roomId: "kitchen",
-    });
-    const shownAt = body.game.events.findIndex((e) => e.event.type === "card_shown");
+    expect(first!.pawns.find((p) => p.characterId === "red")!.location).toEqual(
+      {
+        kind: "room",
+        roomId: "kitchen",
+      },
+    );
+    const shownAt = body.game.events.findIndex(
+      (e) => e.event.type === "card_shown",
+    );
     expect(body.frames[shownAt + 1]!.shownCardId).toBe("dagger");
     expect(body.frames[shownAt + 1]!.known[alice.playerId]).toContain("dagger");
     expect(body.frames[shownAt]!.known[alice.playerId]).not.toContain("dagger");
@@ -224,7 +321,9 @@ describe("replay", () => {
 
   it("spectator can fetch the replay after the game", async () => {
     const { code, alice, bob, carol } = await game();
-    const sam = track(await connectClient(app, await member(code, "Sam", "spectator")));
+    const sam = track(
+      await connectClient(app, await member(code, "Sam", "spectator")),
+    );
     expect((await replay(code, sam.token)).status).toBe(409);
     await finish(alice, bob, carol);
     const res = await replay(code, sam.token);

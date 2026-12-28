@@ -34,8 +34,22 @@ const track = (clients: Client[]): Client[] => {
 
 const ENVELOPE = { suspect: "green", weapon: "rope", room: "study" } as const;
 const HANDS: Record<string, CardId[]> = {
-  Alice: ["red", "yellow", "candlestick", "kitchen", "ballroom", "conservatory"],
-  Bob: ["white", "dagger", "lead_pipe", "dining_room", "billiard_room", "library"],
+  Alice: [
+    "red",
+    "yellow",
+    "candlestick",
+    "kitchen",
+    "ballroom",
+    "conservatory",
+  ],
+  Bob: [
+    "white",
+    "dagger",
+    "lead_pipe",
+    "dining_room",
+    "billiard_room",
+    "library",
+  ],
   Carol: ["blue", "purple", "revolver", "wrench", "lounge", "hall"],
 };
 const suggestionScenario: Scenario = {
@@ -52,38 +66,54 @@ describe("starting a game", () => {
     track(clients);
     await clients[0]!.send("room:choose_character", { characterId: "red" });
     await clients[1]!.send("room:choose_character", { characterId: "yellow" });
-    expect(await clients[1]!.send("room:start")).toEqual({ ok: false, code: "NOT_HOST" });
+    expect(await clients[1]!.send("room:start")).toEqual({
+      ok: false,
+      code: "NOT_HOST",
+    });
   });
 
-  it.each([2, 3, 4, 5, 6])("deals a private hand to each of %i players", async (n) => {
-    const names = Array.from({ length: n }, (_, i) => `Player${i}`);
-    const { clients } = await startedSession(app, names);
-    track(clients);
-    const hands = clients.map((c) => c.lastPrivate()!.hand);
-    const sizes = hands.map((h) => h.length);
-    expect(sizes.reduce((a, b) => a + b, 0)).toBe(18);
-    expect(Math.max(...sizes) - Math.min(...sizes)).toBeLessThanOrEqual(1);
-    expect(new Set(hands.flat()).size).toBe(18);
-    const pub = clients[0]!.lastPublic()!;
-    expect(pub.status).toBe("IN_PROGRESS");
-    expect(pub.envelope).toBeNull();
-    expect(pub.pawns).toHaveLength(6);
-    expect(pub.weapons).toHaveLength(6);
-    for (const [i, c] of clients.entries()) {
-      expect(c.lastPrivate()!.playerId).toBe(c.playerId);
-      expect(pub.players.find((p) => p.id === c.playerId)!.cardCount).toBe(sizes[i]);
-      expect(c.lastRoom()!.phase).toBe("IN_PROGRESS");
-    }
-  });
+  it.each([2, 3, 4, 5, 6])(
+    "deals a private hand to each of %i players",
+    async (n) => {
+      const names = Array.from({ length: n }, (_, i) => `Player${i}`);
+      const { clients } = await startedSession(app, names);
+      track(clients);
+      const hands = clients.map((c) => c.lastPrivate()!.hand);
+      const sizes = hands.map((h) => h.length);
+      expect(sizes.reduce((a, b) => a + b, 0)).toBe(18);
+      expect(Math.max(...sizes) - Math.min(...sizes)).toBeLessThanOrEqual(1);
+      expect(new Set(hands.flat()).size).toBe(18);
+      const pub = clients[0]!.lastPublic()!;
+      expect(pub.status).toBe("IN_PROGRESS");
+      expect(pub.envelope).toBeNull();
+      expect(pub.pawns).toHaveLength(6);
+      expect(pub.weapons).toHaveLength(6);
+      for (const [i, c] of clients.entries()) {
+        expect(c.lastPrivate()!.playerId).toBe(c.playerId);
+        expect(pub.players.find((p) => p.id === c.playerId)!.cardCount).toBe(
+          sizes[i],
+        );
+        expect(c.lastRoom()!.phase).toBe("IN_PROGRESS");
+      }
+    },
+  );
 
   it("re-sends room, public and private state on reconnect", async () => {
     const { clients } = await startedSession(app, ["Alice", "Bob"]);
     track(clients);
     const bob = clients[1]!;
     bob.socket.disconnect();
-    const again = await connectClient(app, { id: bob.playerId, nick: "Bob", role: "player", token: bob.token });
+    const again = await connectClient(app, {
+      id: bob.playerId,
+      nick: "Bob",
+      role: "player",
+      token: bob.token,
+    });
     track([again]);
-    await waitFor(() => again.lastPrivate() !== undefined && again.lastPublic() !== undefined);
+    await waitFor(
+      () =>
+        again.lastPrivate() !== undefined && again.lastPublic() !== undefined,
+    );
     expect(again.lastPrivate()!.hand).toEqual(bob.lastPrivate()!.hand);
   });
 });
@@ -92,7 +122,10 @@ describe("turns", () => {
   it("roll out of turn → NOT_YOUR_TURN; scripted dice are used", async () => {
     const { code, clients } = await startedSession(app, ["Alice", "Bob"]);
     const [alice, bob] = track(clients) as [Client, Client];
-    expect(await bob.send("turn:roll")).toEqual({ ok: false, code: "NOT_YOUR_TURN" });
+    expect(await bob.send("turn:roll")).toEqual({
+      ok: false,
+      code: "NOT_YOUR_TURN",
+    });
     await applyScenario(app, code, { dice: [[3, 4]], activePlayer: "Alice" });
     expect(alice.lastPrivate()!.availableActions).toContain("roll");
     expect(await alice.send("turn:roll")).toEqual({ ok: true });
@@ -111,7 +144,11 @@ describe("turns", () => {
 });
 
 /** Recursively collects values of a given key. */
-function valuesOfKey(value: unknown, key: string, out: unknown[] = []): unknown[] {
+function valuesOfKey(
+  value: unknown,
+  key: string,
+  out: unknown[] = [],
+): unknown[] {
   if (Array.isArray(value)) value.forEach((v) => valuesOfKey(v, key, out));
   else if (value && typeof value === "object") {
     for (const [k, v] of Object.entries(value)) {
@@ -124,14 +161,20 @@ function valuesOfKey(value: unknown, key: string, out: unknown[] = []): unknown[
 
 describe("suggestion, disprove, accusation, new game (privacy)", () => {
   it("never leaks the envelope, other hands or reveals", async () => {
-    const { code, clients } = await startedSession(app, ["Alice", "Bob", "Carol"]);
+    const { code, clients } = await startedSession(app, [
+      "Alice",
+      "Bob",
+      "Carol",
+    ]);
     const [alice, bob, carol] = track(clients) as [Client, Client, Client];
     await applyScenario(app, code, suggestionScenario);
     const carolSinceScenario = carol.events.length;
     expect(alice.lastPrivate()!.hand).toEqual(HANDS.Alice);
     expect(alice.lastPrivate()!.availableActions).toContain("suggest");
 
-    expect(await alice.send("turn:suggest", { suspect: "white", weapon: "dagger" })).toEqual({ ok: true });
+    expect(
+      await alice.send("turn:suggest", { suspect: "white", weapon: "dagger" }),
+    ).toEqual({ ok: true });
     await waitFor(() => bob.lastPrivate()?.disproveRequest != null);
     expect(bob.lastPrivate()!.disproveRequest).toEqual({
       suggesterId: alice.playerId,
@@ -139,17 +182,23 @@ describe("suggestion, disprove, accusation, new game (privacy)", () => {
       matchingCards: expect.arrayContaining(["white", "dagger"]),
     });
     expect(bob.lastPrivate()!.availableActions).toContain("disprove");
-    expect(alice.lastPublic()!.turn.pendingSuggestion?.disproverId).toBe(bob.playerId);
+    expect(alice.lastPublic()!.turn.pendingSuggestion?.disproverId).toBe(
+      bob.playerId,
+    );
     expect(carol.lastPrivate()!.disproveRequest).toBeNull();
 
     expect(await carol.send("turn:disprove", { cardId: "dagger" })).toEqual({
       ok: false,
       code: "NOT_YOUR_DISPROVE",
     });
-    expect(await bob.send("turn:disprove", { cardId: "dagger" })).toEqual({ ok: true });
+    expect(await bob.send("turn:disprove", { cardId: "dagger" })).toEqual({
+      ok: true,
+    });
     await waitFor(() => (alice.lastPrivate()?.seenCards.length ?? 0) > 0);
     await settle();
-    expect(alice.lastPrivate()!.seenCards).toEqual([{ cardId: "dagger", fromPlayerId: bob.playerId }]);
+    expect(alice.lastPrivate()!.seenCards).toEqual([
+      { cardId: "dagger", fromPlayerId: bob.playerId },
+    ]);
     expect(bob.lastPrivate()!.seenCards).toEqual([]);
     expect(carol.lastPrivate()!.seenCards).toEqual([]);
     expect(carol.lastPublic()!.events.at(-1)!.event).toEqual({
@@ -161,7 +210,12 @@ describe("suggestion, disprove, accusation, new game (privacy)", () => {
     // ── privacy audit of everything received so far (game not finished) ──
     const ownHand = (c: Client) => [...(HANDS[c.name] ?? [])];
     const dealtHands = clients.map(
-      (c) => (c.events.find((x) => x.event === "game:private")!.payload as { hand: string[] }).hand,
+      (c) =>
+        (
+          c.events.find((x) => x.event === "game:private")!.payload as {
+            hand: string[];
+          }
+        ).hand,
     );
     expect(new Set(dealtHands.flat()).size).toBe(18); // dealt hands are pairwise disjoint
     for (const c of clients) {
@@ -174,7 +228,8 @@ describe("suggestion, disprove, accusation, new game (privacy)", () => {
     // hand after the scenario (her randomly dealt hand may have contained it).
     for (const [i, e] of carol.events.entries()) {
       expect(valuesOfKey(e.payload, "cardId")).not.toContain("dagger");
-      if (i >= carolSinceScenario) expect(valuesOfKey(e.payload, "hand").flat()).not.toContain("dagger");
+      if (i >= carolSinceScenario)
+        expect(valuesOfKey(e.payload, "hand").flat()).not.toContain("dagger");
       expect(valuesOfKey(e.payload, "matchingCards")).toEqual([]);
     }
 
@@ -193,17 +248,30 @@ describe("suggestion, disprove, accusation, new game (privacy)", () => {
       reason: "ACCUSATION",
       envelope: ENVELOPE,
     });
-    expect(room.players.map((p) => p.characterId)).toEqual(["red", "yellow", "white"]);
-    expect(room.players.map((p) => p.presence)).toEqual(["online", "online", "online"]);
+    expect(room.players.map((p) => p.characterId)).toEqual([
+      "red",
+      "yellow",
+      "white",
+    ]);
+    expect(room.players.map((p) => p.presence)).toEqual([
+      "online",
+      "online",
+      "online",
+    ]);
     // The envelope is public only in the FINISHED game:state (and in lastResult).
     for (const e of carol.events)
-      if (e.event === "game:state" && e.payload.status !== "FINISHED") expect(e.payload.envelope).toBeNull();
+      if (e.event === "game:state" && e.payload.status !== "FINISHED")
+        expect(e.payload.envelope).toBeNull();
     expect(await alice.send("room:start")).toEqual({ ok: true });
     await waitFor(() => carol.lastPublic()?.gameId === carol.lastRoom()?.id);
   });
 
   it("a wrong accusation shows the envelope only to the accuser", async () => {
-    const { code, clients } = await startedSession(app, ["Alice", "Bob", "Carol"]);
+    const { code, clients } = await startedSession(app, [
+      "Alice",
+      "Bob",
+      "Carol",
+    ]);
     const [alice, bob, carol] = track(clients) as [Client, Client, Client];
     await applyScenario(app, code, {
       envelope: ENVELOPE,
@@ -211,7 +279,11 @@ describe("suggestion, disprove, accusation, new game (privacy)", () => {
       pawns: { red: { kind: "room", roomId: "kitchen" } },
     });
     expect(
-      await alice.send("turn:accuse", { suspect: "red", weapon: "rope", room: "study" }),
+      await alice.send("turn:accuse", {
+        suspect: "red",
+        weapon: "rope",
+        room: "study",
+      }),
     ).toEqual({ ok: true });
     await waitFor(() => alice.lastPrivate()?.envelope != null);
     await settle();
@@ -221,7 +293,9 @@ describe("suggestion, disprove, accusation, new game (privacy)", () => {
     const pub = carol.lastPublic()!;
     expect(pub.status).toBe("IN_PROGRESS");
     expect(pub.envelope).toBeNull();
-    expect(pub.players.find((p) => p.id === alice.playerId)!.eliminated).toBe(true);
+    expect(pub.players.find((p) => p.id === alice.playerId)!.eliminated).toBe(
+      true,
+    );
     for (const e of [...bob.events, ...carol.events]) {
       if (e.event === "game:private") expect(e.payload.envelope).toBeNull();
       if (e.event === "game:state") expect(e.payload.envelope).toBeNull();
@@ -231,11 +305,14 @@ describe("suggestion, disprove, accusation, new game (privacy)", () => {
   it("scenario with an unknown player name → 400", async () => {
     const { code, clients } = await startedSession(app, ["Alice", "Bob"]);
     track(clients);
-    const res = await fetch(`${app.url}${API}/testing/sessions/${code}/scenario`, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ activePlayer: "Nobody" }),
-    });
+    const res = await fetch(
+      `${app.url}${API}/testing/sessions/${code}/scenario`,
+      {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ activePlayer: "Nobody" }),
+      },
+    );
     expect(res.status).toBe(400);
     expect(await res.json()).toEqual({ code: "INVALID_PAYLOAD" });
   });
@@ -245,15 +322,23 @@ describe("projection fields", () => {
   it("game:state contains settings, the turn timer, roomsWithCards []; game:private contains roomCards []", async () => {
     const { clients } = await createSession(app, ["Alice", "Bob"]);
     const [alice, bob] = track(clients) as [Client, Client];
-    expect(await alice.send("room:settings", { autoNotes: false })).toEqual({ ok: true });
+    expect(await alice.send("room:settings", { autoNotes: false })).toEqual({
+      ok: true,
+    });
     await alice.send("room:choose_character", { characterId: "red" });
     await bob.send("room:choose_character", { characterId: "yellow" });
     expect(await alice.send("room:start")).toEqual({ ok: true });
-    await waitFor(() => bob.lastPublic() !== undefined && bob.lastPrivate() !== undefined);
+    await waitFor(
+      () => bob.lastPublic() !== undefined && bob.lastPrivate() !== undefined,
+    );
     const pub = bob.lastPublic()!;
     expect(pub.settings).toEqual(bob.lastRoom()!.settings);
     expect(pub.settings.autoNotes).toBe(false);
-    expect(pub.timer).toMatchObject({ kind: "turn", playerId: pub.turn.playerId, durationMs: 90_000 });
+    expect(pub.timer).toMatchObject({
+      kind: "turn",
+      playerId: pub.turn.playerId,
+      durationMs: 90_000,
+    });
     expect(pub.roomsWithCards).toEqual([]);
     expect(bob.lastPrivate()!.roomCards).toEqual([]);
   });
@@ -278,14 +363,24 @@ describe("projection fields", () => {
 
 describe("face-down room cards", () => {
   const startWithRoomCards = async (n: number) => {
-    const { code, clients } = await createSession(app, ["Alice", "Bob", "Carol"]);
+    const { code, clients } = await createSession(app, [
+      "Alice",
+      "Bob",
+      "Carol",
+    ]);
     const [alice, bob, carol] = track(clients) as [Client, Client, Client];
-    expect(await alice.send("room:settings", { roomCards: n })).toEqual({ ok: true });
+    expect(await alice.send("room:settings", { roomCards: n })).toEqual({
+      ok: true,
+    });
     await alice.send("room:choose_character", { characterId: "red" });
     await bob.send("room:choose_character", { characterId: "yellow" });
     await carol.send("room:choose_character", { characterId: "white" });
     expect(await alice.send("room:start")).toEqual({ ok: true });
-    await waitFor(() => clients.every((c) => c.lastPrivate() !== undefined && c.lastPublic() !== undefined));
+    await waitFor(() =>
+      clients.every(
+        (c) => c.lastPrivate() !== undefined && c.lastPublic() !== undefined,
+      ),
+    );
     return { code, alice, bob, carol };
   };
 
@@ -299,7 +394,8 @@ describe("face-down room cards", () => {
     expect(hands.flat()).toHaveLength(12);
     expect(pub.players.map((p) => p.cardCount)).toEqual([4, 4, 4]);
     // all pawns start on cells: nobody has stood in a room yet
-    for (const c of [alice, bob, carol]) expect(c.lastPrivate()!.roomCards).toEqual([]);
+    for (const c of [alice, bob, carol])
+      expect(c.lastPrivate()!.roomCards).toEqual([]);
   });
 
   it("room card id reaches only players who stood in the room", async () => {
@@ -307,7 +403,10 @@ describe("face-down room cards", () => {
     const ROOM_CARD = "wrench";
     await applyScenario(app, code, {
       envelope: ENVELOPE,
-      hands: { ...HANDS, Carol: ["blue", "purple", "revolver", "lounge", "hall"] },
+      hands: {
+        ...HANDS,
+        Carol: ["blue", "purple", "revolver", "lounge", "hall"],
+      },
       roomCards: { kitchen: ROOM_CARD, lounge: "dining_room" },
       pawns: { red: { kind: "room", roomId: "kitchen" } },
       summonedTo: { Alice: "kitchen" },
@@ -315,14 +414,23 @@ describe("face-down room cards", () => {
     });
     await waitFor(() => alice.lastPrivate()!.roomCards.length > 0);
     // Alice stands in the kitchen; nobody has been in the lounge.
-    expect(alice.lastPrivate()!.roomCards).toEqual([{ roomId: "kitchen", cardId: ROOM_CARD }]);
+    expect(alice.lastPrivate()!.roomCards).toEqual([
+      { roomId: "kitchen", cardId: ROOM_CARD },
+    ]);
     expect(bob.lastPrivate()!.roomCards).toEqual([]);
-    expect([...carol.lastPublic()!.roomsWithCards].sort()).toEqual(["kitchen", "lounge"]);
+    expect([...carol.lastPublic()!.roomsWithCards].sort()).toEqual([
+      "kitchen",
+      "lounge",
+    ]);
 
     // Alice summons Bob's character (yellow) to the kitchen → Bob may peek too.
-    expect(await alice.send("turn:suggest", { suspect: "yellow", weapon: "dagger" })).toEqual({ ok: true });
+    expect(
+      await alice.send("turn:suggest", { suspect: "yellow", weapon: "dagger" }),
+    ).toEqual({ ok: true });
     await waitFor(() => bob.lastPrivate()!.roomCards.length > 0);
-    expect(bob.lastPrivate()!.roomCards).toEqual([{ roomId: "kitchen", cardId: ROOM_CARD }]);
+    expect(bob.lastPrivate()!.roomCards).toEqual([
+      { roomId: "kitchen", cardId: ROOM_CARD },
+    ]);
     await settle();
 
     // Carol never stood in a room: no room card in anything she received.
@@ -336,7 +444,9 @@ describe("face-down room cards", () => {
       for (const e of c.events) {
         if (e.event !== "game:state") continue;
         // settings.roomCards is the public count; any other value would be a leak.
-        expect(valuesOfKey(e.payload, "roomCards")).toEqual([e.payload.settings.roomCards]);
+        expect(valuesOfKey(e.payload, "roomCards")).toEqual([
+          e.payload.settings.roomCards,
+        ]);
         expect(typeof e.payload.settings.roomCards).toBe("number");
         expect(valuesOfKey(e.payload, "cardId")).toEqual([]);
       }
@@ -348,7 +458,14 @@ describe("face-down room cards", () => {
 function assertPrivate(client: Client, e: RecordedEvent): void {
   if (e.event === "game:state") {
     expect(e.payload.envelope).toBeNull();
-    for (const key of ["hand", "hands", "seenCards", "reveals", "cardId", "matchingCards"]) {
+    for (const key of [
+      "hand",
+      "hands",
+      "seenCards",
+      "reveals",
+      "cardId",
+      "matchingCards",
+    ]) {
       expect(valuesOfKey(e.payload, key)).toEqual([]);
     }
   }
@@ -359,9 +476,12 @@ function assertPrivate(client: Client, e: RecordedEvent): void {
     if (client.name !== "Alice") expect(p.seenCards).toEqual([]);
     if (client.name !== "Bob") expect(p.disproveRequest).toBeNull();
     // Only ever the player's own cards: the dealt hand (first private) or the scripted one.
-    const dealt = client.events.find((x) => x.event === "game:private")!.payload as typeof p;
+    const dealt = client.events.find((x) => x.event === "game:private")!
+      .payload as typeof p;
     const scripted = HANDS[client.name] ?? [];
     const sorted = [...p.hand].sort();
-    expect([[...dealt.hand].sort(), [...scripted].sort()]).toContainEqual(sorted);
+    expect([[...dealt.hand].sort(), [...scripted].sort()]).toContainEqual(
+      sorted,
+    );
   }
 }

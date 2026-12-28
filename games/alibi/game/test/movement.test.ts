@@ -12,38 +12,68 @@ import {
   type Location,
 } from "../src/index.js";
 import { reachableLocations } from "../src/movement/index.js";
-import { cell, codeOf, diceRng, pid, play, room, started, unwrap, withState } from "./helpers.js";
+import {
+  cell,
+  codeOf,
+  diceRng,
+  pid,
+  play,
+  room,
+  started,
+  unwrap,
+  withState,
+} from "./helpers.js";
 
 const RED = pid("red");
 const BLUE = pid("blue");
 const base = () => started(["red", "blue", "green"]);
-const rolled = (g: Game, a: number, b: number) => unwrap(rollDice(g, RED, diceRng(a, b)));
+const rolled = (g: Game, a: number, b: number) =>
+  unwrap(rollDice(g, RED, diceRng(a, b)));
 const cellsOf = (locs: Location[]) =>
-  locs.flatMap((l) => (l.kind === "cell" ? [`${l.position.row},${l.position.col}`] : []));
-const roomsOf = (locs: Location[]) => locs.flatMap((l) => (l.kind === "room" ? [l.roomId] : []));
+  locs.flatMap((l) =>
+    l.kind === "cell" ? [`${l.position.row},${l.position.col}`] : [],
+  );
+const roomsOf = (locs: Location[]) =>
+  locs.flatMap((l) => (l.kind === "room" ? [l.roomId] : []));
 
 describe("rollDice", () => {
   it("rolls two dice and records an event", () => {
     const g = unwrap(rollDice(base(), RED, diceRng(3, 5)));
     expect(play(g).turn.dice).toEqual([3, 5]);
-    expect(play(g).events.at(-1)).toEqual({ type: "rolled", playerId: RED, dice: [3, 5] });
+    expect(play(g).events.at(-1)).toEqual({
+      type: "rolled",
+      playerId: RED,
+      dice: [3, 5],
+    });
   });
 
   it("die faces stay in 1..6 for extreme rng values", () => {
-    expect(play(unwrap(rollDice(base(), RED, () => 0))).turn.dice).toEqual([1, 1]);
-    expect(play(unwrap(rollDice(base(), RED, () => 0.99999))).turn.dice).toEqual([6, 6]);
+    expect(play(unwrap(rollDice(base(), RED, () => 0))).turn.dice).toEqual([
+      1, 1,
+    ]);
+    expect(
+      play(unwrap(rollDice(base(), RED, () => 0.99999))).turn.dice,
+    ).toEqual([6, 6]);
   });
 
   it("guards: not your turn, not found, already rolled, already moved", () => {
     expect(codeOf(rollDice(base(), BLUE, diceRng(1, 1)))).toBe("NOT_YOUR_TURN");
-    expect(codeOf(rollDice(base(), playerId("ghost"), diceRng(1, 1)))).toBe("PLAYER_NOT_FOUND");
-    expect(codeOf(rollDice(rolled(base(), 1, 1), RED, diceRng(1, 1)))).toBe("ALREADY_ROLLED");
+    expect(codeOf(rollDice(base(), playerId("ghost"), diceRng(1, 1)))).toBe(
+      "PLAYER_NOT_FOUND",
+    );
+    expect(codeOf(rollDice(rolled(base(), 1, 1), RED, diceRng(1, 1)))).toBe(
+      "ALREADY_ROLLED",
+    );
     const moved = withState(base(), { turn: { hasMoved: true } });
     expect(codeOf(rollDice(moved, RED, diceRng(1, 1)))).toBe("ALREADY_MOVED");
     const lobbyish = { ...base(), phase: "LOBBY" as const };
-    expect(codeOf(rollDice(lobbyish, RED, diceRng(1, 1)))).toBe("GAME_NOT_IN_PROGRESS");
+    expect(codeOf(rollDice(lobbyish, RED, diceRng(1, 1)))).toBe(
+      "GAME_NOT_IN_PROGRESS",
+    );
     const elim = withState(base(), { eliminated: [RED] });
-    expect(codeOf(rollDice(elim, RED, diceRng(1, 1)))).toBe("PLAYER_ELIMINATED");
+    expect(codeOf(rollDice(elim, RED, diceRng(1, 1)))).toBe(
+      "PLAYER_ELIMINATED",
+    );
   });
 });
 
@@ -59,7 +89,8 @@ describe("reachableFor", () => {
     CELLS.forEach((row, r) =>
       row.forEach((c, col) => {
         const d = Math.abs(r - 7) + Math.abs(col - 12);
-        if (c.kind === "corridor" && d >= 1 && d <= 2) expected.push(`${r},${col}`);
+        if (c.kind === "corridor" && d >= 1 && d <= 2)
+          expected.push(`${r},${col}`);
       }),
     );
     expect(cellsOf(reachableFor(g, RED))).toEqual(expected);
@@ -77,11 +108,17 @@ describe("reachableFor", () => {
     const locs = reachableLocations(play(base()).pawns, "red", 1, null);
     expect(roomsOf(locs)).toEqual([]);
     const onDoor = { ...play(base()).pawns, red: cell(6, 4) };
-    expect(roomsOf(reachableLocations(onDoor, "red", 1, null))).toEqual(["kitchen"]);
+    expect(roomsOf(reachableLocations(onDoor, "red", 1, null))).toEqual([
+      "kitchen",
+    ]);
   });
 
   it("cannot pass through or stop on occupied corridor cells", () => {
-    const g = rolled(withState(base(), { pawns: { red: cell(7, 12), blue: cell(7, 13) } }), 1, 1);
+    const g = rolled(
+      withState(base(), { pawns: { red: cell(7, 12), blue: cell(7, 13) } }),
+      1,
+      1,
+    );
     const cells = cellsOf(reachableFor(g, RED));
     expect(cells).not.toContain("7,13");
     expect(cells).toContain("8,13");
@@ -89,43 +126,80 @@ describe("reachableFor", () => {
   });
 
   it("blocked door: pawn on the outside cell blocks entry through it", () => {
-    const free = rolled(withState(base(), { pawns: { red: cell(6, 3) } }), 1, 1);
+    const free = rolled(
+      withState(base(), { pawns: { red: cell(6, 3) } }),
+      1,
+      1,
+    );
     expect(roomsOf(reachableFor(free, RED))).toEqual(["kitchen"]);
-    const blocked = rolled(withState(base(), { pawns: { red: cell(6, 3), blue: cell(6, 4) } }), 1, 1);
+    const blocked = rolled(
+      withState(base(), { pawns: { red: cell(6, 3), blue: cell(6, 4) } }),
+      1,
+      1,
+    );
     expect(roomsOf(reachableFor(blocked, RED))).toEqual([]);
   });
 
   it("a pawn inside a room does not block the corridor", () => {
-    const g = rolled(withState(base(), { pawns: { red: cell(6, 3), blue: room("kitchen") } }), 1, 1);
+    const g = rolled(
+      withState(base(), { pawns: { red: cell(6, 3), blue: room("kitchen") } }),
+      1,
+      1,
+    );
     expect(roomsOf(reachableFor(g, RED))).toEqual(["kitchen"]);
   });
 
   it("exits a room through its doors; never lists the current room", () => {
-    const g = rolled(withState(base(), { pawns: { red: room("conservatory") } }), 1, 1);
+    const g = rolled(
+      withState(base(), { pawns: { red: room("conservatory") } }),
+      1,
+      1,
+    );
     const locs = reachableFor(g, RED);
     expect(cellsOf(locs)).toContain("5,19");
-    expect(cellsOf(locs)).toEqual(expect.arrayContaining(["5,18", "5,20", "6,19"]));
+    expect(cellsOf(locs)).toEqual(
+      expect.arrayContaining(["5,18", "5,20", "6,19"]),
+    );
     expect(cellsOf(locs)).not.toContain("7,19");
     expect(roomsOf(locs)).toEqual([]);
-    const big = rolled(withState(base(), { pawns: { red: room("conservatory") } }), 6, 6);
+    const big = rolled(
+      withState(base(), { pawns: { red: room("conservatory") } }),
+      6,
+      6,
+    );
     expect(roomsOf(reachableFor(big, RED))).not.toContain("conservatory");
   });
 
   it("blocked room: all doors occupied → cannot move out", () => {
-    const g = rolled(withState(base(), { pawns: { red: room("conservatory"), blue: cell(5, 19) } }), 6, 6);
+    const g = rolled(
+      withState(base(), {
+        pawns: { red: room("conservatory"), blue: cell(5, 19) },
+      }),
+      6,
+      6,
+    );
     expect(reachableFor(g, RED)).toEqual([]);
   });
 
   it("never includes the room left this turn", () => {
     const pawns = { ...play(base()).pawns, red: cell(6, 3) };
     expect(roomsOf(reachableLocations(pawns, "red", 2, "kitchen"))).toEqual([]);
-    const g = rolled(withState(base(), { pawns: { red: cell(6, 3) }, turn: { leftRoom: "kitchen" } }), 1, 1);
+    const g = rolled(
+      withState(base(), {
+        pawns: { red: cell(6, 3) },
+        turn: { leftRoom: "kitchen" },
+      }),
+      1,
+      1,
+    );
     expect(roomsOf(reachableFor(g, RED))).toEqual([]);
   });
 
   it("is empty after moving and while a suggestion is pending", () => {
     const g = rolled(withState(base(), { pawns: { red: cell(7, 12) } }), 1, 1);
-    expect(reachableFor(unwrap(movePawn(g, RED, cell(8, 12))), RED)).toEqual([]);
+    expect(reachableFor(unwrap(movePawn(g, RED, cell(8, 12))), RED)).toEqual(
+      [],
+    );
     const pending = withState(g, {
       turn: {
         pendingSuggestion: {
@@ -164,7 +238,11 @@ describe("movePawn", () => {
     expect(p.turn.hasMoved).toBe(true);
     expect(p.turn.leftRoom).toBeNull();
     expect(p.turn.suggestionRoom).toBeNull();
-    expect(p.events.at(-1)).toEqual({ type: "moved", playerId: RED, to: cell(23, 7) });
+    expect(p.events.at(-1)).toEqual({
+      type: "moved",
+      playerId: RED,
+      to: cell(23, 7),
+    });
   });
 
   it("entering a room ends the move and enables suggestion there", () => {
@@ -179,7 +257,10 @@ describe("movePawn", () => {
 
   it("leaving a room records leftRoom and loses the summoned room", () => {
     const g = rolled(
-      withState(base(), { pawns: { red: room("conservatory") }, turn: { suggestionRoom: "conservatory" } }),
+      withState(base(), {
+        pawns: { red: room("conservatory") },
+        turn: { suggestionRoom: "conservatory" },
+      }),
       1,
       1,
     );
@@ -198,14 +279,25 @@ describe("movePawn", () => {
 });
 
 describe("useSecretPassage", () => {
-  const inKitchen = () => withState(base(), { pawns: { red: room("kitchen") } });
+  const inKitchen = () =>
+    withState(base(), { pawns: { red: room("kitchen") } });
 
   it("moves through the passage instead of rolling", () => {
     const g = unwrap(useSecretPassage(inKitchen(), RED));
     const p = play(g);
     expect(p.pawns.red).toEqual(room("study"));
-    expect(p.turn).toMatchObject({ hasMoved: true, leftRoom: "kitchen", suggestionRoom: "study", dice: null });
-    expect(p.events.at(-1)).toEqual({ type: "passage_used", playerId: RED, from: "kitchen", to: "study" });
+    expect(p.turn).toMatchObject({
+      hasMoved: true,
+      leftRoom: "kitchen",
+      suggestionRoom: "study",
+      dice: null,
+    });
+    expect(p.events.at(-1)).toEqual({
+      type: "passage_used",
+      playerId: RED,
+      from: "kitchen",
+      to: "study",
+    });
     expect(codeOf(rollDice(g, RED, diceRng(1, 1)))).toBe("ALREADY_MOVED");
     expect(codeOf(useSecretPassage(g, RED))).toBe("ALREADY_MOVED");
   });
@@ -217,13 +309,20 @@ describe("useSecretPassage", () => {
       ["conservatory", "lounge"],
       ["lounge", "conservatory"],
     ] as const) {
-      const g = unwrap(useSecretPassage(withState(base(), { pawns: { red: room(from) } }), RED));
+      const g = unwrap(
+        useSecretPassage(
+          withState(base(), { pawns: { red: room(from) } }),
+          RED,
+        ),
+      );
       expect(play(g).pawns.red).toEqual(room(to));
     }
   });
 
   it("is rejected after rolling", () => {
-    expect(codeOf(useSecretPassage(rolled(inKitchen(), 1, 1), RED))).toBe("ALREADY_ROLLED");
+    expect(codeOf(useSecretPassage(rolled(inKitchen(), 1, 1), RED))).toBe(
+      "ALREADY_ROLLED",
+    );
   });
 
   it("is rejected outside a passage room", () => {
@@ -245,14 +344,19 @@ describe("suggestion replaces movement for a summoned player", () => {
       turn: { suggestionRoom: "lounge" },
       hands: { [RED]: ["rope"], [BLUE]: ["dagger"], [pid("green")]: ["hall"] },
     });
-  const suggest = (g: Game) => unwrap(makeSuggestion(g, RED, "purple", "wrench"));
+  const suggest = (g: Game) =>
+    unwrap(makeSuggestion(g, RED, "purple", "wrench"));
 
   it("summoned player who suggested cannot roll (ALREADY_SUGGESTED)", () => {
-    expect(codeOf(rollDice(suggest(summoned()), RED, diceRng(1, 1)))).toBe("ALREADY_SUGGESTED");
+    expect(codeOf(rollDice(suggest(summoned()), RED, diceRng(1, 1)))).toBe(
+      "ALREADY_SUGGESTED",
+    );
   });
 
   it("summoned player who suggested cannot use the passage", () => {
-    expect(codeOf(useSecretPassage(suggest(summoned()), RED))).toBe("ALREADY_SUGGESTED");
+    expect(codeOf(useSecretPassage(suggest(summoned()), RED))).toBe(
+      "ALREADY_SUGGESTED",
+    );
   });
 
   it("summoned player who rolled, then suggested, cannot move", () => {
@@ -266,14 +370,22 @@ describe("suggestion replaces movement for a summoned player", () => {
     const g = rolled(summoned(), 1, 1);
     const moved = unwrap(movePawn(g, RED, cell(18, 6)));
     expect(play(moved).pawns.red).toEqual(cell(18, 6));
-    expect(play(unwrap(useSecretPassage(summoned(), RED))).pawns.red).toEqual(room("conservatory"));
+    expect(play(unwrap(useSecretPassage(summoned(), RED))).pawns.red).toEqual(
+      room("conservatory"),
+    );
   });
 
   it("rollError order: ALREADY_ROLLED before ALREADY_MOVED before ALREADY_SUGGESTED", () => {
-    const all = withState(base(), { turn: { dice: [1, 1], hasMoved: true, hasSuggested: true } });
+    const all = withState(base(), {
+      turn: { dice: [1, 1], hasMoved: true, hasSuggested: true },
+    });
     expect(codeOf(rollDice(all, RED, diceRng(1, 1)))).toBe("ALREADY_ROLLED");
-    const movedAndSuggested = withState(base(), { turn: { hasMoved: true, hasSuggested: true } });
-    expect(codeOf(rollDice(movedAndSuggested, RED, diceRng(1, 1)))).toBe("ALREADY_MOVED");
+    const movedAndSuggested = withState(base(), {
+      turn: { hasMoved: true, hasSuggested: true },
+    });
+    expect(codeOf(rollDice(movedAndSuggested, RED, diceRng(1, 1)))).toBe(
+      "ALREADY_MOVED",
+    );
   });
 });
 
@@ -295,7 +407,9 @@ describe("endTurn", () => {
   });
 
   it("skips eliminated players", () => {
-    const g = unwrap(endTurn(withState(base(), { eliminated: [pid("green")] }), RED));
+    const g = unwrap(
+      endTurn(withState(base(), { eliminated: [pid("green")] }), RED),
+    );
     expect(play(g).turn.playerId).toBe(BLUE);
   });
 

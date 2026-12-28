@@ -19,10 +19,14 @@ export function JoinScreen() {
   return (
     <ScreenLayout
       header={
-        <p className="m-0 text-center text-2xl text-brand-strong">{t("tagline")}</p>
+        <p className="m-0 text-center text-2xl text-brand-strong">
+          {t("tagline")}
+        </p>
       }
       footer={
-        <p className="m-0 text-xs text-muted">{t("version", { version: __APP_VERSION__ })}</p>
+        <p className="m-0 text-xs text-muted">
+          {t("version", { version: __APP_VERSION__ })}
+        </p>
       }
     >
       <JoinForm

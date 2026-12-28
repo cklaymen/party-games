@@ -1,5 +1,8 @@
 import { createContext, useContext } from "react";
-import type { RoomSessionResponse, RoomSummary } from "@party-games/platform-contracts";
+import type {
+  RoomSessionResponse,
+  RoomSummary,
+} from "@party-games/platform-contracts";
 import type { StoredSession } from "./storage.js";
 
 export interface ActiveSession extends StoredSession {

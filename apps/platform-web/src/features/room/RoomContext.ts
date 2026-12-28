@@ -6,7 +6,9 @@ import type {
   RoomSummary,
 } from "@party-games/platform-contracts";
 
-type PayloadOf<E extends keyof ClientToServerEvents> = Parameters<ClientToServerEvents[E]>[0];
+type PayloadOf<E extends keyof ClientToServerEvents> = Parameters<
+  ClientToServerEvents[E]
+>[0];
 
 export interface RoomContextValue {
   room: RoomSummary;
@@ -17,7 +19,10 @@ export interface RoomContextValue {
   /** True while the room socket is connected. */
   connected: boolean;
   /** Emits a room command and resolves with the server ack. */
-  send: <E extends keyof ClientToServerEvents>(event: E, payload: PayloadOf<E>) => Promise<CommandResult>;
+  send: <E extends keyof ClientToServerEvents>(
+    event: E,
+    payload: PayloadOf<E>,
+  ) => Promise<CommandResult>;
   /** Leaves the room for good (`room:leave`) and returns to the home screen. */
   leave: () => void;
 }

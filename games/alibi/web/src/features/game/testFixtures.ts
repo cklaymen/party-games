@@ -1,8 +1,14 @@
 /** Test-only builders for game states (imported by *.test.tsx files only). */
-import type { PrivateGameState, PublicGameState, RoomSettings } from "@mystery-game/contracts";
+import type {
+  PrivateGameState,
+  PublicGameState,
+  RoomSettings,
+} from "@mystery-game/contracts";
 
 /** Default room settings (mirror of DEFAULT_ROOM_SETTINGS). */
-export function makeSettings(overrides: Partial<RoomSettings> = {}): RoomSettings {
+export function makeSettings(
+  overrides: Partial<RoomSettings> = {},
+): RoomSettings {
   return {
     accusationPlace: "any_room",
     accuseAfterSuggestion: true,
@@ -15,24 +21,64 @@ export function makeSettings(overrides: Partial<RoomSettings> = {}): RoomSetting
   };
 }
 
-export function makeGame(overrides: Partial<PublicGameState> = {}): PublicGameState {
+export function makeGame(
+  overrides: Partial<PublicGameState> = {},
+): PublicGameState {
   return {
     gameId: "g1",
     status: "IN_PROGRESS",
     players: [
-      { id: "p1", name: "Alice", characterId: "red", cardCount: 6, eliminated: false, presence: "online" },
-      { id: "p2", name: "Bob", characterId: "white", cardCount: 6, eliminated: false, presence: "online" },
-      { id: "p3", name: "Cleo", characterId: "blue", cardCount: 6, eliminated: false, presence: "online" },
+      {
+        id: "p1",
+        name: "Alice",
+        characterId: "red",
+        cardCount: 6,
+        eliminated: false,
+        presence: "online",
+      },
+      {
+        id: "p2",
+        name: "Bob",
+        characterId: "white",
+        cardCount: 6,
+        eliminated: false,
+        presence: "online",
+      },
+      {
+        id: "p3",
+        name: "Cleo",
+        characterId: "blue",
+        cardCount: 6,
+        eliminated: false,
+        presence: "online",
+      },
     ],
     turnOrder: ["p1", "p2", "p3"],
-    turn: { playerId: "p1", dice: null, hasMoved: false, pendingSuggestion: null },
+    turn: {
+      playerId: "p1",
+      dice: null,
+      hasMoved: false,
+      pendingSuggestion: null,
+    },
     pawns: [
-      { characterId: "red", location: { kind: "cell", position: { row: 24, col: 7 } } },
-      { characterId: "yellow", location: { kind: "cell", position: { row: 17, col: 0 } } },
+      {
+        characterId: "red",
+        location: { kind: "cell", position: { row: 24, col: 7 } },
+      },
+      {
+        characterId: "yellow",
+        location: { kind: "cell", position: { row: 17, col: 0 } },
+      },
       { characterId: "white", location: { kind: "room", roomId: "kitchen" } },
-      { characterId: "green", location: { kind: "cell", position: { row: 0, col: 16 } } },
+      {
+        characterId: "green",
+        location: { kind: "cell", position: { row: 0, col: 16 } },
+      },
       { characterId: "blue", location: { kind: "room", roomId: "kitchen" } },
-      { characterId: "purple", location: { kind: "cell", position: { row: 19, col: 23 } } },
+      {
+        characterId: "purple",
+        location: { kind: "cell", position: { row: 19, col: 23 } },
+      },
     ],
     weapons: [
       { weaponId: "candlestick", roomId: "kitchen" },
@@ -52,7 +98,9 @@ export function makeGame(overrides: Partial<PublicGameState> = {}): PublicGameSt
   };
 }
 
-export function makeMe(overrides: Partial<PrivateGameState> = {}): PrivateGameState {
+export function makeMe(
+  overrides: Partial<PrivateGameState> = {},
+): PrivateGameState {
   return {
     gameId: "g1",
     playerId: "p1",

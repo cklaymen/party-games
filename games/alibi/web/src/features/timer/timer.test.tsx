@@ -19,7 +19,9 @@ afterEach(() => vi.useRealTimers());
 
 describe("useCountdown", () => {
   it("counts down from remainingMs", () => {
-    const { result } = renderHook(({ t }) => useCountdown(t), { initialProps: { t: turnTimer(45_000) } });
+    const { result } = renderHook(({ t }) => useCountdown(t), {
+      initialProps: { t: turnTimer(45_000) },
+    });
     expect(result.current?.leftMs).toBe(45_000);
     expect(result.current?.fraction).toBe(0.5);
     act(() => vi.advanceTimersByTime(5_000));
@@ -27,18 +29,24 @@ describe("useCountdown", () => {
   });
 
   it("resets when a new timer object arrives", () => {
-    const { result, rerender } = renderHook(({ t }: { t: Timer }) => useCountdown(t), {
-      initialProps: { t: turnTimer(45_000) },
-    });
+    const { result, rerender } = renderHook(
+      ({ t }: { t: Timer }) => useCountdown(t),
+      {
+        initialProps: { t: turnTimer(45_000) },
+      },
+    );
     act(() => vi.advanceTimersByTime(10_000));
     rerender({ t: turnTimer(80_000) });
     expect((result.current as Countdown).leftMs).toBe(80_000);
   });
 
   it("null timer gives null and never goes below 0", () => {
-    const { result, rerender } = renderHook(({ t }: { t: Timer }) => useCountdown(t), {
-      initialProps: { t: null as Timer },
-    });
+    const { result, rerender } = renderHook(
+      ({ t }: { t: Timer }) => useCountdown(t),
+      {
+        initialProps: { t: null as Timer },
+      },
+    );
     expect(result.current).toBeNull();
     rerender({ t: turnTimer(1_000) });
     act(() => vi.advanceTimersByTime(5_000));
@@ -59,7 +67,9 @@ describe("TimerBar", () => {
 
   it("names the player and the seconds left", () => {
     render(<TimerBar game={makeGame({ timer: turnTimer(30_000) })} />);
-    expect(screen.getByRole("timer").getAttribute("aria-label")).toMatch(/^Time left for .+: 30 s$/);
+    expect(screen.getByRole("timer").getAttribute("aria-label")).toMatch(
+      /^Time left for .+: 30 s$/,
+    );
   });
 });
 
@@ -68,14 +78,28 @@ describe("ActionSection urgency", () => {
   const section = () => screen.getByRole("region", { name: "Actions" });
 
   it('data-attention="urgent" for my timer in the last 10 s', () => {
-    render(<ActionSection game={makeGame({ timer: turnTimer(15_000) })} me={me} myId="p1" send={vi.fn()} />);
+    render(
+      <ActionSection
+        game={makeGame({ timer: turnTimer(15_000) })}
+        me={me}
+        myId="p1"
+        send={vi.fn()}
+      />,
+    );
     expect(section()).toHaveAttribute("data-attention", "action");
     act(() => vi.advanceTimersByTime(5_000));
     expect(section()).toHaveAttribute("data-attention", "urgent");
   });
 
   it("another player's timer is not urgent for me", () => {
-    render(<ActionSection game={makeGame({ timer: turnTimer(5_000, "p2") })} me={me} myId="p1" send={vi.fn()} />);
+    render(
+      <ActionSection
+        game={makeGame({ timer: turnTimer(5_000, "p2") })}
+        me={me}
+        myId="p1"
+        send={vi.fn()}
+      />,
+    );
     expect(section()).toHaveAttribute("data-attention", "action");
   });
 });

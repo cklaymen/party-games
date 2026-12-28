@@ -14,13 +14,21 @@ type Props = {
 };
 
 /** A button that sends one payload-less turn command and shows its error. */
-export function SimpleAction({ send, event, label, Icon, variant = "primary" }: Props) {
+export function SimpleAction({
+  send,
+  event,
+  label,
+  Icon,
+  variant = "primary",
+}: Props) {
   const { run, busy, error } = useCommand(send);
   return (
     <div className="flex flex-col gap-1">
       <button
         type="button"
-        className={variant === "primary" ? primaryButtonClass : secondaryButtonClass}
+        className={
+          variant === "primary" ? primaryButtonClass : secondaryButtonClass
+        }
         disabled={busy}
         onClick={() => void run(event, {})}
       >

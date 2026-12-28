@@ -34,6 +34,9 @@ export class JoinPage {
 
   /** Entry of the public room list on the home screen, by room code. */
   publicRoom(code: string) {
-    return this.page.getByRole("region", { name: "Public rooms" }).getByRole("listitem").filter({ hasText: code });
+    return this.page
+      .getByRole("region", { name: "Public rooms" })
+      .getByRole("listitem")
+      .filter({ hasText: code });
   }
 }

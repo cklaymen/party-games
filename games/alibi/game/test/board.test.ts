@@ -19,14 +19,22 @@ import {
 import { reachableLocations } from "../src/movement/index.js";
 
 /** Every other pawn parked in a room so the mover has a free board. */
-function soloPawns(mover: CharacterId, at: Location): Record<CharacterId, Location> {
+function soloPawns(
+  mover: CharacterId,
+  at: Location,
+): Record<CharacterId, Location> {
   return Object.fromEntries(
-    characterIds.map((c) => [c, c === mover ? at : { kind: "room", roomId: "hall" }]),
+    characterIds.map((c) => [
+      c,
+      c === mover ? at : { kind: "room", roomId: "hall" },
+    ]),
   ) as Record<CharacterId, Location>;
 }
 
 function ascii(): string {
-  const doorAt = new Map(DOORS.map((d) => [`${d.inside.row},${d.inside.col}`, d]));
+  const doorAt = new Map(
+    DOORS.map((d) => [`${d.inside.row},${d.inside.col}`, d]),
+  );
   const startAt = new Map(
     Object.entries(START_POSITIONS).map(([c, p]) => [`${p.row},${p.col}`, c]),
   );
@@ -45,10 +53,12 @@ function ascii(): string {
     row
       .map((cell, c) => {
         const k = `${r},${c}`;
-        if (startAt.has(k)) return (startAt.get(k) as string).charAt(0).toUpperCase();
+        if (startAt.has(k))
+          return (startAt.get(k) as string).charAt(0).toUpperCase();
         if (doorAt.has(k)) return "#";
         if (cell.kind === "void") return "X";
-        if (cell.kind === "room") return letter[cell.roomId as RoomId].toLowerCase();
+        if (cell.kind === "room")
+          return letter[cell.roomId as RoomId].toLowerCase();
         return ".";
       })
       .join(""),
@@ -76,14 +86,18 @@ describe("board layout", () => {
   });
 
   it("every room has at least one door", () => {
-    for (const r of roomIds) expect(DOORS.some((d) => d.roomId === r)).toBe(true);
+    for (const r of roomIds)
+      expect(DOORS.some((d) => d.roomId === r)).toBe(true);
   });
 
   it.each(DOORS.map((d) => [d.roomId, d.inside.row, d.inside.col, d] as const))(
     "door %s (%i,%i): inside on room edge, outside corridor and adjacent",
     (_, __, ___, d) => {
       const rect = ROOM_RECTS[d.roomId];
-      expect(CELLS[d.inside.row]?.[d.inside.col]).toEqual({ kind: "room", roomId: d.roomId });
+      expect(CELLS[d.inside.row]?.[d.inside.col]).toEqual({
+        kind: "room",
+        roomId: d.roomId,
+      });
       const onEdge =
         d.inside.row === rect.top ||
         d.inside.row === rect.bottom ||
@@ -91,14 +105,20 @@ describe("board layout", () => {
         d.inside.col === rect.right;
       expect(onEdge).toBe(true);
       expect(isCorridor(d.outside)).toBe(true);
-      expect(Math.abs(d.inside.row - d.outside.row) + Math.abs(d.inside.col - d.outside.col)).toBe(1);
+      expect(
+        Math.abs(d.inside.row - d.outside.row) +
+          Math.abs(d.inside.col - d.outside.col),
+      ).toBe(1);
     },
   );
 
   it("secret passages are symmetric pairs between corner rooms", () => {
     const corner = (r: RoomId) => {
       const rect = ROOM_RECTS[r];
-      return (rect.top === 0 || rect.bottom === ROWS - 1) && (rect.left === 0 || rect.right === COLS - 1);
+      return (
+        (rect.top === 0 || rect.bottom === ROWS - 1) &&
+        (rect.left === 0 || rect.right === COLS - 1)
+      );
     };
     const entries = Object.entries(SECRET_PASSAGES) as [RoomId, RoomId][];
     expect(entries).toHaveLength(4);
@@ -121,7 +141,9 @@ describe("board layout", () => {
     for (const c of characterIds) {
       const p = START_POSITIONS[c];
       expect(isCorridor(p)).toBe(true);
-      expect(p.row === 0 || p.row === ROWS - 1 || p.col === 0 || p.col === COLS - 1).toBe(true);
+      expect(
+        p.row === 0 || p.row === ROWS - 1 || p.col === 0 || p.col === COLS - 1,
+      ).toBe(true);
       keys.add(`${p.row},${p.col}`);
     }
     expect(keys.size).toBe(6);
@@ -140,7 +162,12 @@ describe("board layout", () => {
   });
 
   it.each([...roomIds])("every other room is reachable from inside %s", (r) => {
-    const rooms = reachableLocations(soloPawns("red", { kind: "room", roomId: r }), "red", 200, null)
+    const rooms = reachableLocations(
+      soloPawns("red", { kind: "room", roomId: r }),
+      "red",
+      200,
+      null,
+    )
       .filter((l) => l.kind === "room")
       .map((l) => (l.kind === "room" ? l.roomId : null));
     expect(rooms).toEqual(roomIds.filter((x) => x !== r));
@@ -153,7 +180,9 @@ describe("board layout", () => {
       1000,
       null,
     ).filter((l) => l.kind === "cell");
-    const corridorCount = CELLS.flat().filter((c) => c.kind === "corridor").length;
+    const corridorCount = CELLS.flat().filter(
+      (c) => c.kind === "corridor",
+    ).length;
     expect(all).toHaveLength(corridorCount - 1);
   });
 

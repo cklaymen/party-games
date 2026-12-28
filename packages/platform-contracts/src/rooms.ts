@@ -39,7 +39,10 @@ export const roomSummarySchema = z.object({
 });
 
 /** With `game` the room opens straight in that game (`/games/<game>`). */
-export const createRoomSchema = z.object({ playerName: playerNameSchema, game: gameIdSchema.optional() });
+export const createRoomSchema = z.object({
+  playerName: playerNameSchema,
+  game: gameIdSchema.optional(),
+});
 
 /** Everyone joins as a spectator (also the creator); a player is chosen in the game (`room:set_role`). */
 export const joinRoomSchema = z.object({
@@ -67,12 +70,18 @@ export const renamePlayerSchema = z.object({ name: playerNameSchema });
 export const setRoleSchema = z.object({ role: memberRoleSchema });
 export const selectGameSchema = z.object({ game: gameIdSchema });
 /** Payload of `game:token`: the member's JWT for the selected game and the role it carries (ADR-22). */
-export const gameTokenSchema = z.object({ game: gameIdSchema, role: memberRoleSchema, token: z.string() });
+export const gameTokenSchema = z.object({
+  game: gameIdSchema,
+  role: memberRoleSchema,
+  token: z.string(),
+});
 
 export type MemberRole = z.infer<typeof memberRoleSchema>;
 export type RoomVisibility = (typeof roomVisibilities)[number];
 export type RoomSettings = z.infer<typeof roomSettingsSchema>;
-export type UpdateRoomSettingsRequest = z.infer<typeof updateRoomSettingsSchema>;
+export type UpdateRoomSettingsRequest = z.infer<
+  typeof updateRoomSettingsSchema
+>;
 export type Presence = z.infer<typeof presenceSchema>;
 export type MemberSummary = z.infer<typeof memberSummarySchema>;
 export type RoomSummary = z.infer<typeof roomSummarySchema>;

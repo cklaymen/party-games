@@ -10,7 +10,9 @@ describe("attentionFor", () => {
   });
 
   it("is action when I have something to do", () => {
-    expect(attentionFor(makeMe({ availableActions: ["disprove"] }), false)).toBe("action");
+    expect(
+      attentionFor(makeMe({ availableActions: ["disprove"] }), false),
+    ).toBe("action");
   });
 
   it("is none for a spectator (no private state)", () => {
@@ -18,7 +20,9 @@ describe("attentionFor", () => {
   });
 
   it("is urgent when I have something to do and the timer is running out", () => {
-    expect(attentionFor(makeMe({ availableActions: ["roll"] }), true)).toBe("urgent");
+    expect(attentionFor(makeMe({ availableActions: ["roll"] }), true)).toBe(
+      "urgent",
+    );
   });
 });
 

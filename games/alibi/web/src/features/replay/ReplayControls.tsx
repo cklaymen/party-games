@@ -1,14 +1,26 @@
 import { useEffect, useRef } from "react";
-import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, X } from "lucide-react";
+import {
+  ChevronLeft,
+  ChevronRight,
+  ChevronsLeft,
+  ChevronsRight,
+  X,
+} from "lucide-react";
 import { useT } from "@party-games/ui";
 import { secondaryButtonClass } from "@party-games/ui";
 import { replayMessages } from "./i18n.js";
 
-type Props = { step: number; total: number; onGoTo: (step: number) => void; onExit: () => void };
+type Props = {
+  step: number;
+  total: number;
+  onGoTo: (step: number) => void;
+  onExit: () => void;
+};
 
 const typing = (target: EventTarget | null) =>
   target instanceof HTMLElement &&
-  (target.isContentEditable || ["INPUT", "SELECT", "TEXTAREA"].includes(target.tagName));
+  (target.isContentEditable ||
+    ["INPUT", "SELECT", "TEXTAREA"].includes(target.tagName));
 
 /** Replay navigation bar (takes the place of the action section); ←/→ step outside inputs. */
 export function ReplayControls({ step, total, onGoTo, onExit }: Props) {
@@ -27,7 +39,12 @@ export function ReplayControls({ step, total, onGoTo, onExit }: Props) {
     return () => window.removeEventListener("keydown", onKey);
   }, [total]);
 
-  const nav = (label: string, Icon: typeof X, to: number, disabled: boolean) => (
+  const nav = (
+    label: string,
+    Icon: typeof X,
+    to: number,
+    disabled: boolean,
+  ) => (
     <button
       type="button"
       aria-label={label}
@@ -42,7 +59,11 @@ export function ReplayControls({ step, total, onGoTo, onExit }: Props) {
 
   return (
     <section className="sticky top-0 bottom-0 z-20 flex flex-col gap-3 rounded border-2 border-line bg-surface p-3 shadow-raised lg:top-3">
-      <div role="group" aria-label={t("navigation")} className="flex flex-wrap items-center gap-2">
+      <div
+        role="group"
+        aria-label={t("navigation")}
+        className="flex flex-wrap items-center gap-2"
+      >
         {nav(t("first"), ChevronsLeft, 0, step === 0)}
         {nav(t("previous"), ChevronLeft, step - 1, step === 0)}
         <span role="status" className="min-w-24 flex-1 text-center font-bold">
@@ -50,7 +71,11 @@ export function ReplayControls({ step, total, onGoTo, onExit }: Props) {
         </span>
         {nav(t("next"), ChevronRight, step + 1, step === total)}
         {nav(t("last"), ChevronsRight, total, step === total)}
-        <button type="button" className={`${secondaryButtonClass} w-full`} onClick={onExit}>
+        <button
+          type="button"
+          className={`${secondaryButtonClass} w-full`}
+          onClick={onExit}
+        >
           <X aria-hidden="true" className="size-5" />
           {t("exit")}
         </button>

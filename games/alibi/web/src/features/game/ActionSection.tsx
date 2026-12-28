@@ -1,5 +1,8 @@
 import type { ComponentType } from "react";
-import type { PrivateGameState, PublicGameState } from "@mystery-game/contracts";
+import type {
+  PrivateGameState,
+  PublicGameState,
+} from "@mystery-game/contracts";
 import { DisprovePanel, SuggestionResult } from "../disprove/index.js";
 import { RoomCardPeek } from "../room-cards/index.js";
 import { TimerBar, isUrgent, useCountdown } from "../timer/index.js";
@@ -11,7 +14,12 @@ import { SpectatorBanner } from "./SpectatorBanner.js";
 import { EndPanel } from "./EndPanel.js";
 
 /** `me` is null for a spectator (no private state). */
-export type ActionSlotProps = { game: PublicGameState; me: PrivateGameState | null; myId: string; send: Send };
+export type ActionSlotProps = {
+  game: PublicGameState;
+  me: PrivateGameState | null;
+  myId: string;
+  send: Send;
+};
 export type ActionSlot = ComponentType<ActionSlotProps>;
 
 /**
@@ -40,7 +48,10 @@ export function ActionSection({ timerUrgent, ...props }: Props) {
   const t = useT(gameScreenMessages);
   const countdown = useCountdown(props.game.timer);
   const urgent =
-    timerUrgent ?? (countdown !== null && isUrgent(countdown.leftMs) && props.game.timer?.playerId === props.myId);
+    timerUrgent ??
+    (countdown !== null &&
+      isUrgent(countdown.leftMs) &&
+      props.game.timer?.playerId === props.myId);
   return (
     <section
       aria-label={t("actions")}

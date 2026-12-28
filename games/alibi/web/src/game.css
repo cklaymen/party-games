@@ -30,7 +30,8 @@
   --attention: #fff3d6;
   --attention-border: #e0901a;
   --urgent: #d33a3a;
-  --raised-shadow: 0 -2px 12px rgb(29 36 32 / 0.12), 0 4px 14px rgb(29 36 32 / 0.16);
+  --raised-shadow:
+    0 -2px 12px rgb(29 36 32 / 0.12), 0 4px 14px rgb(29 36 32 / 0.16);
 }
 :root[data-theme="dark"] {
   --attention: #3a2d14;
@@ -58,12 +59,32 @@
 
 @media (prefers-reduced-motion: no-preference) {
   @keyframes attention-shimmer {
-    0%, 100% { background-position: 100% 0; box-shadow: var(--raised-shadow), 0 0 0 0 var(--attention-border); }
-    50% { background-position: 0% 0; box-shadow: var(--raised-shadow), 0 0 0 3px color-mix(in srgb, var(--attention-border) 45%, transparent); }
+    0%,
+    100% {
+      background-position: 100% 0;
+      box-shadow:
+        var(--raised-shadow),
+        0 0 0 0 var(--attention-border);
+    }
+    50% {
+      background-position: 0% 0;
+      box-shadow:
+        var(--raised-shadow),
+        0 0 0 3px color-mix(in srgb, var(--attention-border) 45%, transparent);
+    }
   }
   @keyframes urgent-pulse {
-    0%, 100% { box-shadow: var(--raised-shadow), 0 0 0 0 var(--urgent); }
-    50% { box-shadow: var(--raised-shadow), 0 0 0 5px color-mix(in srgb, var(--urgent) 55%, transparent); }
+    0%,
+    100% {
+      box-shadow:
+        var(--raised-shadow),
+        0 0 0 0 var(--urgent);
+    }
+    50% {
+      box-shadow:
+        var(--raised-shadow),
+        0 0 0 5px color-mix(in srgb, var(--urgent) 55%, transparent);
+    }
   }
   .action-section[data-attention="action"],
   .action-section[data-attention="urgent"] {
@@ -95,8 +116,15 @@
 
 @media (prefers-reduced-motion: no-preference) {
   @keyframes board-active-pulse {
-    0%, 100% { stroke-opacity: 1; stroke-width: 2.5px; }
-    50% { stroke-opacity: 0.35; stroke-width: 4px; }
+    0%,
+    100% {
+      stroke-opacity: 1;
+      stroke-width: 2.5px;
+    }
+    50% {
+      stroke-opacity: 0.35;
+      stroke-width: 4px;
+    }
   }
   .board-active-ring {
     animation: board-active-pulse 1.4s ease-in-out infinite;

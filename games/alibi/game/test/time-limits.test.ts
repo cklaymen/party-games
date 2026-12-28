@@ -1,6 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { autoDisprove, makeSuggestion, timeOutTurn } from "../src/index.js";
-import { codeOf, constRng, pid, play, room, started, unwrap, withState } from "./helpers.js";
+import {
+  codeOf,
+  constRng,
+  pid,
+  play,
+  room,
+  started,
+  unwrap,
+  withState,
+} from "./helpers.js";
 
 const RED = pid("red");
 const YELLOW = pid("yellow");
@@ -29,7 +38,10 @@ describe("timeOutTurn", () => {
   it("passes the turn and emits turn_timed_out", () => {
     const g = unwrap(timeOutTurn(threePlayers(), RED));
     expect(play(g).turn.playerId).toBe(YELLOW);
-    expect(play(g).events.at(-1)).toEqual({ type: "turn_timed_out", playerId: RED });
+    expect(play(g).events.at(-1)).toEqual({
+      type: "turn_timed_out",
+      playerId: RED,
+    });
     expect(play(g).events.some((e) => e.type === "turn_ended")).toBe(false);
   });
 
@@ -53,7 +65,9 @@ describe("autoDisprove", () => {
     expect(play(g1).turn.pendingSuggestion?.disproverId).toBe(YELLOW);
     const g2 = unwrap(autoDisprove(g1, constRng(0.99), "timeout"));
     expect(play(g2).turn.pendingSuggestion).toBeNull();
-    expect(play(g2).reveals).toEqual([{ toPlayerId: RED, fromPlayerId: YELLOW, cardId: "rope" }]);
+    expect(play(g2).reveals).toEqual([
+      { toPlayerId: RED, fromPlayerId: YELLOW, cardId: "rope" },
+    ]);
     expect(play(g2).events.slice(-2)).toEqual([
       { type: "disprove_timed_out", playerId: YELLOW },
       { type: "card_shown", playerId: YELLOW, toPlayerId: RED },
@@ -71,16 +85,26 @@ describe("autoDisprove", () => {
 
   it("away reason does not emit disprove_timed_out", () => {
     const g = unwrap(autoDisprove(suggested(), constRng(0), "away"));
-    expect(play(g).events.at(-1)).toEqual({ type: "card_shown", playerId: YELLOW, toPlayerId: RED });
-    expect(play(g).events.some((e) => e.type === "disprove_timed_out")).toBe(false);
+    expect(play(g).events.at(-1)).toEqual({
+      type: "card_shown",
+      playerId: YELLOW,
+      toPlayerId: RED,
+    });
+    expect(play(g).events.some((e) => e.type === "disprove_timed_out")).toBe(
+      false,
+    );
   });
 
   it("fails NOT_YOUR_DISPROVE when no disprove is pending", () => {
-    expect(codeOf(autoDisprove(threePlayers(), constRng(), "timeout"))).toBe("NOT_YOUR_DISPROVE");
+    expect(codeOf(autoDisprove(threePlayers(), constRng(), "timeout"))).toBe(
+      "NOT_YOUR_DISPROVE",
+    );
   });
 
   it("fails GAME_NOT_IN_PROGRESS in the lobby", () => {
     const g = { ...threePlayers(), phase: "LOBBY" as const, play: null };
-    expect(codeOf(autoDisprove(g, constRng(), "timeout"))).toBe("GAME_NOT_IN_PROGRESS");
+    expect(codeOf(autoDisprove(g, constRng(), "timeout"))).toBe(
+      "GAME_NOT_IN_PROGRESS",
+    );
   });
 });

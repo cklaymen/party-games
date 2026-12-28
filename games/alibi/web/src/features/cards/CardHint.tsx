@@ -6,7 +6,12 @@ import { cardMessages } from "./i18n.js";
 export type CardMark = "empty" | "has" | "not" | "maybe";
 export type CardAnnotation = { inHand: boolean; mark: CardMark };
 
-const markSymbol: Record<CardMark, string> = { empty: "", has: "✓", not: "✗", maybe: "?" };
+const markSymbol: Record<CardMark, string> = {
+  empty: "",
+  has: "✓",
+  not: "✗",
+  maybe: "?",
+};
 const markTone: Record<CardMark, string> = {
   empty: "",
   has: "text-brand-strong",
@@ -30,7 +35,8 @@ export function CardHint({ note }: { note: CardAnnotation }) {
   const t = useT(cardMessages);
   const { inHand, mark } = note;
   if (!inHand && mark === "empty") return null;
-  const markText = mark === "empty" ? "" : t("notebook_mark", { state: t(`mark_${mark}`) });
+  const markText =
+    mark === "empty" ? "" : t("notebook_mark", { state: t(`mark_${mark}`) });
   return (
     <span className="flex min-h-5 items-center justify-between gap-1 px-1 text-xs">
       {inHand ? <InHandChip /> : <span />}

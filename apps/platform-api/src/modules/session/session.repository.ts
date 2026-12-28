@@ -41,6 +41,7 @@ export class InMemorySessionRepository implements SessionRepository {
   }
 
   private deleteWhere(predicate: (record: SessionRecord) => boolean): void {
-    for (const [token, record] of this.sessions) if (predicate(record)) this.sessions.delete(token);
+    for (const [token, record] of this.sessions)
+      if (predicate(record)) this.sessions.delete(token);
   }
 }

@@ -11,15 +11,29 @@ export const createTestSessionRequestSchema = z.object({
   players: z.number().int().min(0),
   spectators: z.number().int().min(0),
 });
-export type CreateTestSessionRequest = z.infer<typeof createTestSessionRequestSchema>;
+export type CreateTestSessionRequest = z.infer<
+  typeof createTestSessionRequestSchema
+>;
 
 export const createTestSessionResponseSchema = z.object({
   sessionId: z.string(),
-  tokens: z.array(z.object({ id: z.string(), nick: z.string(), role: memberRoleSchema, token: z.string() })),
+  tokens: z.array(
+    z.object({
+      id: z.string(),
+      nick: z.string(),
+      role: memberRoleSchema,
+      token: z.string(),
+    }),
+  ),
 });
-export type CreateTestSessionResponse = z.infer<typeof createTestSessionResponseSchema>;
+export type CreateTestSessionResponse = z.infer<
+  typeof createTestSessionResponseSchema
+>;
 
-export const setTestRoleRequestSchema = z.object({ token: z.string(), role: memberRoleSchema });
+export const setTestRoleRequestSchema = z.object({
+  token: z.string(),
+  role: memberRoleSchema,
+});
 export type SetTestRoleRequest = z.infer<typeof setTestRoleRequestSchema>;
 export const setTestRoleResponseSchema = z.object({ token: z.string() });
 export type SetTestRoleResponse = z.infer<typeof setTestRoleResponseSchema>;

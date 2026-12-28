@@ -10,7 +10,9 @@ export function NicknameButton() {
   const t = useT(nicknameMessages);
   const { room, myId, send } = useRoom();
   const [open, setOpen] = useState(false);
-  const name = [...room.players, ...room.spectators].find((p) => p.id === myId)?.name ?? "";
+  const name =
+    [...room.players, ...room.spectators].find((p) => p.id === myId)?.name ??
+    "";
 
   return (
     <>

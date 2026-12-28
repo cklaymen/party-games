@@ -15,17 +15,28 @@ export function LastGame({ result, myId }: Props) {
       aria-label={t("last_game")}
       className="flex flex-col gap-3 rounded border border-brand bg-surface p-3"
     >
-      <p className="m-0 text-xs font-bold tracking-wide text-muted uppercase">{t("last_game")}</p>
+      <p className="m-0 text-xs font-bold tracking-wide text-muted uppercase">
+        {t("last_game")}
+      </p>
       <div className="flex items-center gap-2">
-        <Trophy aria-hidden="true" className="size-6 shrink-0 text-brand-strong" />
+        <Trophy
+          aria-hidden="true"
+          className="size-6 shrink-0 text-brand-strong"
+        />
         <h2 className="m-0 text-2xl font-bold text-brand-strong">
-          {result.winnerId === myId ? t("you_win") : t("other_wins", { name: result.winnerName })}
+          {result.winnerId === myId
+            ? t("you_win")
+            : t("other_wins", { name: result.winnerName })}
         </h2>
       </div>
       {result.reason === "LAST_STANDING" ? (
         <p className="m-0 text-muted">{t("last_standing")}</p>
       ) : null}
-      <EnvelopeCards envelope={result.envelope} caption={t("solution")} compact />
+      <EnvelopeCards
+        envelope={result.envelope}
+        caption={t("solution")}
+        compact
+      />
       <ReviewButton />
     </section>
   );

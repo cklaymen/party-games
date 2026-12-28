@@ -1,0 +1,3 @@
+# Docs are not formatted: Prettier pads Markdown tables, so every cell edit would rewrite the whole table.
+*.md
+pnpm-lock.yaml

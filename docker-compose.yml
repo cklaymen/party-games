@@ -30,7 +30,8 @@ services:
       PLATFORM_SECRET: ${PLATFORM_SECRET:?PLATFORM_SECRET must be set}
     restart: unless-stopped
     healthcheck:
-      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/games/alibi/api/health"]
+      test:
+        ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/games/alibi/api/health"]
       interval: 10s
       timeout: 3s
       retries: 5

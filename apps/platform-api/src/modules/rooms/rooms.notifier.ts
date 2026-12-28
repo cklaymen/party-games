@@ -13,11 +13,19 @@ export const memberChannel = (memberId: string): string => `member:${memberId}`;
 export class RoomsNotifier {
   public server: Server | null = null;
 
-  public toRoom<E extends EventName>(code: string, event: E, ...args: EventArgs<E>): void {
+  public toRoom<E extends EventName>(
+    code: string,
+    event: E,
+    ...args: EventArgs<E>
+  ): void {
     this.server?.to(roomChannel(code)).emit(event, ...args);
   }
 
-  public toMember<E extends EventName>(memberId: string, event: E, ...args: EventArgs<E>): void {
+  public toMember<E extends EventName>(
+    memberId: string,
+    event: E,
+    ...args: EventArgs<E>
+  ): void {
     this.server?.to(memberChannel(memberId)).emit(event, ...args);
   }
 

@@ -25,7 +25,9 @@ export function RoomSettingsPanel() {
       <h2 className="m-0 mb-2 text-lg font-normal">{t("settings")}</h2>
       <RoomSettingsView
         settings={room.settings}
-        onChange={room.hostId === myId ? (patch) => void change(patch) : undefined}
+        onChange={
+          room.hostId === myId ? (patch) => void change(patch) : undefined
+        }
       />
       {errorCode ? <ErrorMessage message={errorText(errorCode)} /> : null}
     </section>

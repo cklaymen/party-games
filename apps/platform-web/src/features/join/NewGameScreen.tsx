@@ -1,6 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import type { GameId } from "@party-games/platform-contracts";
-import { Button, ErrorMessage, ScreenLayout, TextField, useT } from "@party-games/ui";
+import {
+  Button,
+  ErrorMessage,
+  ScreenLayout,
+  TextField,
+  useT,
+} from "@party-games/ui";
 import { useErrorText } from "../../shared/errors/index.js";
 import { homePath, navigate } from "../../shared/lib/router/index.js";
 import { loadNickname } from "../nickname/index.js";
@@ -25,7 +31,8 @@ export function NewGameScreen({ game }: { game: GameId }) {
   const started = useRef(false);
   const name = playerName.trim();
   const canSubmit = isValidName(name) && !isLoading;
-  const create = (nick: string) => void submit(() => roomsApi.create(nick, game));
+  const create = (nick: string) =>
+    void submit(() => roomsApi.create(nick, game));
 
   useEffect(() => {
     if (started.current) return;

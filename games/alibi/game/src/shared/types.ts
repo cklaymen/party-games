@@ -122,13 +122,7 @@ export const DEFAULT_ROOM_SETTINGS: RoomSettings = {
 // ── Play state ──────────────────────────────────────────────────────────────
 
 export type ActionId =
-  | "roll"
-  | "move"
-  | "passage"
-  | "suggest"
-  | "accuse"
-  | "end_turn"
-  | "disprove";
+  "roll" | "move" | "passage" | "suggest" | "accuse" | "end_turn" | "disprove";
 
 export interface PendingSuggestion {
   readonly suggesterId: PlayerId;
@@ -231,7 +225,10 @@ export interface PlayState {
   /** Cards laid face down in rooms (secret; never in public state). Empty when settings.roomCards = 0. */
   readonly roomCards: Readonly<Partial<Record<RoomId, CardId>>>;
   readonly events: readonly GameEvent[];
-  readonly winner: { readonly playerId: PlayerId; readonly reason: WinReason } | null;
+  readonly winner: {
+    readonly playerId: PlayerId;
+    readonly reason: WinReason;
+  } | null;
 }
 
 /** Summary of the previous game, shown in the lobby after it ends. */

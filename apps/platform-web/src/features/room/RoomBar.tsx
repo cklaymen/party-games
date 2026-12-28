@@ -1,7 +1,12 @@
 import { useId, useState } from "react";
 import { ChevronDown, Eye, Globe, Lock, Users } from "lucide-react";
 import type { CommandResult } from "@party-games/platform-contracts";
-import { ContentColumn, ErrorMessage, secondaryButtonClass, useT } from "@party-games/ui";
+import {
+  ContentColumn,
+  ErrorMessage,
+  secondaryButtonClass,
+  useT,
+} from "@party-games/ui";
 import { useErrorText } from "../../shared/errors/index.js";
 import { ChangeGameButton } from "./ChangeGameButton.js";
 import { CopyInviteLink } from "./CopyInviteLink.js";
@@ -16,7 +21,10 @@ type Props = {
   /** The game reports running play (`game.status`, ADR-27): the bar collapses while playing. */
   playing?: boolean;
   /** Receive the game's slot containers (ADR-27): `bar` on the line, `panel` among the actions. */
-  slotRefs?: { bar: (el: HTMLDivElement | null) => void; panel: (el: HTMLDivElement | null) => void };
+  slotRefs?: {
+    bar: (el: HTMLDivElement | null) => void;
+    panel: (el: HTMLDivElement | null) => void;
+  };
 };
 
 /**
@@ -56,14 +64,24 @@ export function RoomBar({ playing = false, slotRefs }: Props) {
     setBusy(false);
     if (!result.ok) setErrorCode(result.code);
   }
-  const kick = isHost ? (playerId: string) => void run(send("room:kick", { playerId })) : undefined;
+  const kick = isHost
+    ? (playerId: string) => void run(send("room:kick", { playerId }))
+    : undefined;
 
   return (
-    <section aria-label={t("room_bar")} className="relative z-30 flex flex-col border-b border-line bg-surface-2">
+    <section
+      aria-label={t("room_bar")}
+      className="relative z-30 flex flex-col border-b border-line bg-surface-2"
+    >
       {/* A click on empty line space toggles too; buttons (the counts, the game's slot) keep theirs. */}
       <div
         onClick={(e) => {
-          if (!(e.target as Element).closest("button, a, select, input, dialog, [role=dialog]")) toggle();
+          if (
+            !(e.target as Element).closest(
+              "button, a, select, input, dialog, [role=dialog]",
+            )
+          )
+            toggle();
         }}
         className="flex min-h-11 cursor-pointer items-center gap-1 px-2 sm:gap-3 sm:px-4"
       >
@@ -79,7 +97,10 @@ export function RoomBar({ playing = false, slotRefs }: Props) {
           onClick={(e) => e.stopPropagation()}
           className="flex shrink-0 cursor-auto items-center gap-1 empty:hidden"
         />
-        <span className="ml-auto flex shrink-0 items-center gap-1 text-sm text-muted" title={visibility}>
+        <span
+          className="ml-auto flex shrink-0 items-center gap-1 text-sm text-muted"
+          title={visibility}
+        >
           {room.settings.visibility === "public" ? (
             <Globe aria-hidden="true" className="size-4" />
           ) : (
@@ -87,10 +108,19 @@ export function RoomBar({ playing = false, slotRefs }: Props) {
           )}
           <span className="sr-only sm:not-sr-only">{visibility}</span>
         </span>
-        <MemberCount id={playersId} label={`${t("players")}: ${room.players.length}`} icon={Users} count={room.players.length}>
+        <MemberCount
+          id={playersId}
+          label={`${t("players")}: ${room.players.length}`}
+          icon={Users}
+          count={room.players.length}
+        >
           <PlayerList room={room} myId={myId} onKick={kick} busy={busy} />
         </MemberCount>
-        <MemberCount label={`${t("spectators")}: ${room.spectators.length}`} icon={Eye} count={room.spectators.length}>
+        <MemberCount
+          label={`${t("spectators")}: ${room.spectators.length}`}
+          icon={Eye}
+          count={room.spectators.length}
+        >
           {room.spectators.length ? (
             <SpectatorList room={room} myId={myId} onKick={kick} busy={busy} />
           ) : (
@@ -106,7 +136,10 @@ export function RoomBar({ playing = false, slotRefs }: Props) {
           onClick={toggle}
           className="inline-flex h-9 w-7 shrink-0 items-center justify-center rounded hover:bg-surface sm:w-9"
         >
-          <ChevronDown aria-hidden="true" className={`size-5 ${expanded ? "rotate-180" : ""}`} />
+          <ChevronDown
+            aria-hidden="true"
+            className={`size-5 ${expanded ? "rotate-180" : ""}`}
+          />
         </button>
       </div>
       {!connected ? (
@@ -119,19 +152,35 @@ export function RoomBar({ playing = false, slotRefs }: Props) {
           <ErrorMessage message={errorText(errorCode)} />
         </div>
       ) : null}
-      <div id={panelId} hidden={!expanded} className="flex flex-col gap-3 px-2 pb-3 sm:px-4">
+      <div
+        id={panelId}
+        hidden={!expanded}
+        className="flex flex-col gap-3 px-2 pb-3 sm:px-4"
+      >
         <div className="flex flex-wrap items-center justify-center gap-2">
           <CopyInviteLink code={room.code} />
-          {isHost && room.game ? <ChangeGameButton onConfirm={() => run(send("room:change_game", {}))} /> : null}
+          {isHost && room.game ? (
+            <ChangeGameButton
+              onConfirm={() => run(send("room:change_game", {}))}
+            />
+          ) : null}
           <div ref={slotRefs?.panel} className="contents" />
-          <button type="button" className={secondaryButtonClass} onClick={leave}>
+          <button
+            type="button"
+            className={secondaryButtonClass}
+            onClick={leave}
+          >
             {t("leave_room")}
           </button>
         </div>
         <ContentColumn>
           <RoomSettingsForm
             settings={room.settings}
-            onChange={isHost ? (patch) => void run(send("room:settings", patch)) : undefined}
+            onChange={
+              isHost
+                ? (patch) => void run(send("room:settings", patch))
+                : undefined
+            }
           />
         </ContentColumn>
       </div>

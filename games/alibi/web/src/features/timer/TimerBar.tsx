@@ -16,7 +16,10 @@ export function TimerBar({ game }: Props) {
   return (
     <div
       role="timer"
-      aria-label={t("label", { name: playerName(game, game.timer.playerId), seconds })}
+      aria-label={t("label", {
+        name: playerName(game, game.timer.playerId),
+        seconds,
+      })}
       data-urgent={urgent}
       className="flex items-center gap-2 text-sm"
     >
@@ -26,7 +29,10 @@ export function TimerBar({ game }: Props) {
           style={{ width: `${countdown.fraction * 100}%` }}
         />
       </div>
-      <span aria-hidden="true" className={`tabular-nums ${urgent ? "font-bold text-urgent" : "text-muted"}`}>
+      <span
+        aria-hidden="true"
+        className={`tabular-nums ${urgent ? "font-bold text-urgent" : "text-muted"}`}
+      >
         {seconds} s
       </span>
     </div>

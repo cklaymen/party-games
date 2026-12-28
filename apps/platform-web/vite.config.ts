@@ -23,7 +23,13 @@ export default defineConfig(({ command }) => ({
       remotes: Object.fromEntries(
         Object.values(GAMES).map((game) => [
           game.id,
-          { type: "module", name: game.id, entry: game.remote, entryGlobalName: game.id, shareScope: "default" },
+          {
+            type: "module",
+            name: game.id,
+            entry: game.remote,
+            entryGlobalName: game.id,
+            shareScope: "default",
+          },
         ]),
       ),
       shared: {
@@ -48,7 +54,9 @@ export default defineConfig(({ command }) => ({
   define: {
     // Computed without git: `.git` is not available in the Docker build context.
     __APP_VERSION__: JSON.stringify(
-      command === "serve" ? "dev" : formatBuildVersion(new Date(), process.env.GIT_SHA),
+      command === "serve"
+        ? "dev"
+        : formatBuildVersion(new Date(), process.env.GIT_SHA),
     ),
   },
 }));

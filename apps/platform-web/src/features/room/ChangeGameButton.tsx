@@ -1,14 +1,27 @@
 import { useState } from "react";
-import { ModalDialog, primaryButtonClass, secondaryButtonClass, useT } from "@party-games/ui";
+import {
+  ModalDialog,
+  primaryButtonClass,
+  secondaryButtonClass,
+  useT,
+} from "@party-games/ui";
 import { roomMessages } from "./i18n.js";
 
 /** Host only: "Change game" with a confirmation dialog. */
-export function ChangeGameButton({ onConfirm }: { onConfirm: () => Promise<void> }) {
+export function ChangeGameButton({
+  onConfirm,
+}: {
+  onConfirm: () => Promise<void>;
+}) {
   const t = useT(roomMessages);
   const [open, setOpen] = useState(false);
   return (
     <>
-      <button type="button" className={secondaryButtonClass} onClick={() => setOpen(true)}>
+      <button
+        type="button"
+        className={secondaryButtonClass}
+        onClick={() => setOpen(true)}
+      >
         {t("change_game")}
       </button>
       {open ? (
@@ -17,7 +30,11 @@ export function ChangeGameButton({ onConfirm }: { onConfirm: () => Promise<void>
           onClose={() => setOpen(false)}
           footer={
             <>
-              <button type="button" className={secondaryButtonClass} onClick={() => setOpen(false)}>
+              <button
+                type="button"
+                className={secondaryButtonClass}
+                onClick={() => setOpen(false)}
+              >
                 {t("cancel")}
               </button>
               <button

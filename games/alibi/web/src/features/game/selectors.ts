@@ -4,7 +4,10 @@ import type { PrivateGameState, RoomSummary } from "@mystery-game/contracts";
 export type Attention = "none" | "action" | "urgent";
 
 /** `none` without private state (spectator) or available actions; `urgent` when the decision timer is running out; else `action`. */
-export function attentionFor(me: PrivateGameState | null, timerUrgent: boolean): Attention {
+export function attentionFor(
+  me: PrivateGameState | null,
+  timerUrgent: boolean,
+): Attention {
   if (!me || me.availableActions.length === 0) return "none";
   return timerUrgent ? "urgent" : "action";
 }

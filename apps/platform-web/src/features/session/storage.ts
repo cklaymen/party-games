@@ -63,8 +63,10 @@ function parse(raw: string | null): StoredSession | null {
   }
 }
 
-export const loadTabSession = (roomCode: string) => parse(read("tab", sessionKey(roomCode)));
-export const loadLocalSession = (roomCode: string) => parse(read("local", sessionKey(roomCode)));
+export const loadTabSession = (roomCode: string) =>
+  parse(read("tab", sessionKey(roomCode)));
+export const loadLocalSession = (roomCode: string) =>
+  parse(read("local", sessionKey(roomCode)));
 
 /** This tab's session for the room, else the browser-wide fallback. */
 export function loadSession(roomCode: string): StoredSession | null {
@@ -94,7 +96,8 @@ export function saveSession(session: StoredSession): void {
  */
 export function clearSession(roomCode: string, token?: string): void {
   write("tab", sessionKey(roomCode), null);
-  if (read("tab", LAST_ROOM_KEY) === roomCode) write("tab", LAST_ROOM_KEY, null);
+  if (read("tab", LAST_ROOM_KEY) === roomCode)
+    write("tab", LAST_ROOM_KEY, null);
   const local = loadLocalSession(roomCode);
   if (local && (token === undefined || local.token === token))
     write("local", sessionKey(roomCode), null);

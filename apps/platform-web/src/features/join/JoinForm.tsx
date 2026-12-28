@@ -16,7 +16,14 @@ type Props = {
   onJoin: (playerName: string, roomCode: string) => void;
 };
 
-export function JoinForm({ playerName, onPlayerNameChange, isLoading, errorCode, onCreate, onJoin }: Props) {
+export function JoinForm({
+  playerName,
+  onPlayerNameChange,
+  isLoading,
+  errorCode,
+  onCreate,
+  onJoin,
+}: Props) {
   const t = useT(joinMessages);
   const errorText = useErrorText();
   const [isJoining, setIsJoining] = useState(false);

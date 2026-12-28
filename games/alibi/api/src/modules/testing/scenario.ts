@@ -8,16 +8,29 @@ export function applyScenario(game: Game, scenario: Scenario): Game {
   if (!play) throw new AppError("GAME_NOT_IN_PROGRESS");
 
   const idOf = (name: string): PlayerId => {
-    const player = game.players.find((p) => p.name.toLowerCase() === name.trim().toLowerCase());
+    const player = game.players.find(
+      (p) => p.name.toLowerCase() === name.trim().toLowerCase(),
+    );
     if (!player) throw new AppError("INVALID_PAYLOAD");
     return player.id;
   };
   const byId = <T>(record: Record<string, T> | undefined): Record<string, T> =>
-    Object.fromEntries(Object.entries(record ?? {}).map(([name, v]) => [idOf(name), v]));
+    Object.fromEntries(
+      Object.entries(record ?? {}).map(([name, v]) => [idOf(name), v]),
+    );
 
-  const hands: Record<string, readonly CardId[]> = { ...play.hands, ...byId(scenario.hands) };
-  const summonedTo: Record<string, RoomId> = { ...play.summonedTo, ...byId(scenario.summonedTo) };
-  const active = scenario.activePlayer !== undefined ? idOf(scenario.activePlayer) : undefined;
+  const hands: Record<string, readonly CardId[]> = {
+    ...play.hands,
+    ...byId(scenario.hands),
+  };
+  const summonedTo: Record<string, RoomId> = {
+    ...play.summonedTo,
+    ...byId(scenario.summonedTo),
+  };
+  const active =
+    scenario.activePlayer !== undefined
+      ? idOf(scenario.activePlayer)
+      : undefined;
 
   const settingsPatch = Object.fromEntries(
     Object.entries(scenario.settings ?? {}).filter(([, v]) => v !== undefined),

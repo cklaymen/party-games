@@ -1,5 +1,10 @@
 import type { GameEvent } from "@mystery-game/contracts";
-import { type CardId, characterIds, roomIds, weaponIds } from "@mystery-game/game";
+import {
+  type CardId,
+  characterIds,
+  roomIds,
+  weaponIds,
+} from "@mystery-game/game";
 
 /**
  * Pure notebook deduction: derives per-player facts from what this player
@@ -30,7 +35,11 @@ export interface Deduction {
   shownToMe: Partial<Record<CardId, string>>;
 }
 
-const sections: readonly (readonly CardId[])[] = [characterIds, weaponIds, roomIds];
+const sections: readonly (readonly CardId[])[] = [
+  characterIds,
+  weaponIds,
+  roomIds,
+];
 const allCards: readonly CardId[] = sections.flat();
 /** One card of each section lies in the envelope. */
 const ENVELOPE_SIZE = sections.length;
@@ -58,8 +67,13 @@ function otherIds(input: DeductionInput): string[] {
 export function factsOnly(input: DeductionInput): Deduction {
   const others = otherIds(input);
   const shownToMe = shownToMeOf(input, new Set(others));
-  const cells: Deduction["cells"] = Object.fromEntries(others.map((id) => [id, {}]));
-  for (const [card, playerId] of Object.entries(shownToMe) as [CardId, string][]) {
+  const cells: Deduction["cells"] = Object.fromEntries(
+    others.map((id) => [id, {}]),
+  );
+  for (const [card, playerId] of Object.entries(shownToMe) as [
+    CardId,
+    string,
+  ][]) {
     cells[playerId]![card] = "has";
   }
   return { cells, general: {}, envelope: new Set(), shownToMe };
@@ -87,7 +101,8 @@ class Grid {
 
   hasCount(playerId: string): number {
     let n = 0;
-    for (const v of this.known.get(playerId)?.values() ?? []) if (v === "has") n++;
+    for (const v of this.known.get(playerId)?.values() ?? [])
+      if (v === "has") n++;
     return n;
   }
 
@@ -96,7 +111,11 @@ class Grid {
   }
 }
 
-function collectFromEvents(events: readonly GameEvent[], grid: Grid, myId: string): Constraint[] {
+function collectFromEvents(
+  events: readonly GameEvent[],
+  grid: Grid,
+  myId: string,
+): Constraint[] {
   const constraints: Constraint[] = [];
   let last: readonly CardId[] | null = null;
   for (const event of events) {
@@ -105,7 +124,11 @@ function collectFromEvents(events: readonly GameEvent[], grid: Grid, myId: strin
       last = [suspect, weapon, room];
     } else if (event.type === "cannot_disprove" && last) {
       for (const card of last) grid.set(event.playerId, card, "not");
-    } else if (event.type === "card_shown" && last && event.toPlayerId !== myId) {
+    } else if (
+      event.type === "card_shown" &&
+      last &&
+      event.toPlayerId !== myId
+    ) {
       if (grid.players.includes(event.playerId)) {
         constraints.push({ playerId: event.playerId, cards: last });
       }
@@ -122,13 +145,18 @@ export function deduce(input: DeductionInput): Deduction {
   const outside = new Set<CardId>([...input.hand, ...input.roomCards]);
   const envelope = new Set<CardId>();
 
-  for (const [card, playerId] of Object.entries(shownToMe) as [CardId, string][]) {
+  for (const [card, playerId] of Object.entries(shownToMe) as [
+    CardId,
+    string,
+  ][]) {
     grid.set(playerId, card, "has");
   }
-  for (const card of outside) for (const id of others) grid.set(id, card, "not");
+  for (const card of outside)
+    for (const id of others) grid.set(id, card, "not");
   const constraints = collectFromEvents(input.events, grid, input.myId);
 
-  const isGeneral = (card: CardId) => outside.has(card) || grid.heldByAnyone(card);
+  const isGeneral = (card: CardId) =>
+    outside.has(card) || grid.heldByAnyone(card);
   // "✗ at every other player ⇒ envelope" only holds once every face-down room card is known;
   // otherwise such a card may still lie in a room I have not visited.
   const dealt = input.players.reduce((sum, p) => sum + p.cardCount, 0);
@@ -140,7 +168,8 @@ export function deduce(input: DeductionInput): Deduction {
     grid.changed = false;
     for (const card of allCards) {
       const holder = others.find((id) => grid.get(id, card) === "has");
-      if (holder) for (const id of others) if (id !== holder) grid.set(id, card, "not");
+      if (holder)
+        for (const id of others) if (id !== holder) grid.set(id, card, "not");
     }
     for (const id of others) {
       if (grid.hasCount(id) < (cardCount.get(id) ?? Infinity)) continue;
@@ -156,9 +185,11 @@ export function deduce(input: DeductionInput): Deduction {
     }
     for (const card of allRoomCardsKnown ? allCards : []) {
       if (outside.has(card)) continue;
-      if (others.every((id) => grid.get(id, card) === "not")) envelope.add(card);
+      if (others.every((id) => grid.get(id, card) === "not"))
+        envelope.add(card);
     }
-    for (const card of envelope) for (const id of others) grid.set(id, card, "not");
+    for (const card of envelope)
+      for (const id of others) grid.set(id, card, "not");
     if (!grid.changed) break;
   }
 

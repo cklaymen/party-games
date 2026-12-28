@@ -1,7 +1,16 @@
-import { requireActivePlayer, inProgress, type TurnContext } from "../shared/guards.js";
+import {
+  requireActivePlayer,
+  inProgress,
+  type TurnContext,
+} from "../shared/guards.js";
 import { playerOfCharacter, withEvents, withPlay } from "../shared/play.js";
 import { pick } from "../shared/random.js";
-import { fail, ok, type GameErrorCode, type GameResult } from "../shared/result.js";
+import {
+  fail,
+  ok,
+  type GameErrorCode,
+  type GameResult,
+} from "../shared/result.js";
 import type {
   CardId,
   CharacterId,
@@ -15,9 +24,15 @@ import type {
   WeaponId,
 } from "../shared/types.js";
 
-export function matchingCards(hand: readonly CardId[], suggestion: Suggestion): CardId[] {
+export function matchingCards(
+  hand: readonly CardId[],
+  suggestion: Suggestion,
+): CardId[] {
   return hand.filter(
-    (c) => c === suggestion.suspect || c === suggestion.weapon || c === suggestion.room,
+    (c) =>
+      c === suggestion.suspect ||
+      c === suggestion.weapon ||
+      c === suggestion.room,
   );
 }
 
@@ -26,11 +41,16 @@ export function matchingCards(hand: readonly CardId[], suggestion: Suggestion): 
  * Allowed once per turn in the room entered (or summoned to) this turn, or –
  * with the `suggestAfterStaying` house rule – in the current room before rolling or moving.
  */
-export function suggestionRoomFor(ctx: TurnContext): { code: GameErrorCode } | { room: RoomId } {
+export function suggestionRoomFor(
+  ctx: TurnContext,
+): { code: GameErrorCode } | { room: RoomId } {
   const { location, turn, game } = ctx;
-  if (location.kind !== "room" || turn.hasSuggested) return { code: "CANNOT_SUGGEST" };
-  const stayed = game.settings.suggestAfterStaying && !turn.hasMoved && turn.dice === null;
-  if (location.roomId !== turn.suggestionRoom && !stayed) return { code: "CANNOT_SUGGEST" };
+  if (location.kind !== "room" || turn.hasSuggested)
+    return { code: "CANNOT_SUGGEST" };
+  const stayed =
+    game.settings.suggestAfterStaying && !turn.hasMoved && turn.dice === null;
+  if (location.roomId !== turn.suggestionRoom && !stayed)
+    return { code: "CANNOT_SUGGEST" };
   return { room: location.roomId };
 }
 
@@ -66,7 +86,8 @@ export function makeSuggestion(
       pending = { suggesterId: playerId, suggestion, disproverId: candidate };
     else events.push({ type: "cannot_disprove", playerId: candidate });
   }
-  if (!pending) events.push({ type: "no_one_disproved", suggesterId: playerId });
+  if (!pending)
+    events.push({ type: "no_one_disproved", suggesterId: playerId });
 
   return ok(
     withPlay(
@@ -77,7 +98,11 @@ export function makeSuggestion(
           pawns: { ...play.pawns, [suspect]: { kind: "room", roomId: room } },
           weapons: { ...play.weapons, [weapon]: room },
           summonedTo,
-          turn: { ...play.turn, hasSuggested: true, pendingSuggestion: pending },
+          turn: {
+            ...play.turn,
+            hasSuggested: true,
+            pendingSuggestion: pending,
+          },
         },
         ...events,
       ),
@@ -90,12 +115,21 @@ export function isDisprover(game: Game, playerId: PlayerId): boolean {
   return inProgress(game)?.turn.pendingSuggestion?.disproverId === playerId;
 }
 
-export function disprove(game: Game, playerId: PlayerId, cardId: CardId): GameResult {
+export function disprove(
+  game: Game,
+  playerId: PlayerId,
+  cardId: CardId,
+): GameResult {
   const play = inProgress(game);
   if (!play) return fail("GAME_NOT_IN_PROGRESS");
   const pending = play.turn.pendingSuggestion;
-  if (!pending || pending.disproverId !== playerId) return fail("NOT_YOUR_DISPROVE");
-  if (!matchingCards(play.hands[playerId] ?? [], pending.suggestion).includes(cardId))
+  if (!pending || pending.disproverId !== playerId)
+    return fail("NOT_YOUR_DISPROVE");
+  if (
+    !matchingCards(play.hands[playerId] ?? [], pending.suggestion).includes(
+      cardId,
+    )
+  )
     return fail("CARD_NOT_MATCHING");
   return ok(
     withPlay(
@@ -103,7 +137,10 @@ export function disprove(game: Game, playerId: PlayerId, cardId: CardId): GameRe
       withEvents(
         {
           ...play,
-          reveals: [...play.reveals, { toPlayerId: pending.suggesterId, fromPlayerId: playerId, cardId }],
+          reveals: [
+            ...play.reveals,
+            { toPlayerId: pending.suggesterId, fromPlayerId: playerId, cardId },
+          ],
           turn: { ...play.turn, pendingSuggestion: null },
         },
         { type: "card_shown", playerId, toPlayerId: pending.suggesterId },
@@ -116,16 +153,29 @@ export function disprove(game: Game, playerId: PlayerId, cardId: CardId): GameRe
  * The pending disprover shows a random matching card (chosen with `rng`).
  * Reason "timeout" emits `disprove_timed_out` right before `card_shown`.
  */
-export function autoDisprove(game: Game, rng: Rng, reason: "timeout" | "away"): GameResult {
+export function autoDisprove(
+  game: Game,
+  rng: Rng,
+  reason: "timeout" | "away",
+): GameResult {
   const play = inProgress(game);
   if (!play) return fail("GAME_NOT_IN_PROGRESS");
   const pending = play.turn.pendingSuggestion;
   if (!pending) return fail("NOT_YOUR_DISPROVE");
   const { disproverId } = pending;
-  const options = matchingCards(play.hands[disproverId] ?? [], pending.suggestion);
+  const options = matchingCards(
+    play.hands[disproverId] ?? [],
+    pending.suggestion,
+  );
   const before =
     reason === "timeout"
-      ? withPlay(game, withEvents(play, { type: "disprove_timed_out", playerId: disproverId }))
+      ? withPlay(
+          game,
+          withEvents(play, {
+            type: "disprove_timed_out",
+            playerId: disproverId,
+          }),
+        )
       : game;
   return disprove(before, disproverId, pick(options, rng));
 }

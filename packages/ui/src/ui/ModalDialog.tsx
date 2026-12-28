@@ -1,4 +1,10 @@
-import { useEffect, useId, useRef, type KeyboardEvent, type ReactNode } from "react";
+import {
+  useEffect,
+  useId,
+  useRef,
+  type KeyboardEvent,
+  type ReactNode,
+} from "react";
 
 /** Compact game buttons (the shared `Button` is sized for the join screen). */
 export const primaryButtonClass =
@@ -28,7 +34,10 @@ export function ModalDialog({ title, onClose, children, footer }: Props) {
   const pressedBackdrop = useRef(false);
 
   useEffect(() => {
-    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const opener =
+      document.activeElement instanceof HTMLElement
+        ? document.activeElement
+        : null;
     const first = ref.current?.querySelector<HTMLElement>(FOCUSABLE);
     (first ?? ref.current)?.focus();
     return () => {
@@ -58,7 +67,9 @@ export function ModalDialog({ title, onClose, children, footer }: Props) {
 
   return (
     <div
-      onPointerDown={(e) => (pressedBackdrop.current = e.target === e.currentTarget)}
+      onPointerDown={(e) =>
+        (pressedBackdrop.current = e.target === e.currentTarget)
+      }
       onClick={(e) => {
         if (pressedBackdrop.current && e.target === e.currentTarget) onClose();
       }}
@@ -77,7 +88,9 @@ export function ModalDialog({ title, onClose, children, footer }: Props) {
           {title}
         </h2>
         {children}
-        <div className="sticky bottom-0 flex flex-wrap justify-end gap-2 bg-surface pt-2">{footer}</div>
+        <div className="sticky bottom-0 flex flex-wrap justify-end gap-2 bg-surface pt-2">
+          {footer}
+        </div>
       </div>
     </div>
   );

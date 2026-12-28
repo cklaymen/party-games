@@ -28,8 +28,12 @@ export function RoomSettingsView({ settings, onChange }: Props) {
   const t = useT(roomSettingsMessages);
   const disabled = !onChange;
   const change = (patch: UpdateSettingsRequest) => onChange?.(patch);
-  const seconds = (value: number | null) => (value === null ? t("limit_none") : t("seconds", { n: String(value) }));
-  const row = (key: Parameters<typeof t>[0], infoKey: Parameters<typeof t>[0]) => ({
+  const seconds = (value: number | null) =>
+    value === null ? t("limit_none") : t("seconds", { n: String(value) });
+  const row = (
+    key: Parameters<typeof t>[0],
+    infoKey: Parameters<typeof t>[0],
+  ) => ({
     label: t(key),
     info: t(infoKey),
     about: t("about", { setting: t(key) }),
@@ -41,7 +45,10 @@ export function RoomSettingsView({ settings, onChange }: Props) {
       <SelectRow
         {...row("accusation_place", "info_accusation_place")}
         value={settings.accusationPlace}
-        options={accusationPlaces.map((id) => ({ value: id, label: t(`place_${id}`) }))}
+        options={accusationPlaces.map((id) => ({
+          value: id,
+          label: t(`place_${id}`),
+        }))}
         onChange={(accusationPlace) => change({ accusationPlace })}
       />
       <CheckRow
@@ -57,19 +64,28 @@ export function RoomSettingsView({ settings, onChange }: Props) {
       <SelectRow
         {...row("turn_time_limit", "info_turn_time_limit")}
         value={settings.turnTimeLimitSec}
-        options={turnTimeLimits.map((value) => ({ value, label: seconds(value) }))}
+        options={turnTimeLimits.map((value) => ({
+          value,
+          label: seconds(value),
+        }))}
         onChange={(turnTimeLimitSec) => change({ turnTimeLimitSec })}
       />
       <SelectRow
         {...row("disprove_time_limit", "info_disprove_time_limit")}
         value={settings.disproveTimeLimitSec}
-        options={disproveTimeLimits.map((value) => ({ value, label: seconds(value) }))}
+        options={disproveTimeLimits.map((value) => ({
+          value,
+          label: seconds(value),
+        }))}
         onChange={(disproveTimeLimitSec) => change({ disproveTimeLimitSec })}
       />
       <SelectRow
         {...row("room_cards", "info_room_cards")}
         value={settings.roomCards}
-        options={roomCardCounts.map((value) => ({ value, label: String(value) }))}
+        options={roomCardCounts.map((value) => ({
+          value,
+          label: String(value),
+        }))}
         onChange={(roomCards) => change({ roomCards })}
       />
       <CheckRow
@@ -81,7 +97,12 @@ export function RoomSettingsView({ settings, onChange }: Props) {
   );
 }
 
-type RowBase = { label: string; info: string; about: string; disabled: boolean };
+type RowBase = {
+  label: string;
+  info: string;
+  about: string;
+  disabled: boolean;
+};
 
 function InfoButton({ about, info }: { about: string; info: string }) {
   return (
@@ -142,9 +163,19 @@ function SelectRow<T extends RoomSettings[keyof RoomSettings]>({
   );
 }
 
-type CheckRowProps = RowBase & { checked: boolean; onChange: (checked: boolean) => void };
+type CheckRowProps = RowBase & {
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+};
 
-function CheckRow({ label, info, about, disabled, checked, onChange }: CheckRowProps) {
+function CheckRow({
+  label,
+  info,
+  about,
+  disabled,
+  checked,
+  onChange,
+}: CheckRowProps) {
   const id = useId();
   return (
     <div className="flex min-h-11 items-center justify-between gap-3 text-sm">

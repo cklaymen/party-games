@@ -1,4 +1,8 @@
-import { characterIds, type CharacterId, type RoomSummary } from "@mystery-game/contracts";
+import {
+  characterIds,
+  type CharacterId,
+  type RoomSummary,
+} from "@mystery-game/contracts";
 import { useT } from "@party-games/ui";
 import { CharacterCard } from "./CharacterCard.js";
 import { lobbyMessages } from "./i18n.js";
@@ -13,9 +17,7 @@ export function CharacterPicker({ players, myId, onChoose }: Props) {
   const t = useT(lobbyMessages);
   return (
     <section aria-label={t("select_character")}>
-      <h2 className="m-0 mb-2 text-lg font-normal">
-        {t("select_character")}
-      </h2>
+      <h2 className="m-0 mb-2 text-lg font-normal">{t("select_character")}</h2>
       <div className="grid grid-cols-3 gap-2">
         {characterIds.map((id) => {
           const owner = players.find((p) => p.characterId === id);

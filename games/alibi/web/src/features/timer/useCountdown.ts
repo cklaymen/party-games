@@ -36,5 +36,8 @@ export function useCountdown(timer: GameTimer): Countdown | null {
 
   if (!timer || deadline === null) return null;
   const leftMs = Math.max(0, deadline - now);
-  return { leftMs, fraction: timer.durationMs > 0 ? Math.min(1, leftMs / timer.durationMs) : 0 };
+  return {
+    leftMs,
+    fraction: timer.durationMs > 0 ? Math.min(1, leftMs / timer.durationMs) : 0,
+  };
 }

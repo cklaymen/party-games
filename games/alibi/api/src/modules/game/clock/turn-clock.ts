@@ -28,10 +28,19 @@ interface RoomTimers {
   disprove: Countdown | null;
 }
 
-const TURN_START_EVENTS = new Set(["game_started", "turn_ended", "turn_skipped", "turn_timed_out"]);
+const TURN_START_EVENTS = new Set([
+  "game_started",
+  "turn_ended",
+  "turn_skipped",
+  "turn_timed_out",
+]);
 
-function lastIndexWhere(play: PlayState, test: (type: string) => boolean): number {
-  for (let i = play.events.length - 1; i >= 0; i--) if (test(play.events[i]!.type)) return i;
+function lastIndexWhere(
+  play: PlayState,
+  test: (type: string) => boolean,
+): number {
+  for (let i = play.events.length - 1; i >= 0; i--)
+    if (test(play.events[i]!.type)) return i;
   return -1;
 }
 
@@ -40,8 +49,10 @@ export function turnKeyOf(game: Game, play: PlayState): string {
   return `${game.id}:${lastIndexWhere(play, (t) => TURN_START_EVENTS.has(t))}`;
 }
 
-const limitMs = (sec: number | null, override: number | undefined): number | null =>
-  override ?? (sec === null ? null : sec * 1000);
+const limitMs = (
+  sec: number | null,
+  override: number | undefined,
+): number | null => override ?? (sec === null ? null : sec * 1000);
 
 /**
  * Turn and disprove countdowns per session. `sync` is called after every saved
@@ -75,7 +86,10 @@ export class TurnClock implements OnModuleDestroy {
       const turnMs = limitMs(game.settings.turnTimeLimitSec, override.turn);
       state = {
         turnKey,
-        turn: turnMs === null ? null : this.countdown(turnKey, play.turn.playerId, turnMs),
+        turn:
+          turnMs === null
+            ? null
+            : this.countdown(turnKey, play.turn.playerId, turnMs),
         disprove: null,
       };
       this.rooms.set(code, state);
@@ -87,15 +101,22 @@ export class TurnClock implements OnModuleDestroy {
       const disproveKey = `${turnKey}:${lastIndexWhere(play, (t) => t === "suggested")}`;
       if (state.disprove?.key !== disproveKey) {
         this.stop(state.disprove);
-        const ms = limitMs(game.settings.disproveTimeLimitSec, override.disprove);
-        state.disprove = ms === null ? null : this.countdown(disproveKey, pending.disproverId, ms);
+        const ms = limitMs(
+          game.settings.disproveTimeLimitSec,
+          override.disprove,
+        );
+        state.disprove =
+          ms === null
+            ? null
+            : this.countdown(disproveKey, pending.disproverId, ms);
         if (state.disprove) this.run(state.disprove, "disprove", onExpire);
       }
       return;
     }
     this.stop(state.disprove);
     state.disprove = null;
-    if (state.turn && state.turn.startedAt === null) this.run(state.turn, "turn", onExpire);
+    if (state.turn && state.turn.startedAt === null)
+      this.run(state.turn, "turn", onExpire);
   }
 
   /** The countdown players see: the disprove one while it runs, otherwise the turn one. */
@@ -148,8 +169,19 @@ export class TurnClock implements OnModuleDestroy {
     this.overrides.clear();
   }
 
-  private countdown(key: string, playerId: string, durationMs: number): Countdown {
-    return { key, playerId, durationMs, remainingMs: durationMs, startedAt: null, cancel: null };
+  private countdown(
+    key: string,
+    playerId: string,
+    durationMs: number,
+  ): Countdown {
+    return {
+      key,
+      playerId,
+      durationMs,
+      remainingMs: durationMs,
+      startedAt: null,
+      cancel: null,
+    };
   }
 
   private run(c: Countdown, kind: TimerKind, onExpire: ExpireHandler): void {
@@ -172,6 +204,9 @@ export class TurnClock implements OnModuleDestroy {
 
   private remaining(c: Countdown): number {
     if (c.startedAt === null) return Math.max(0, Math.round(c.remainingMs));
-    return Math.max(0, Math.round(c.remainingMs - (this.clock.now() - c.startedAt)));
+    return Math.max(
+      0,
+      Math.round(c.remainingMs - (this.clock.now() - c.startedAt)),
+    );
   }
 }

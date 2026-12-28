@@ -8,10 +8,15 @@ import type {
   RoomSummary,
 } from "@mystery-game/contracts";
 import { GameContext, type GameContextValue } from "../features/game/index.js";
-import { ReplayContext, type ReplayContextValue } from "../features/replay/index.js";
+import {
+  ReplayContext,
+  type ReplayContextValue,
+} from "../features/replay/index.js";
 
 /** Closed replay with vi.fn actions. */
-export function fakeReplay(overrides: Partial<ReplayContextValue> = {}): ReplayContextValue {
+export function fakeReplay(
+  overrides: Partial<ReplayContextValue> = {},
+): ReplayContextValue {
   return {
     replay: null,
     step: 0,
@@ -52,11 +57,30 @@ export const testGame: PublicGameState = {
   gameId: "game-1",
   status: "IN_PROGRESS",
   players: [
-    { id: "p1", name: "Alice", characterId: "red", cardCount: 9, eliminated: false, presence: "online" },
-    { id: "p2", name: "Bob", characterId: "blue", cardCount: 9, eliminated: false, presence: "online" },
+    {
+      id: "p1",
+      name: "Alice",
+      characterId: "red",
+      cardCount: 9,
+      eliminated: false,
+      presence: "online",
+    },
+    {
+      id: "p2",
+      name: "Bob",
+      characterId: "blue",
+      cardCount: 9,
+      eliminated: false,
+      presence: "online",
+    },
   ],
   turnOrder: ["p1", "p2"],
-  turn: { playerId: "p1", dice: null, hasMoved: false, pendingSuggestion: null },
+  turn: {
+    playerId: "p1",
+    dice: null,
+    hasMoved: false,
+    pendingSuggestion: null,
+  },
   pawns: [],
   weapons: [],
   events: [],

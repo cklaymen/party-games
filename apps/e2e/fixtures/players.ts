@@ -1,4 +1,11 @@
-import { expect, test as base, type Browser, type BrowserContext, type Page, type TestInfo } from "@playwright/test";
+import {
+  expect,
+  test as base,
+  type Browser,
+  type BrowserContext,
+  type Page,
+  type TestInfo,
+} from "@playwright/test";
 import { GamePage } from "../pages/GamePage.js";
 import { JoinPage } from "../pages/JoinPage.js";
 import { RoomPage } from "../pages/RoomPage.js";
@@ -20,7 +27,14 @@ export interface Table {
 }
 
 /** Default seats: the host plays red, so the host moves first. */
-const CHARACTERS = ["Ms. Red", "Col. Yellow", "Mrs. White", "Mr. Green", "Mrs. Blue", "Prof. Purple"];
+const CHARACTERS = [
+  "Ms. Red",
+  "Col. Yellow",
+  "Mrs. White",
+  "Mr. Green",
+  "Mrs. Blue",
+  "Prof. Purple",
+];
 const NAMES = ["Ada", "Bob", "Cyd", "Dan", "Eve", "Fay"];
 
 type Fixtures = {
@@ -30,10 +44,19 @@ type Fixtures = {
    */
   table: (n: number) => Promise<Table>;
   /** A fresh browser context with the project's device settings (closed after the test). */
-  newPage: () => Promise<{ page: Page; context: BrowserContext; join: JoinPage; room: RoomPage; game: GamePage }>;
+  newPage: () => Promise<{
+    page: Page;
+    context: BrowserContext;
+    join: JoinPage;
+    room: RoomPage;
+    game: GamePage;
+  }>;
 };
 
-async function contextFor(browser: Browser, testInfo: TestInfo): Promise<BrowserContext> {
+async function contextFor(
+  browser: Browser,
+  testInfo: TestInfo,
+): Promise<BrowserContext> {
   const u = testInfo.project.use;
   return browser.newContext({
     ...(u.viewport ? { viewport: u.viewport } : {}),
@@ -53,7 +76,13 @@ export const test = base.extend<Fixtures>({
       const context = await contextFor(browser, testInfo);
       contexts.push(context);
       const page = await context.newPage();
-      return { page, context, join: new JoinPage(page), room: new RoomPage(page), game: new GamePage(page) };
+      return {
+        page,
+        context,
+        join: new JoinPage(page),
+        room: new RoomPage(page),
+        game: new GamePage(page),
+      };
     });
     for (const c of contexts) await c.close();
   },

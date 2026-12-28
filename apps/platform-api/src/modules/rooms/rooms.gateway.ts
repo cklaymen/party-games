@@ -21,7 +21,9 @@ interface SocketData {
   path: "/socket.io",
   cors: { origin: process.env.WEB_ORIGIN ?? "http://localhost:5173" },
 })
-export class RoomsGateway implements OnGatewayInit, OnGatewayConnection, OnGatewayDisconnect {
+export class RoomsGateway
+  implements OnGatewayInit, OnGatewayConnection, OnGatewayDisconnect
+{
   private readonly logger = new Logger(RoomsGateway.name);
 
   public constructor(
@@ -33,7 +35,10 @@ export class RoomsGateway implements OnGatewayInit, OnGatewayConnection, OnGatew
     this.notifier.server = server;
     server.use((socket, next) => {
       const auth = socket.handshake.auth as { token?: unknown } | undefined;
-      const member = typeof auth?.token === "string" ? this.rooms.authenticate(auth.token) : undefined;
+      const member =
+        typeof auth?.token === "string"
+          ? this.rooms.authenticate(auth.token)
+          : undefined;
       if (!member) {
         next(new Error("UNAUTHORIZED"));
         return;
@@ -56,14 +61,15 @@ export class RoomsGateway implements OnGatewayInit, OnGatewayConnection, OnGatew
     for (const [event, command] of Object.entries(roomCommands)) {
       socket.on(event, (...args: unknown[]) => {
         const { payload, ack } = splitArgs(args);
-        new Promise<void | (() => void)>((resolve) => resolve(command(this.rooms, roomCode, memberId, payload)))
-          .then(
-            (afterAck) => {
-              ack(ackOk());
-              if (typeof afterAck === "function") afterAck();
-            },
-            (err: unknown) => ack(ackError(err)),
-          );
+        new Promise<void | (() => void)>((resolve) =>
+          resolve(command(this.rooms, roomCode, memberId, payload)),
+        ).then(
+          (afterAck) => {
+            ack(ackOk());
+            if (typeof afterAck === "function") afterAck();
+          },
+          (err: unknown) => ack(ackError(err)),
+        );
       });
     }
 
@@ -72,7 +78,9 @@ export class RoomsGateway implements OnGatewayInit, OnGatewayConnection, OnGatew
     } catch (err) {
       this.logger.error(err);
     }
-    this.rooms.socketConnected(roomCode, memberId).catch((err: unknown) => this.logger.error(err));
+    this.rooms
+      .socketConnected(roomCode, memberId)
+      .catch((err: unknown) => this.logger.error(err));
   }
 
   public handleDisconnect(socket: Socket): void {

@@ -13,7 +13,8 @@ import { isValidSettings } from "./settings.js";
 
 export const MAX_PLAYERS = 6;
 
-const isPlayer = (game: Game, id: PlayerId) => game.players.some((p) => p.id === id);
+const isPlayer = (game: Game, id: PlayerId) =>
+  game.players.some((p) => p.id === id);
 
 /**
  * New session in LOBBY without players (the platform adds them). The game id
@@ -54,11 +55,17 @@ export function updateSettings(
  * An existing player leaves the game unchanged.
  * GAME_ALREADY_STARTED | GAME_FULL
  */
-export function addPlayer(game: Game, player: { id: PlayerId; nick: string }): GameResult {
+export function addPlayer(
+  game: Game,
+  player: { id: PlayerId; nick: string },
+): GameResult {
   if (game.phase !== "LOBBY") return fail("GAME_ALREADY_STARTED");
   if (isPlayer(game, player.id)) return ok(game);
   if (game.players.length >= game.maxPlayers) return fail("GAME_FULL");
-  return ok({ ...game, players: [...game.players, { id: player.id, name: player.nick }] });
+  return ok({
+    ...game,
+    players: [...game.players, { id: player.id, name: player.nick }],
+  });
 }
 
 /**
@@ -67,33 +74,55 @@ export function addPlayer(game: Game, player: { id: PlayerId; nick: string }): G
  * other reasons are refused. The host is not changed (the platform sends it).
  * PLAYER_NOT_FOUND | GAME_ALREADY_STARTED
  */
-export function removePlayer(game: Game, playerId: PlayerId, reason: RemoveReason): GameResult {
+export function removePlayer(
+  game: Game,
+  playerId: PlayerId,
+  reason: RemoveReason,
+): GameResult {
   if (!isPlayer(game, playerId)) return fail("PLAYER_NOT_FOUND");
-  if (game.phase === "LOBBY") return ok({ ...game, players: game.players.filter((p) => p.id !== playerId) });
+  if (game.phase === "LOBBY")
+    return ok({
+      ...game,
+      players: game.players.filter((p) => p.id !== playerId),
+    });
   if (reason !== "left") return fail("GAME_ALREADY_STARTED");
   if (game.left.includes(playerId)) return ok(game);
   return ok({ ...game, left: [...game.left, playerId] });
 }
 
 /** GAME_NOT_IN_LOBBY | PLAYER_NOT_FOUND | CHARACTER_TAKEN */
-export function chooseCharacter(game: Game, playerId: PlayerId, characterId: CharacterId): GameResult {
+export function chooseCharacter(
+  game: Game,
+  playerId: PlayerId,
+  characterId: CharacterId,
+): GameResult {
   if (game.phase !== "LOBBY") return fail("GAME_NOT_IN_LOBBY");
   if (!isPlayer(game, playerId)) return fail("PLAYER_NOT_FOUND");
-  if (game.players.some((p) => p.id !== playerId && p.characterId === characterId))
+  if (
+    game.players.some((p) => p.id !== playerId && p.characterId === characterId)
+  )
     return fail("CHARACTER_TAKEN");
   return ok({
     ...game,
-    players: game.players.map((p) => (p.id === playerId ? { ...p, characterId } : p)),
+    players: game.players.map((p) =>
+      p.id === playerId ? { ...p, characterId } : p,
+    ),
   });
 }
 
 /** Any phase. PLAYER_NOT_FOUND */
-export function renamePlayer(game: Game, playerId: PlayerId, name: string): GameResult {
+export function renamePlayer(
+  game: Game,
+  playerId: PlayerId,
+  name: string,
+): GameResult {
   if (!isPlayer(game, playerId)) return fail("PLAYER_NOT_FOUND");
   const trimmed = name.trim();
   return ok({
     ...game,
-    players: game.players.map((p) => (p.id === playerId ? { ...p, name: trimmed } : p)),
+    players: game.players.map((p) =>
+      p.id === playerId ? { ...p, name: trimmed } : p,
+    ),
   });
 }
 
@@ -109,9 +138,14 @@ export function setHost(game: Game, hostId: PlayerId): Game {
  * start. Host only.
  * NOT_HOST | GAME_NOT_FINISHED
  */
-export function returnToLobby(game: Game, byPlayerId: PlayerId, newId: GameId): GameResult {
+export function returnToLobby(
+  game: Game,
+  byPlayerId: PlayerId,
+  newId: GameId,
+): GameResult {
   if (byPlayerId !== game.hostId) return fail("NOT_HOST");
-  if (game.phase !== "FINISHED" || !game.play?.winner) return fail("GAME_NOT_FINISHED");
+  if (game.phase !== "FINISHED" || !game.play?.winner)
+    return fail("GAME_NOT_FINISHED");
   const { winner, envelope } = game.play;
   return ok({
     ...game,
@@ -123,7 +157,8 @@ export function returnToLobby(game: Game, byPlayerId: PlayerId, newId: GameId): 
     lastPlay: { play: game.play, players: game.players },
     lastResult: {
       winnerId: winner.playerId,
-      winnerName: game.players.find((p) => p.id === winner.playerId)?.name ?? "",
+      winnerName:
+        game.players.find((p) => p.id === winner.playerId)?.name ?? "",
       reason: winner.reason,
       envelope,
     },
@@ -136,7 +171,11 @@ export function returnToLobby(game: Game, byPlayerId: PlayerId, newId: GameId): 
  * are cleared so an older game's summary is not mistaken for this one. Host only.
  * NOT_HOST | GAME_NOT_IN_PROGRESS
  */
-export function endGame(game: Game, byPlayerId: PlayerId, newId: GameId): GameResult {
+export function endGame(
+  game: Game,
+  byPlayerId: PlayerId,
+  newId: GameId,
+): GameResult {
   if (byPlayerId !== game.hostId) return fail("NOT_HOST");
   if (game.phase !== "IN_PROGRESS") return fail("GAME_NOT_IN_PROGRESS");
   return ok({

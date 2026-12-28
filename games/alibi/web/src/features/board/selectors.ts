@@ -19,7 +19,10 @@ export function pawnLocation(
 }
 
 /** Where my own pawn stands. */
-export function myLocation(game: PublicGameState, myId: string): Location | undefined {
+export function myLocation(
+  game: PublicGameState,
+  myId: string,
+): Location | undefined {
   const me = myPlayer(game, myId);
   return me ? pawnLocation(game, me.characterId) : undefined;
 }
@@ -36,7 +39,9 @@ export interface RoomContents {
 }
 
 /** Pawns and weapons per room, each in canonical id order (stable slots). */
-export function roomSlots(game: PublicGameState): Partial<Record<RoomId, RoomContents>> {
+export function roomSlots(
+  game: PublicGameState,
+): Partial<Record<RoomId, RoomContents>> {
   const out: Partial<Record<RoomId, RoomContents>> = {};
   const get = (r: RoomId) => (out[r] ??= { pawns: [], weapons: [] });
   for (const id of characterIds) {
@@ -88,12 +93,20 @@ export function placeWeapons(game: PublicGameState): PlacedWeapon[] {
     const w = game.weapons.find((x) => x.weaponId === weaponId);
     if (!w) return [];
     const index = slots[w.roomId]?.weapons.indexOf(weaponId) ?? 0;
-    return [{ weaponId, roomId: w.roomId, point: roomSlot(ROOM_RECTS[w.roomId], "weapon", index) }];
+    return [
+      {
+        weaponId,
+        roomId: w.roomId,
+        point: roomSlot(ROOM_RECTS[w.roomId], "weapon", index),
+      },
+    ];
   });
 }
 
 export function locationKey(loc: Location): string {
-  return loc.kind === "room" ? `room:${loc.roomId}` : `cell:${loc.position.row}:${loc.position.col}`;
+  return loc.kind === "room"
+    ? `room:${loc.roomId}`
+    : `cell:${loc.position.row}:${loc.position.col}`;
 }
 
 export interface BoardHighlights {
@@ -106,7 +119,9 @@ export interface BoardHighlights {
 /** The active player's pawn and the current turn's suggestion (until the turn ends). */
 export function boardHighlights(game: PublicGameState): BoardHighlights {
   const active =
-    game.status === "IN_PROGRESS" ? game.players.find((p) => p.id === game.turn.playerId) : undefined;
+    game.status === "IN_PROGRESS"
+      ? game.players.find((p) => p.id === game.turn.playerId)
+      : undefined;
   const s = currentTurnSuggestion(game)?.suggestion;
   return {
     activeCharacter: active?.characterId ?? null,

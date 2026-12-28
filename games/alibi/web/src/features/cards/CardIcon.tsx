@@ -8,7 +8,11 @@ type Props = { id: CardId; size?: number };
 export function CardIcon({ id, size = 20 }: Props) {
   if (isCharacter(id))
     return (
-      <span aria-hidden="true" className="inline-flex shrink-0" data-card-icon={id}>
+      <span
+        aria-hidden="true"
+        className="inline-flex shrink-0"
+        data-card-icon={id}
+      >
         <CharacterAvatar id={id} size={size} />
       </span>
     );

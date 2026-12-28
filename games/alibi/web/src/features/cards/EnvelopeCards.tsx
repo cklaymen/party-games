@@ -15,7 +15,9 @@ export function EnvelopeCards({ envelope, caption, compact = false }: Props) {
   const t = useT(cardMessages);
   return (
     <section aria-label={t("envelope")} className="flex flex-col gap-2">
-      <h3 className="m-0 text-sm font-bold text-muted">{caption ?? t("envelope")}</h3>
+      <h3 className="m-0 text-sm font-bold text-muted">
+        {caption ?? t("envelope")}
+      </h3>
       <ul className="m-0 grid list-none grid-cols-1 gap-2 p-0 min-[400px]:grid-cols-3">
         {[envelope.suspect, envelope.weapon, envelope.room].map((card) => (
           <li key={card} className="min-w-0">

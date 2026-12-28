@@ -108,6 +108,7 @@ One-time server setup:
 ## Tests and quality
 
 ```bash
+pnpm format        # Prettier + Tailwind class sorting: write (`pnpm format:check` only checks; *.md is not formatted)
 pnpm lint          # ESLint: platform/game independence, layers, feature boundaries
 pnpm typecheck     # TypeScript in all packages
 pnpm test          # unit tests: domains, APIs, webs, packages (Vitest)

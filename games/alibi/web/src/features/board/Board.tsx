@@ -1,6 +1,24 @@
-import { useState, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactNode } from "react";
-import { ArrowDownLeft, ArrowDownRight, ArrowUpLeft, ArrowUpRight, Minus, Plus, RotateCcw } from "lucide-react";
-import type { Location, PrivateGameState, PublicGameState } from "@mystery-game/contracts";
+import {
+  useState,
+  type KeyboardEvent,
+  type MouseEvent,
+  type PointerEvent,
+  type ReactNode,
+} from "react";
+import {
+  ArrowDownLeft,
+  ArrowDownRight,
+  ArrowUpLeft,
+  ArrowUpRight,
+  Minus,
+  Plus,
+  RotateCcw,
+} from "lucide-react";
+import type {
+  Location,
+  PrivateGameState,
+  PublicGameState,
+} from "@mystery-game/contracts";
 import {
   CELLS,
   CENTER_RECT,
@@ -28,7 +46,12 @@ import {
   viewBoxAttr,
 } from "./geometry.js";
 import { boardMessages } from "./i18n.js";
-import { boardHighlights, locationKey, placePawns, placeWeapons } from "./selectors.js";
+import {
+  boardHighlights,
+  locationKey,
+  placePawns,
+  placeWeapons,
+} from "./selectors.js";
 import { useBoardView } from "./useBoardView.js";
 
 type Props = {
@@ -44,7 +67,12 @@ type Props = {
 };
 
 /** Board corner each passage room touches, and the arrow towards its partner. */
-const PASSAGE_MARKERS: Partial<Record<RoomId, { corner: "tl" | "tr" | "bl" | "br"; Icon: typeof ArrowUpLeft }>> = {
+const PASSAGE_MARKERS: Partial<
+  Record<
+    RoomId,
+    { corner: "tl" | "tr" | "bl" | "br"; Icon: typeof ArrowUpLeft }
+  >
+> = {
   kitchen: { corner: "tl", Icon: ArrowDownRight },
   conservatory: { corner: "tr", Icon: ArrowDownLeft },
   lounge: { corner: "bl", Icon: ArrowUpRight },
@@ -54,40 +82,74 @@ const PASSAGE_MARKERS: Partial<Record<RoomId, { corner: "tl" | "tr" | "bl" | "br
 const PAWN_R = 7;
 const WEAPON_R = 7;
 
-type Token = { kind: "pawn"; id: CharacterId } | { kind: "weapon"; id: WeaponId };
-const sameToken = (a: Token | null, b: Token) => a?.kind === b.kind && a.id === b.id;
+type Token =
+  { kind: "pawn"; id: CharacterId } | { kind: "weapon"; id: WeaponId };
+const sameToken = (a: Token | null, b: Token) =>
+  a?.kind === b.kind && a.id === b.id;
 
-export function Board({ game, me, myId, onMove, toolbarStart, animate = true }: Props) {
+export function Board({
+  game,
+  me,
+  myId,
+  onMove,
+  toolbarStart,
+  animate = true,
+}: Props) {
   const t = useT(boardMessages);
   const card = useT(cardMessages);
-  const { view, svgRef, zoomed, zoomIn, zoomOut, reset, handlers } = useBoardView();
+  const { view, svgRef, zoomed, zoomIn, zoomOut, reset, handlers } =
+    useBoardView();
   const myCharacter = myPlayer(game, myId)?.characterId;
   const reachable = onMove ? (me?.reachable ?? []) : [];
   const highlights = boardHighlights(game);
-  const [tip, setTip] = useState<{ token: Token; point: Point; text: string; pinned: boolean } | null>(null);
+  const [tip, setTip] = useState<{
+    token: Token;
+    point: Point;
+    text: string;
+    pinned: boolean;
+  } | null>(null);
 
   /** Tap on a pawn/weapon: moves there if its room is reachable, else toggles its tooltip. */
-  const tokenHandlers = (token: Token, roomId: RoomId | null, point: Point, text: string) => ({
+  const tokenHandlers = (
+    token: Token,
+    roomId: RoomId | null,
+    point: Point,
+    text: string,
+  ) => ({
     onClick: (e: MouseEvent<SVGGElement>) => {
       e.stopPropagation();
-      const target = roomId ? reachable.find((l) => l.kind === "room" && l.roomId === roomId) : undefined;
+      const target = roomId
+        ? reachable.find((l) => l.kind === "room" && l.roomId === roomId)
+        : undefined;
       if (target) {
         setTip(null);
         activate(target);
         return;
       }
-      setTip((cur) => (cur?.pinned && sameToken(cur.token, token) ? null : { token, point, text, pinned: true }));
+      setTip((cur) =>
+        cur?.pinned && sameToken(cur.token, token)
+          ? null
+          : { token, point, text, pinned: true },
+      );
     },
     onPointerEnter: (e: PointerEvent<SVGGElement>) => {
-      if (e.pointerType === "mouse") setTip((cur) => (cur?.pinned ? cur : { token, point, text, pinned: false }));
+      if (e.pointerType === "mouse")
+        setTip((cur) =>
+          cur?.pinned ? cur : { token, point, text, pinned: false },
+        );
     },
     onPointerLeave: (e: PointerEvent<SVGGElement>) => {
-      if (e.pointerType === "mouse") setTip((cur) => (cur && !cur.pinned && sameToken(cur.token, token) ? null : cur));
+      if (e.pointerType === "mouse")
+        setTip((cur) =>
+          cur && !cur.pinned && sameToken(cur.token, token) ? null : cur,
+        );
     },
   });
   const pawnTip = (characterId: CharacterId) => {
     const player = game.players.find((p) => p.characterId === characterId);
-    return player ? t("playedBy", { character: card(characterId), player: player.name }) : card(characterId);
+    return player
+      ? t("playedBy", { character: card(characterId), player: player.name })
+      : card(characterId);
   };
 
   const activate = (to: Location) => onMove?.(to);
@@ -99,7 +161,9 @@ export function Board({ game, me, myId, onMove, toolbarStart, animate = true }: 
   };
 
   const corridorCells = CELLS.flatMap((row, r) =>
-    row.flatMap((cell, c) => (cell.kind === "corridor" ? [{ row: r, col: c }] : [])),
+    row.flatMap((cell, c) =>
+      cell.kind === "corridor" ? [{ row: r, col: c }] : [],
+    ),
   );
 
   return (
@@ -130,7 +194,12 @@ export function Board({ game, me, myId, onMove, toolbarStart, animate = true }: 
             );
           })}
           {/* Centre block */}
-          <rect {...rectBox(CENTER_RECT)} fill="var(--board-void)" stroke="var(--board-line)" strokeWidth={2} />
+          <rect
+            {...rectBox(CENTER_RECT)}
+            fill="var(--board-void)"
+            stroke="var(--board-line)"
+            strokeWidth={2}
+          />
           {/* Rooms */}
           {roomIds.map((roomId) => (
             <rect
@@ -157,12 +226,29 @@ export function Board({ game, me, myId, onMove, toolbarStart, animate = true }: 
             if (!marker || !SECRET_PASSAGES[roomId]) return null;
             const b = rectBox(ROOM_RECTS[roomId]);
             const x = marker.corner.endsWith("l") ? b.x : b.x + b.width - CELL;
-            const y = marker.corner.startsWith("t") ? b.y : b.y + b.height - CELL;
+            const y = marker.corner.startsWith("t")
+              ? b.y
+              : b.y + b.height - CELL;
             const { Icon } = marker;
             return (
               <g key={`passage-${roomId}`}>
-                <rect x={x + 2} y={y + 2} width={CELL - 4} height={CELL - 4} rx={3} fill="var(--board-door)" />
-                <Icon x={x + 4} y={y + 4} width={CELL - 8} height={CELL - 8} color="var(--board-corridor)" strokeWidth={3} aria-hidden="true" />
+                <rect
+                  x={x + 2}
+                  y={y + 2}
+                  width={CELL - 4}
+                  height={CELL - 4}
+                  rx={3}
+                  fill="var(--board-door)"
+                />
+                <Icon
+                  x={x + 4}
+                  y={y + 4}
+                  width={CELL - 8}
+                  height={CELL - 8}
+                  color="var(--board-corridor)"
+                  strokeWidth={3}
+                  aria-hidden="true"
+                />
               </g>
             );
           })}
@@ -177,7 +263,10 @@ export function Board({ game, me, myId, onMove, toolbarStart, animate = true }: 
                 key={locationKey(to)}
                 role="button"
                 tabIndex={0}
-                aria-label={t("moveToCell", { row: to.position.row + 1, col: to.position.col + 1 })}
+                aria-label={t("moveToCell", {
+                  row: to.position.row + 1,
+                  col: to.position.col + 1,
+                })}
                 className="group cursor-pointer outline-none"
                 onClick={() => activate(to)}
                 onKeyDown={onKey(to)}
@@ -248,9 +337,32 @@ export function Board({ game, me, myId, onMove, toolbarStart, animate = true }: 
           const p = roomSlot(ROOM_RECTS[roomId], "label");
           const x = p.x - card(roomId).length * 3.4 - 12;
           return (
-            <g key={`room-card-${roomId}`} role="img" aria-label={t("roomCard")} pointerEvents="none">
-              <rect x={x} y={p.y - 6.5} width={9} height={13} rx={1.5} fill="var(--brand)" stroke="var(--fg)" strokeWidth={1} />
-              <rect x={x + 2} y={p.y - 4.5} width={5} height={9} rx={1} fill="none" stroke="var(--surface)" strokeWidth={1} />
+            <g
+              key={`room-card-${roomId}`}
+              role="img"
+              aria-label={t("roomCard")}
+              pointerEvents="none"
+            >
+              <rect
+                x={x}
+                y={p.y - 6.5}
+                width={9}
+                height={13}
+                rx={1.5}
+                fill="var(--brand)"
+                stroke="var(--fg)"
+                strokeWidth={1}
+              />
+              <rect
+                x={x + 2}
+                y={p.y - 4.5}
+                width={5}
+                height={9}
+                rx={1}
+                fill="none"
+                stroke="var(--surface)"
+                strokeWidth={1}
+              />
             </g>
           );
         })}
@@ -263,10 +375,18 @@ export function Board({ game, me, myId, onMove, toolbarStart, animate = true }: 
               <g
                 key={weaponId}
                 role="img"
-                aria-label={t("weapon", { weapon: card(weaponId), room: card(roomId) })}
+                aria-label={t("weapon", {
+                  weapon: card(weaponId),
+                  room: card(roomId),
+                })}
                 className={`cursor-pointer ${animate ? "transition-transform duration-500 ease-out motion-reduce:transition-none" : ""}`}
                 style={{ transform: `translate(${point.x}px, ${point.y}px)` }}
-                {...tokenHandlers({ kind: "weapon", id: weaponId }, roomId, point, card(weaponId))}
+                {...tokenHandlers(
+                  { kind: "weapon", id: weaponId },
+                  roomId,
+                  point,
+                  card(weaponId),
+                )}
               >
                 {highlights.suggestedWeapon === weaponId && (
                   <rect
@@ -292,7 +412,15 @@ export function Board({ game, me, myId, onMove, toolbarStart, animate = true }: 
                   stroke="var(--line)"
                   strokeWidth={1}
                 />
-                <Icon x={-5} y={-5} width={10} height={10} color="var(--fg)" strokeWidth={2.25} aria-hidden="true" />
+                <Icon
+                  x={-5}
+                  y={-5}
+                  width={10}
+                  height={10}
+                  color="var(--fg)"
+                  strokeWidth={2.25}
+                  aria-hidden="true"
+                />
               </g>
             );
           })}
@@ -306,7 +434,10 @@ export function Board({ game, me, myId, onMove, toolbarStart, animate = true }: 
               role="img"
               aria-label={
                 location.kind === "room"
-                  ? t("pawnInRoom", { character: card(characterId), room: card(location.roomId) })
+                  ? t("pawnInRoom", {
+                      character: card(characterId),
+                      room: card(location.roomId),
+                    })
                   : t("pawnInCorridor", { character: card(characterId) })
               }
               className={`cursor-pointer ${animate ? "transition-transform duration-500 ease-out motion-reduce:transition-none" : ""}`}
@@ -319,16 +450,41 @@ export function Board({ game, me, myId, onMove, toolbarStart, animate = true }: 
               )}
             >
               {highlights.suggestedCharacter === characterId && (
-                <circle data-highlight="suggested"
-                    pointerEvents="none" r={PAWN_R + 5.5} fill="none" stroke="var(--board-suggested)" strokeWidth={2} strokeDasharray="3 2" />
+                <circle
+                  data-highlight="suggested"
+                  pointerEvents="none"
+                  r={PAWN_R + 5.5}
+                  fill="none"
+                  stroke="var(--board-suggested)"
+                  strokeWidth={2}
+                  strokeDasharray="3 2"
+                />
               )}
               {highlights.activeCharacter === characterId && (
-                <circle data-highlight="active" pointerEvents="none" className="board-active-ring" r={PAWN_R + 4} fill="none" stroke="var(--board-active)" strokeWidth={2.5} />
+                <circle
+                  data-highlight="active"
+                  pointerEvents="none"
+                  className="board-active-ring"
+                  r={PAWN_R + 4}
+                  fill="none"
+                  stroke="var(--board-active)"
+                  strokeWidth={2.5}
+                />
               )}
               {characterId === myCharacter && (
-                <circle r={PAWN_R + 2.5} fill="none" stroke="var(--brand-strong)" strokeWidth={2} />
+                <circle
+                  r={PAWN_R + 2.5}
+                  fill="none"
+                  stroke="var(--brand-strong)"
+                  strokeWidth={2}
+                />
               )}
-              <circle r={PAWN_R} fill={characterColorVar[characterId]} stroke="var(--fg)" strokeWidth={1.5} />
+              <circle
+                r={PAWN_R}
+                fill={characterColorVar[characterId]}
+                stroke="var(--fg)"
+                strokeWidth={1.5}
+              />
             </g>
           ))}
         </g>

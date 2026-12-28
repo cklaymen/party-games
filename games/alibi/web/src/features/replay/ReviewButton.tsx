@@ -30,7 +30,12 @@ export function ReviewButton() {
 
   return (
     <>
-      <button type="button" className={secondaryButtonClass} disabled={busy} onClick={() => void click()}>
+      <button
+        type="button"
+        className={secondaryButtonClass}
+        disabled={busy}
+        onClick={() => void click()}
+      >
         <History aria-hidden="true" className="size-5" />
         {t("review")}
       </button>

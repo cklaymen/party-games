@@ -1,4 +1,10 @@
-import { Controller, Get, Module, type DynamicModule, type INestApplication } from "@nestjs/common";
+import {
+  Controller,
+  Get,
+  Module,
+  type DynamicModule,
+  type INestApplication,
+} from "@nestjs/common";
 import { APP_FILTER } from "@nestjs/core";
 import { DEV_PLATFORM_SECRET } from "@party-games/game-sdk";
 import { AuthModule } from "./modules/auth/index.js";
@@ -26,10 +32,16 @@ export interface AppOptions {
 }
 
 /** `PLATFORM_SECRET`, or the fixed dev secret with `ENABLE_TEST_API=1`; refuses to start otherwise. */
-export function appOptionsFromEnv(env: NodeJS.ProcessEnv = process.env): AppOptions {
+export function appOptionsFromEnv(
+  env: NodeJS.ProcessEnv = process.env,
+): AppOptions {
   const enableTestApi = env.ENABLE_TEST_API === "1";
-  const platformSecret = env.PLATFORM_SECRET || (enableTestApi ? DEV_PLATFORM_SECRET : undefined);
-  if (!platformSecret) throw new Error("PLATFORM_SECRET is required (or ENABLE_TEST_API=1 for dev)");
+  const platformSecret =
+    env.PLATFORM_SECRET || (enableTestApi ? DEV_PLATFORM_SECRET : undefined);
+  if (!platformSecret)
+    throw new Error(
+      "PLATFORM_SECRET is required (or ENABLE_TEST_API=1 for dev)",
+    );
   return { enableTestApi, platformSecret };
 }
 

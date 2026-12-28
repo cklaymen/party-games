@@ -11,7 +11,17 @@ import {
   type CardId,
   type Game,
 } from "../src/index.js";
-import { cell, codeOf, diceRng, pid, play, room, started, unwrap, withState } from "./helpers.js";
+import {
+  cell,
+  codeOf,
+  diceRng,
+  pid,
+  play,
+  room,
+  started,
+  unwrap,
+  withState,
+} from "./helpers.js";
 
 const RED = pid("red");
 const WHITE = pid("white");
@@ -39,9 +49,19 @@ function inHall(extra: Parameters<typeof withState>[1] = {}): Game {
 describe("matchingCards", () => {
   it("returns hand cards named in the suggestion, in hand order", () => {
     expect(
-      matchingCards(["hall", "rope", "purple", "kitchen"], { suspect: "purple", weapon: "rope", room: "hall" }),
+      matchingCards(["hall", "rope", "purple", "kitchen"], {
+        suspect: "purple",
+        weapon: "rope",
+        room: "hall",
+      }),
     ).toEqual(["hall", "rope", "purple"]);
-    expect(matchingCards(["kitchen"], { suspect: "purple", weapon: "rope", room: "hall" })).toEqual([]);
+    expect(
+      matchingCards(["kitchen"], {
+        suspect: "purple",
+        weapon: "rope",
+        room: "hall",
+      }),
+    ).toEqual([]);
   });
 });
 
@@ -60,30 +80,56 @@ describe("makeSuggestion — when allowed", () => {
 
   it("staying in a room without moving does not allow a suggestion", () => {
     const g = inHall({ turn: { suggestionRoom: null } });
-    expect(codeOf(makeSuggestion(g, RED, "purple", "rope"))).toBe("CANNOT_SUGGEST");
+    expect(codeOf(makeSuggestion(g, RED, "purple", "rope"))).toBe(
+      "CANNOT_SUGGEST",
+    );
     const afterRoll = unwrap(rollDice(g, RED, diceRng(1, 1)));
-    expect(codeOf(makeSuggestion(afterRoll, RED, "purple", "rope"))).toBe("CANNOT_SUGGEST");
+    expect(codeOf(makeSuggestion(afterRoll, RED, "purple", "rope"))).toBe(
+      "CANNOT_SUGGEST",
+    );
   });
 
   it("not allowed on a corridor cell or in a room other than suggestionRoom", () => {
-    expect(codeOf(makeSuggestion(inHall({ pawns: { red: cell(7, 7) } }), RED, "purple", "rope"))).toBe(
-      "CANNOT_SUGGEST",
-    );
-    expect(codeOf(makeSuggestion(inHall({ pawns: { red: room("study") } }), RED, "purple", "rope"))).toBe(
-      "CANNOT_SUGGEST",
-    );
+    expect(
+      codeOf(
+        makeSuggestion(
+          inHall({ pawns: { red: cell(7, 7) } }),
+          RED,
+          "purple",
+          "rope",
+        ),
+      ),
+    ).toBe("CANNOT_SUGGEST");
+    expect(
+      codeOf(
+        makeSuggestion(
+          inHall({ pawns: { red: room("study") } }),
+          RED,
+          "purple",
+          "rope",
+        ),
+      ),
+    ).toBe("CANNOT_SUGGEST");
   });
 
   it("only one suggestion per turn", () => {
-    const g = unwrap(makeSuggestion(inHall({ hands: {} }), RED, "yellow", "wrench"));
-    expect(codeOf(makeSuggestion(g, RED, "yellow", "wrench"))).toBe("CANNOT_SUGGEST");
+    const g = unwrap(
+      makeSuggestion(inHall({ hands: {} }), RED, "yellow", "wrench"),
+    );
+    expect(codeOf(makeSuggestion(g, RED, "yellow", "wrench"))).toBe(
+      "CANNOT_SUGGEST",
+    );
   });
 
   it("common guards apply", () => {
-    expect(codeOf(makeSuggestion(inHall(), WHITE, "purple", "rope"))).toBe("NOT_YOUR_TURN");
-    expect(codeOf(makeSuggestion(inHall({ eliminated: [RED] }), RED, "purple", "rope"))).toBe(
-      "PLAYER_ELIMINATED",
+    expect(codeOf(makeSuggestion(inHall(), WHITE, "purple", "rope"))).toBe(
+      "NOT_YOUR_TURN",
     );
+    expect(
+      codeOf(
+        makeSuggestion(inHall({ eliminated: [RED] }), RED, "purple", "rope"),
+      ),
+    ).toBe("PLAYER_ELIMINATED");
   });
 });
 
@@ -107,9 +153,15 @@ describe("makeSuggestion — effects", () => {
   });
 
   it("does not summon a pawn already in the room, nor the suggester", () => {
-    const already = inHall({ pawns: { red: room("hall"), white: room("hall") } });
-    expect(play(unwrap(makeSuggestion(already, RED, "white", "rope"))).summonedTo).toEqual({});
-    expect(play(unwrap(makeSuggestion(inHall(), RED, "red", "rope"))).summonedTo).toEqual({});
+    const already = inHall({
+      pawns: { red: room("hall"), white: room("hall") },
+    });
+    expect(
+      play(unwrap(makeSuggestion(already, RED, "white", "rope"))).summonedTo,
+    ).toEqual({});
+    expect(
+      play(unwrap(makeSuggestion(inHall(), RED, "red", "rope"))).summonedTo,
+    ).toEqual({});
   });
 
   it("a summoned player can suggest on their next turn without moving", () => {
@@ -127,7 +179,9 @@ describe("makeSuggestion — effects", () => {
     g = unwrap(endTurn(g, RED));
     g = unwrap(rollDice(g, WHITE, diceRng(1, 1)));
     g = unwrap(movePawn(g, WHITE, cell(17, 11)));
-    expect(codeOf(makeSuggestion(g, WHITE, "green", "dagger"))).toBe("CANNOT_SUGGEST");
+    expect(codeOf(makeSuggestion(g, WHITE, "green", "dagger"))).toBe(
+      "CANNOT_SUGGEST",
+    );
   });
 });
 
@@ -136,7 +190,11 @@ describe("disprover resolution", () => {
     const p = play(unwrap(makeSuggestion(inHall(), RED, "purple", "rope")));
     // white has nothing, green has hall + purple
     expect(p.events.slice(-2)).toEqual([
-      { type: "suggested", playerId: RED, suggestion: { suspect: "purple", weapon: "rope", room: "hall" } },
+      {
+        type: "suggested",
+        playerId: RED,
+        suggestion: { suspect: "purple", weapon: "rope", room: "hall" },
+      },
       { type: "cannot_disprove", playerId: WHITE },
     ]);
     expect(p.turn.pendingSuggestion).toEqual({
@@ -150,7 +208,12 @@ describe("disprover resolution", () => {
     const g = inHall({
       pawns: { blue: room("hall") },
       turn: { playerId: BLUE, suggestionRoom: "hall" },
-      hands: { [RED]: [], [WHITE]: ["rope"], [GREEN]: ["hall"], [BLUE]: ["rope"] },
+      hands: {
+        [RED]: [],
+        [WHITE]: ["rope"],
+        [GREEN]: ["hall"],
+        [BLUE]: ["rope"],
+      },
     });
     const p = play(unwrap(makeSuggestion(g, BLUE, "purple", "rope")));
     expect(p.events.filter((e) => e.type === "cannot_disprove")).toEqual([
@@ -160,7 +223,11 @@ describe("disprover resolution", () => {
   });
 
   it("includes eliminated players in the queue", () => {
-    const p = play(unwrap(makeSuggestion(inHall({ eliminated: [GREEN] }), RED, "purple", "rope")));
+    const p = play(
+      unwrap(
+        makeSuggestion(inHall({ eliminated: [GREEN] }), RED, "purple", "rope"),
+      ),
+    );
     expect(p.turn.pendingSuggestion?.disproverId).toBe(GREEN);
   });
 
@@ -181,42 +248,64 @@ describe("disprove", () => {
   const pending = () => unwrap(makeSuggestion(inHall(), RED, "purple", "rope"));
 
   it("only the designated disprover may show", () => {
-    expect(codeOf(disprove(pending(), BLUE, "purple"))).toBe("NOT_YOUR_DISPROVE");
+    expect(codeOf(disprove(pending(), BLUE, "purple"))).toBe(
+      "NOT_YOUR_DISPROVE",
+    );
     expect(codeOf(disprove(pending(), RED, "rope"))).toBe("NOT_YOUR_DISPROVE");
     expect(codeOf(disprove(inHall(), GREEN, "hall"))).toBe("NOT_YOUR_DISPROVE");
   });
 
   it("must show a matching card from own hand", () => {
-    expect(codeOf(disprove(pending(), GREEN, "dagger"))).toBe("CARD_NOT_MATCHING");
-    expect(codeOf(disprove(pending(), GREEN, "rope"))).toBe("CARD_NOT_MATCHING");
+    expect(codeOf(disprove(pending(), GREEN, "dagger"))).toBe(
+      "CARD_NOT_MATCHING",
+    );
+    expect(codeOf(disprove(pending(), GREEN, "rope"))).toBe(
+      "CARD_NOT_MATCHING",
+    );
   });
 
   it("records a private reveal and a public event without the card", () => {
     const p = play(unwrap(disprove(pending(), GREEN, "purple")));
-    expect(p.reveals).toEqual([{ toPlayerId: RED, fromPlayerId: GREEN, cardId: "purple" }]);
-    expect(p.events.at(-1)).toEqual({ type: "card_shown", playerId: GREEN, toPlayerId: RED });
+    expect(p.reveals).toEqual([
+      { toPlayerId: RED, fromPlayerId: GREEN, cardId: "purple" },
+    ]);
+    expect(p.events.at(-1)).toEqual({
+      type: "card_shown",
+      playerId: GREEN,
+      toPlayerId: RED,
+    });
     expect(JSON.stringify(p.events)).not.toContain('"cardId"');
     expect(p.turn.pendingSuggestion).toBeNull();
     expect(p.turn.playerId).toBe(RED);
   });
 
   it("an eliminated player still disproves", () => {
-    const g = unwrap(makeSuggestion(inHall({ eliminated: [GREEN] }), RED, "purple", "rope"));
+    const g = unwrap(
+      makeSuggestion(inHall({ eliminated: [GREEN] }), RED, "purple", "rope"),
+    );
     expect(codeOf(disprove(g, GREEN, "hall"))).toBe("OK");
   });
 
   it("the suggester is blocked while pending, free afterwards", () => {
     const g = pending();
     expect(codeOf(endTurn(g, RED))).toBe("DISPROVE_PENDING");
-    expect(codeOf(makeAccusation(g, RED, { suspect: "yellow", weapon: "wrench", room: "study" }))).toBe(
-      "DISPROVE_PENDING",
-    );
+    expect(
+      codeOf(
+        makeAccusation(g, RED, {
+          suspect: "yellow",
+          weapon: "wrench",
+          room: "study",
+        }),
+      ),
+    ).toBe("DISPROVE_PENDING");
     const done = unwrap(disprove(g, GREEN, "hall"));
     expect(codeOf(endTurn(done, RED))).toBe("OK");
   });
 
   it("is rejected when the game is not in progress", () => {
-    expect(codeOf(disprove({ ...pending(), phase: "FINISHED" }, GREEN, "hall"))).toBe("GAME_NOT_IN_PROGRESS");
+    expect(
+      codeOf(disprove({ ...pending(), phase: "FINISHED" }, GREEN, "hall")),
+    ).toBe("GAME_NOT_IN_PROGRESS");
   });
 });
 
@@ -227,29 +316,51 @@ describe("makeSuggestion — suggest after staying (house rule)", () => {
   };
 
   it("default: staying in a room does not allow a suggestion (CANNOT_SUGGEST)", () => {
-    expect(codeOf(makeSuggestion(staying(false), RED, "purple", "rope"))).toBe("CANNOT_SUGGEST");
+    expect(codeOf(makeSuggestion(staying(false), RED, "purple", "rope"))).toBe(
+      "CANNOT_SUGGEST",
+    );
   });
 
   it("option on: player starting in a room may suggest without moving", () => {
     const g = staying(true);
     expect(availableActions(g, RED)).toContain("suggest");
-    const after = unwrap(disprove(unwrap(makeSuggestion(g, RED, "yellow", "wrench")), GREEN, "hall"));
-    expect(codeOf(makeSuggestion(after, RED, "purple", "rope"))).toBe("CANNOT_SUGGEST");
+    const after = unwrap(
+      disprove(
+        unwrap(makeSuggestion(g, RED, "yellow", "wrench")),
+        GREEN,
+        "hall",
+      ),
+    );
+    expect(codeOf(makeSuggestion(after, RED, "purple", "rope"))).toBe(
+      "CANNOT_SUGGEST",
+    );
   });
 
   it("option on: after rolling the option no longer applies", () => {
     const afterRoll = unwrap(rollDice(staying(true), RED, diceRng(1, 1)));
-    expect(codeOf(makeSuggestion(afterRoll, RED, "purple", "rope"))).toBe("CANNOT_SUGGEST");
+    expect(codeOf(makeSuggestion(afterRoll, RED, "purple", "rope"))).toBe(
+      "CANNOT_SUGGEST",
+    );
   });
 
   it("option on: after suggesting cannot roll (ALREADY_SUGGESTED)", () => {
-    const after = unwrap(disprove(unwrap(makeSuggestion(staying(true), RED, "yellow", "wrench")), GREEN, "hall"));
-    expect(codeOf(rollDice(after, RED, diceRng(1, 1)))).toBe("ALREADY_SUGGESTED");
+    const after = unwrap(
+      disprove(
+        unwrap(makeSuggestion(staying(true), RED, "yellow", "wrench")),
+        GREEN,
+        "hall",
+      ),
+    );
+    expect(codeOf(rollDice(after, RED, diceRng(1, 1)))).toBe(
+      "ALREADY_SUGGESTED",
+    );
     expect(availableActions(after, RED)).not.toContain("roll");
   });
 
   it("option on: not on a corridor cell", () => {
     const g = withState(staying(true), { pawns: { red: cell(7, 16) } });
-    expect(codeOf(makeSuggestion(g, RED, "purple", "rope"))).toBe("CANNOT_SUGGEST");
+    expect(codeOf(makeSuggestion(g, RED, "purple", "rope"))).toBe(
+      "CANNOT_SUGGEST",
+    );
   });
 });

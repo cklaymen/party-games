@@ -16,7 +16,13 @@ type Props = {
  * Holds the opened replay. Closes it when the next game starts (the server keeps only
  * the last finished game). Default perspective: me, or the first player for a spectator.
  */
-export function ReplayProvider({ phase, sessionId, token, myId, children }: Props) {
+export function ReplayProvider({
+  phase,
+  sessionId,
+  token,
+  myId,
+  children,
+}: Props) {
   const [replay, setReplay] = useState<ReplayResponse | null>(null);
   const [step, setStep] = useState(0);
   const [perspective, setPerspective] = useState("");
@@ -44,5 +50,7 @@ export function ReplayProvider({ phase, sessionId, token, myId, children }: Prop
     };
   }, [replay, step, perspective, sessionId, token, myId]);
 
-  return <ReplayContext.Provider value={value}>{children}</ReplayContext.Provider>;
+  return (
+    <ReplayContext.Provider value={value}>{children}</ReplayContext.Provider>
+  );
 }

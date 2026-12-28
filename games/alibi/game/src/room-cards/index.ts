@@ -1,4 +1,10 @@
-import { roomIds, type CardId, type Game, type PlayerId, type RoomId } from "../shared/types.js";
+import {
+  roomIds,
+  type CardId,
+  type Game,
+  type PlayerId,
+  type RoomId,
+} from "../shared/types.js";
 
 /**
  * Rooms the player's pawn has stood in during this game: rooms entered by a move
@@ -13,9 +19,12 @@ export function roomsVisitedBy(game: Game, playerId: PlayerId): RoomId[] {
 
   const visited = new Set<RoomId>();
   for (const e of play.events) {
-    if (e.type === "moved" && e.playerId === playerId && e.to.kind === "room") visited.add(e.to.roomId);
-    else if (e.type === "passage_used" && e.playerId === playerId) visited.add(e.to);
-    else if (e.type === "suggested" && e.suggestion.suspect === characterId) visited.add(e.suggestion.room);
+    if (e.type === "moved" && e.playerId === playerId && e.to.kind === "room")
+      visited.add(e.to.roomId);
+    else if (e.type === "passage_used" && e.playerId === playerId)
+      visited.add(e.to);
+    else if (e.type === "suggested" && e.suggestion.suspect === characterId)
+      visited.add(e.suggestion.room);
   }
   const current = play.pawns[characterId];
   if (current.kind === "room") visited.add(current.roomId);

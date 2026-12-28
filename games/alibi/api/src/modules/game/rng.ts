@@ -14,7 +14,10 @@ export class DiceQueue {
   private readonly queues = new Map<string, DicePair[]>();
 
   public enqueue(sessionId: string, pairs: readonly DicePair[]): void {
-    this.queues.set(sessionId, [...(this.queues.get(sessionId) ?? []), ...pairs]);
+    this.queues.set(sessionId, [
+      ...(this.queues.get(sessionId) ?? []),
+      ...pairs,
+    ]);
   }
 
   public peek(sessionId: string): DicePair | undefined {

@@ -1,5 +1,11 @@
 import { DOORS, isCorridor } from "../board/layout.js";
-import { roomIds, type CharacterId, type Location, type Position, type RoomId } from "../shared/types.js";
+import {
+  roomIds,
+  type CharacterId,
+  type Location,
+  type Position,
+  type RoomId,
+} from "../shared/types.js";
 
 const key = (p: Position): string => `${p.row},${p.col}`;
 const STEPS: readonly (readonly [number, number])[] = [
@@ -39,13 +45,16 @@ export function reachableLocations(
   };
 
   if (from.kind === "cell") visit(from.position, 0);
-  else for (const door of DOORS) if (door.roomId === from.roomId) visit(door.outside, 1);
+  else
+    for (const door of DOORS)
+      if (door.roomId === from.roomId) visit(door.outside, 1);
 
   for (let i = 0; i < queue.length; i++) {
     const p = queue[i] as Position;
     const d = dist.get(key(p)) as number;
     if (d >= steps) continue;
-    for (const [dr, dc] of STEPS) visit({ row: p.row + dr, col: p.col + dc }, d + 1);
+    for (const [dr, dc] of STEPS)
+      visit({ row: p.row + dr, col: p.col + dc }, d + 1);
   }
 
   const cellLocs: Location[] = [...cells.entries()]
@@ -59,7 +68,8 @@ export function reachableLocations(
     .filter((r) => r !== currentRoom && r !== leftRoom)
     .filter((r) =>
       DOORS.some(
-        (d) => d.roomId === r && (dist.get(key(d.outside)) ?? Infinity) <= steps - 1,
+        (d) =>
+          d.roomId === r && (dist.get(key(d.outside)) ?? Infinity) <= steps - 1,
       ),
     )
     .map((roomId) => ({ kind: "room", roomId }));

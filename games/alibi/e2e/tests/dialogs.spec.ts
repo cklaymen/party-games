@@ -7,7 +7,10 @@ async function openNotebook(page: Page): Promise<void> {
   await expect(page.getByRole("region", { name: "Cards" })).toBeVisible();
 }
 
-test("the suggestion dialog marks cards in my hand and my notebook notes", async ({ table, request }) => {
+test("the suggestion dialog marks cards in my hand and my notebook notes", async ({
+  table,
+  request,
+}) => {
   const t = await table(3);
   await t.start();
   const ada = t.players[0]!;
@@ -21,12 +24,22 @@ test("the suggestion dialog marks cards in my hand and my notebook notes", async
   await expect(ada.game.hand().getByText("Candlestick")).toBeVisible();
   await openNotebook(ada.page);
   const notebook = ada.page.getByRole("region", { name: "Cards" });
-  await notebook.getByRole("button", { name: "Dagger – Overall – empty (automatic)" }).click();
-  await expect(notebook.getByRole("button", { name: "Dagger – Overall – has (manual)" })).toBeVisible();
+  await notebook
+    .getByRole("button", { name: "Dagger – Overall – empty (automatic)" })
+    .click();
+  await expect(
+    notebook.getByRole("button", { name: "Dagger – Overall – has (manual)" }),
+  ).toBeVisible();
 
   await ada.game.action("Suggest").click();
   const dialog = ada.page.getByRole("dialog", { name: "Make a suggestion" });
-  await expect(dialog.getByRole("radio", { name: "Candlestick" })).toContainText("In your hand");
-  await expect(dialog.getByRole("radio", { name: "Rope" })).not.toContainText("In your hand");
-  await expect(dialog.getByRole("radio", { name: "Dagger" })).toContainText("Notes:");
+  await expect(
+    dialog.getByRole("radio", { name: "Candlestick" }),
+  ).toContainText("In your hand");
+  await expect(dialog.getByRole("radio", { name: "Rope" })).not.toContainText(
+    "In your hand",
+  );
+  await expect(dialog.getByRole("radio", { name: "Dagger" })).toContainText(
+    "Notes:",
+  );
 });

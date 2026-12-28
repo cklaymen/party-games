@@ -15,23 +15,39 @@ export interface DescribeContext {
 }
 
 /** Maps a public game event to an i18n key and already-resolved parameters. */
-export function describeEvent(event: GameEvent, ctx: DescribeContext): Described {
+export function describeEvent(
+  event: GameEvent,
+  ctx: DescribeContext,
+): Described {
   const { name, card } = ctx;
   switch (event.type) {
     case "game_started":
-      return { key: "game_started", params: { name: name(event.firstPlayerId) } };
+      return {
+        key: "game_started",
+        params: { name: name(event.firstPlayerId) },
+      };
     case "rolled": {
       const [a, b] = event.dice;
-      return { key: "rolled", params: { name: name(event.playerId), a, b, sum: a + b } };
+      return {
+        key: "rolled",
+        params: { name: name(event.playerId), a, b, sum: a + b },
+      };
     }
     case "moved":
       return event.to.kind === "room"
-        ? { key: "moved_room", params: { name: name(event.playerId), room: card(event.to.roomId) } }
+        ? {
+            key: "moved_room",
+            params: { name: name(event.playerId), room: card(event.to.roomId) },
+          }
         : { key: "moved_cell", params: { name: name(event.playerId) } };
     case "passage_used":
       return {
         key: "passage_used",
-        params: { name: name(event.playerId), from: card(event.from), to: card(event.to) },
+        params: {
+          name: name(event.playerId),
+          from: card(event.from),
+          to: card(event.to),
+        },
       };
     case "suggested":
       return {
@@ -51,7 +67,10 @@ export function describeEvent(event: GameEvent, ctx: DescribeContext): Described
         params: { name: name(event.playerId), name2: name(event.toPlayerId) },
       };
     case "no_one_disproved":
-      return { key: "no_one_disproved", params: { name: name(event.suggesterId) } };
+      return {
+        key: "no_one_disproved",
+        params: { name: name(event.suggesterId) },
+      };
     case "accused":
       return {
         key: event.correct ? "accused_correct" : "accused_wrong",
@@ -69,7 +88,10 @@ export function describeEvent(event: GameEvent, ctx: DescribeContext): Described
     case "turn_timed_out":
       return { key: "turn_timed_out", params: { name: name(event.playerId) } };
     case "disprove_timed_out":
-      return { key: "disprove_timed_out", params: { name: name(event.playerId) } };
+      return {
+        key: "disprove_timed_out",
+        params: { name: name(event.playerId) },
+      };
     case "game_won":
       return { key: "game_won", params: { name: name(event.playerId) } };
   }

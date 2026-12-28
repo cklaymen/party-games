@@ -37,17 +37,33 @@ export const diceSchema = z.tuple([z.number().int(), z.number().int()]);
 
 export const gameEventSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("game_started"), firstPlayerId: z.string() }),
-  z.object({ type: z.literal("rolled"), playerId: z.string(), dice: diceSchema }),
-  z.object({ type: z.literal("moved"), playerId: z.string(), to: locationSchema }),
+  z.object({
+    type: z.literal("rolled"),
+    playerId: z.string(),
+    dice: diceSchema,
+  }),
+  z.object({
+    type: z.literal("moved"),
+    playerId: z.string(),
+    to: locationSchema,
+  }),
   z.object({
     type: z.literal("passage_used"),
     playerId: z.string(),
     from: roomIdSchema,
     to: roomIdSchema,
   }),
-  z.object({ type: z.literal("suggested"), playerId: z.string(), suggestion: tripleSchema }),
+  z.object({
+    type: z.literal("suggested"),
+    playerId: z.string(),
+    suggestion: tripleSchema,
+  }),
   z.object({ type: z.literal("cannot_disprove"), playerId: z.string() }),
-  z.object({ type: z.literal("card_shown"), playerId: z.string(), toPlayerId: z.string() }),
+  z.object({
+    type: z.literal("card_shown"),
+    playerId: z.string(),
+    toPlayerId: z.string(),
+  }),
   z.object({ type: z.literal("no_one_disproved"), suggesterId: z.string() }),
   z.object({
     type: z.literal("accused"),
@@ -104,12 +120,19 @@ export const publicGameStateSchema = z.object({
       })
       .nullable(),
   }),
-  pawns: z.array(z.object({ characterId: characterIdSchema, location: locationSchema })),
-  weapons: z.array(z.object({ weaponId: weaponIdSchema, roomId: roomIdSchema })),
+  pawns: z.array(
+    z.object({ characterId: characterIdSchema, location: locationSchema }),
+  ),
+  weapons: z.array(
+    z.object({ weaponId: weaponIdSchema, roomId: roomIdSchema }),
+  ),
   /** Event log, oldest first (`seq` = index in the full log). */
   events: z.array(z.object({ seq: z.number().int(), event: gameEventSchema })),
   winner: z
-    .object({ playerId: z.string(), reason: z.enum(["ACCUSATION", "LAST_STANDING"]) })
+    .object({
+      playerId: z.string(),
+      reason: z.enum(["ACCUSATION", "LAST_STANDING"]),
+    })
     .nullable(),
   /** Revealed only when status === "FINISHED". */
   envelope: tripleSchema.nullable(),
@@ -136,7 +159,9 @@ export const privateGameStateSchema = z.object({
     })
     .nullable(),
   /** Cards shown to this player, oldest first. */
-  seenCards: z.array(z.object({ cardId: cardIdSchema, fromPlayerId: z.string() })),
+  seenCards: z.array(
+    z.object({ cardId: cardIdSchema, fromPlayerId: z.string() }),
+  ),
   /** The envelope, visible to a player eliminated by a wrong accusation. */
   envelope: tripleSchema.nullable(),
   /** Room cards of the rooms this player has stood in. */

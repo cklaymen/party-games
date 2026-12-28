@@ -6,5 +6,6 @@ export const newGameHandler = defineCommand({
   event: "room:new_game",
   allowSpectator: true,
   schema: emptyPayloadSchema,
-  execute: (game, playerId, _payload, deps) => returnToLobby(game, playerId, gameId(deps.newId())),
+  execute: (game, playerId, _payload, deps) =>
+    returnToLobby(game, playerId, gameId(deps.newId())),
 });
