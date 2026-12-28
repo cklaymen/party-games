@@ -21,7 +21,7 @@ pnpm test:e2e      # game e2e (games/alibi/e2e: alibi-api :3110 + web :5184, sta
 ```
 
 Single package / file: `pnpm --filter <@mystery-game/game|contracts|api|web | @party-games/platform-api|platform-web|game-sdk> test -- <pattern>`. One e2e suite: `pnpm --filter @mystery-game/game-e2e e2e` / `pnpm --filter @mystery-game/e2e e2e` (first run: `pnpm --filter @mystery-game/e2e exec playwright install chromium`).
-**Done = `pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm test:e2e` all green (both e2e suites)** – run it once, at the end of a whole batch or before a merge. During single tasks run only the minimum that tells you something: the tests of what you touched. Report failures with their output; never claim success without running them.
+**Done = `pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm test:e2e` all green (both e2e suites)**. The full e2e suites run on GitHub for every pull request to `main` (`e2e (game)`, `e2e (platform)`) – that is the pre-merge gate; do not run them in full locally. Run lint/typecheck/test/build once at the end of a batch. During single tasks run only the minimum that tells you something: the tests of what you touched. Report failures with their output; never claim success without running them.
 
 ## Architecture (enforced by `pnpm lint`)
 

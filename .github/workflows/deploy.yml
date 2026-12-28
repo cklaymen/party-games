@@ -36,6 +36,7 @@ jobs:
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm test
+      - run: pnpm build
 
   # The two suites run side by side, each on its own runner (game: games/alibi/e2e, platform: apps/e2e).
   e2e:

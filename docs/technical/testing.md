@@ -18,7 +18,7 @@ One e2e suite: `pnpm --filter @mystery-game/game-e2e e2e` or `pnpm --filter @mys
 ## Definition of Done
 
 A change is done when:
-1. `pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm test:e2e` are all green – **both e2e suites** (report failures with output; never claim success without running them).
+1. `pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm test:e2e` are all green – **both e2e suites** (report failures with output; never claim success without running them). The e2e suites run in CI on every pull request to `main` (jobs `e2e (game)` and `e2e (platform)`); locally run only the specs you touched.
 2. New UI text exists in EN and PL; new colours are tokens in both themes; it works on both viewports and both themes.
 3. No boundary violations, no rule duplication in the UI.
 4. Docs in `docs/` updated where behaviour, rules, contracts or decisions changed (see [`../README.md`](../README.md#maintaining-these-docs)).
