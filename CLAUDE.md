@@ -15,6 +15,7 @@
 pnpm install
 pnpm --filter @mystery-game/game --filter @mystery-game/contracts --filter @party-games/game-sdk --filter @party-games/platform-contracts build   # dist packages, needed before api/web/typecheck
 pnpm dev           # platform-api :3001, alibi-api :3000, alibi-web :5173, platform-web :5170 → open http://localhost:5170
+pnpm format        # Prettier + Tailwind class sorting: write (`pnpm format:check` only checks; *.md is not formatted)
 pnpm lint          # builds the dist packages, then ESLint: independence, layer + feature boundaries (eslint.config.mjs)
 pnpm typecheck
 pnpm test          # Vitest: all packages
@@ -23,7 +24,7 @@ pnpm test:e2e      # game e2e (games/alibi/e2e: alibi-api :3110 + web :5184, sta
 ```
 
 Single package / file: `pnpm --filter <@mystery-game/game|contracts|api|web | @party-games/platform-api|platform-web|game-sdk> test -- <pattern>`. One e2e suite: `pnpm --filter @mystery-game/game-e2e e2e` / `pnpm --filter @mystery-game/e2e e2e` (first run: `pnpm --filter @mystery-game/e2e exec playwright install chromium`).
-**Done = `pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm test:e2e` all green (both e2e suites)**. The full e2e suites run on GitHub for every pull request to `main` (`e2e (game)`, `e2e (platform)`) – that is the pre-merge gate; do not run them in full locally. Run lint/typecheck/test/build once at the end of a batch. During single tasks run only the minimum that tells you something: the tests of what you touched. Report failures with their output; never claim success without running them.
+**Done = `pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm test:e2e` all green (both e2e suites)**. The full e2e suites run on GitHub for every pull request to `main` (`e2e (game)`, `e2e (platform)`) – that is the pre-merge gate; do not run them in full locally. Run format/lint/typecheck/test/build once at the end of a batch. During single tasks run only the minimum that tells you something: the tests of what you touched. Report failures with their output; never claim success without running them.
 
 ## Architecture (enforced by `pnpm lint`)
 
