@@ -8,7 +8,7 @@ How the repository and the **platform** are built, and the technical requirement
 
 | Area | Technology |
 |---|---|
-| Monorepo | pnpm 10 workspaces (+ `catalog:` for react, react-dom, typescript, vite, zod), Turborepo 2, TypeScript 5.9 `strict`, Node.js ≥ 22 |
+| Monorepo | pnpm 12 workspaces (+ `catalog:` for react, react-dom, typescript, vite, zod), Turborepo 2, TypeScript 5.9 `strict`, Node.js ≥ 22 |
 | Shared UI `packages/ui` | CSS tokens, base components, i18n helpers, storage helper (consumed from source) |
 | Contract `packages/game-sdk` | Zod schemas of the session API, JWT claims, sign/verify with `jose`, `GameHostContext` / `MountGame` |
 | Platform `apps/platform-api`, `apps/platform-web` | NestJS 11 + Socket.IO 4 (in memory); React 19 + Vite 7 + Tailwind 4, `@module-federation/vite` host |

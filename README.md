@@ -19,7 +19,7 @@ Documentation: [`docs/README.md`](docs/README.md) – the repository and the pla
 
 | Area | Technologies |
 |---|---|
-| Monorepo | pnpm 10 (workspaces + catalog), Turborepo 2, TypeScript 5.9 (strict), Node.js ≥ 22 |
+| Monorepo | pnpm 12 (workspaces + catalog), Turborepo 2, TypeScript 5.9 (strict), Node.js ≥ 22 |
 | Shared | `packages/ui` (CSS tokens, base components, i18n), `packages/game-sdk` (platform ↔ game contract, JWT with `jose`), `packages/game-dev-host`, `packages/platform-contracts` |
 | Platform | `apps/platform-api` (NestJS 11, Socket.IO 4), `apps/platform-web` (React 19, Vite 7, Tailwind CSS 4, `@module-federation/vite` host) |
 | Game domain (`games/alibi/game`) | pure TypeScript with no runtime dependencies, immutable functions returning `Result`, injected RNG |
@@ -55,7 +55,7 @@ The host sets house rules in the game setup (visible to everyone, kept between g
 
 ## Running locally (dev)
 
-Requirements: Node.js ≥ 22 and pnpm 10 (`corepack enable`).
+Requirements: Node.js ≥ 22 and pnpm 12 (`corepack enable`, or `npm i -g pnpm@12`).
 
 ```bash
 pnpm install

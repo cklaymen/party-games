@@ -9,3 +9,10 @@ catalog:
   typescript: ^5.9.0
   vite: ^7.1.0
   zod: ^4.4.3
+
+engineStrict: true
+
+# Build scripts nobody approved fail the install. esbuild works without its postinstall
+# (the platform binary comes from an optional dependency).
+allowBuilds:
+  esbuild: false
