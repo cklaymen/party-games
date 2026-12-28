@@ -1,6 +1,6 @@
 # Product and rule decisions – The Last Alibi
 
-Decisions about *what* the game does – especially where it deliberately differs from the official rulebook – and why. Platform decisions (rooms, roles, presence, public list) are in [`docs/product/decisions.md`](../../../docs/product/decisions.md); architecture decisions in [`adr.md`](adr.md) and [`docs/technical/adr.md`](../../../docs/technical/adr.md). Status is **Accepted** unless stated otherwise. Ids (`PD-*`) are stable and shared with the platform (one numbering); append new ones with the next free number.
+Decisions about *what* the game does – especially where it deliberately differs from the official rulebook – and why. Platform decisions (rooms, roles, presence, public list) are in [`docs/product/decisions.md`](../../../docs/product/decisions.md); architecture decisions in [`adr.md`](adr.md) and [`docs/technical/adr.md`](../../../docs/technical/adr.md). Status is **Accepted** unless stated otherwise. Ids are stable; new decisions are `ALIBI-PD-1`, `ALIBI-PD-2`, … (the `PD-*` below are from before the split and keep their numbers).
 
 Format: **Decision** · *Why* · *Consequences / where*.
 

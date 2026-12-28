@@ -1,6 +1,6 @@
 # Architecture decision records – repository and platform
 
-Short ADRs: **Context → Decision → Consequences**. Status is *Accepted* unless noted. Ids are stable and shared with the games' ADRs (one numbering); to change a decision add a new ADR with the next free number that supersedes the old one and mark the old one *Superseded by ADR-n*.
+Short ADRs: **Context → Decision → Consequences**. Status is *Accepted* unless noted. Ids are stable; the next platform ADR is `ADR-29` (numbering: [`../README.md` → Ids](../README.md#ids)); to change a decision add a new ADR that supersedes the old one and mark the old one *Superseded by ADR-n*.
 
 This file holds decisions for the whole repository, the platform and the platform ↔ game contract. Decisions that concern only one game live with it – The Last Alibi: [`games/alibi/docs/adr.md`](../../games/alibi/docs/adr.md) (ADR-3, 5, 11–14, 17, 20, 21). Several early ADRs were written for the first game but apply to every server in the repo (authoritative server, error codes, commands with ack). Paths in older ADRs (`packages/game`, `packages/contracts`, `apps/api`, `apps/web`) refer to the layout before the platform split: today `games/alibi/{game,contracts,api,web}`.
 

@@ -41,7 +41,13 @@ Exact values (option lists, defaults, limits) are defined once in code; document
 
 ## Ids
 
-`FR-*`, `PD-*` and `ADR-*` ids are **one numbering for the whole repository**, also when the entry lives in a game's docs (e.g. PD-12 and ADR-21 are in `games/alibi/docs/`). Never renumber; append the next free number; mark removed ones as *superseded*. Ids may be referenced from code comments, commits and plans.
+Each set of documents numbers its entries **independently**:
+
+- **Platform** (`docs/`): plain ids, continuing the old sequence – the next are `ADR-29`, `PD-42`, `FR-<AREA>-<next>`.
+- **A game** (`games/<id>/docs/`): new ids carry the game's prefix and start at 1 – The Last Alibi: `ALIBI-ADR-1`, `ALIBI-PD-1`, `ALIBI-FR-<AREA>-1`. So a bare `ADR-30` in a commit or comment always means the platform.
+- **Ids from before the split** (`FR-*`, `PD-1…41`, `ADR-1…28`) keep their numbers, whichever document they now live in (e.g. PD-12 and ADR-21 are in `games/alibi/docs/`) – they are referenced from code comments, commits and history.
+
+Never renumber; mark removed entries as *superseded*.
 
 ## Work lifecycle (todo → plan → docs → history)
 

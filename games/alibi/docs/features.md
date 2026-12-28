@@ -1,6 +1,6 @@
 # Features – The Last Alibi
 
-Functional reference of the game **The Last Alibi** (`games/alibi/*`), grouped by screen. The room around it (header, home, room bar, members, public list, presence detection) belongs to the platform: [`docs/product/features.md`](../../../docs/product/features.md). Each requirement has a stable id (`FR-<AREA>-<n>`); section numbers and ids are kept from the former joint document, so some numbers are missing here (they live in the platform's features). Rule details are in [`game-rules.md`](game-rules.md); reasons behind choices in [`decisions.md`](decisions.md); wire-level details in [`protocol.md`](protocol.md).
+Functional reference of the game **The Last Alibi** (`games/alibi/*`), grouped by screen. The room around it (header, home, room bar, members, public list, presence detection) belongs to the platform: [`docs/product/features.md`](../../../docs/product/features.md). Each requirement has a stable id (`FR-<AREA>-<n>` from before the split; new ones `ALIBI-FR-<AREA>-<n>`); section numbers and ids are kept from the former joint document, so some numbers are missing here (they live in the platform's features). Rule details are in [`game-rules.md`](game-rules.md); reasons behind choices in [`decisions.md`](decisions.md); wire-level details in [`protocol.md`](protocol.md).
 
 Code locations are given as hints (`feature folder` or file) so a reader – human or AI – can jump to the implementation.
 

@@ -3,6 +3,7 @@
 The deduction board game "The Last Alibi" (2–6 players), an independent game of the Party Games platform. The repository-wide `CLAUDE.md` (commands, layers, conventions, Definition of Done) applies too; this file adds what is specific to this game.
 
 - **Docs:** `games/alibi/docs/README.md` (index). Rules: `docs/game-rules.md` – the "Implementation clarifications" section is binding. Features: `docs/features.md`; why: `docs/decisions.md`, `docs/adr.md`; game API: `docs/protocol.md`; tests: `docs/testing.md`; backlog: `docs/todo.md` (Polish). The contract with the platform: `/docs/games/README.md`.
+- **Ids:** new entries in the game's docs are `ALIBI-ADR-n`, `ALIBI-PD-n`, `ALIBI-FR-<AREA>-n` (own numbering from 1); older `FR-*`/`PD-*`/`ADR-*` keep their numbers.
 - **Doc scope:** work on this game edits only `games/alibi/docs/`. Do not change `/docs/` or `/docs/games/` from a game task; if the game seems to need a platform or contract change (`packages/*`, `apps/*`), stop and ask the owner first.
 
 ## Layers

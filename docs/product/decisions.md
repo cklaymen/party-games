@@ -1,6 +1,6 @@
 # Platform decisions
 
-Decisions about *what* the Party Games platform does and why. Game decisions (rules, deviations from the rulebook, game UX) live with each game – The Last Alibi: [`games/alibi/docs/decisions.md`](../../games/alibi/docs/decisions.md). Architecture decisions: [`../technical/adr.md`](../technical/adr.md). Status is **Accepted** unless stated otherwise. Ids (`PD-*`) are stable and shared by both documents (one numbering); append new ones with the next free number.
+Decisions about *what* the Party Games platform does and why. Game decisions (rules, deviations from the rulebook, game UX) live with each game – The Last Alibi: [`games/alibi/docs/decisions.md`](../../games/alibi/docs/decisions.md). Architecture decisions: [`../technical/adr.md`](../technical/adr.md). Status is **Accepted** unless stated otherwise. Ids are stable; the next platform decision is `PD-42` (numbering: [`../README.md` → Ids](../README.md#ids)).
 
 Format: **Decision** · *Why* · *Consequences / where*.
 

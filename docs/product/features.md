@@ -1,6 +1,6 @@
 # Features – what the platform offers
 
-Functional reference of the **Party Games platform** (the shell `apps/platform-web` and `apps/platform-api`), grouped by screen. What a game shows inside the room is described by the game itself – The Last Alibi: [`games/alibi/docs/features.md`](../../games/alibi/docs/features.md). Each requirement has a stable id (`FR-<AREA>-<n>`); section numbers and ids are kept from the former joint document, so some numbers are missing here (they live in the game's features). Reasons behind choices: [`decisions.md`](decisions.md); wire-level details: [`../technical/protocol.md`](../technical/protocol.md) and the game contract [`../games/README.md`](../games/README.md).
+Functional reference of the **Party Games platform** (the shell `apps/platform-web` and `apps/platform-api`), grouped by screen. What a game shows inside the room is described by the game itself – The Last Alibi: [`games/alibi/docs/features.md`](../../games/alibi/docs/features.md). Each requirement has a stable id (`FR-<AREA>-<n>`, numbering: [`../README.md` → Ids](../README.md#ids)); section numbers and ids are kept from the former joint document, so some numbers are missing here (they live in the game's features). Reasons behind choices: [`decisions.md`](decisions.md); wire-level details: [`../technical/protocol.md`](../technical/protocol.md) and the game contract [`../games/README.md`](../games/README.md).
 
 Code locations are given as hints (`feature folder` or file) so a reader – human or AI – can jump to the implementation.
 

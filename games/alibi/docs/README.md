@@ -29,7 +29,7 @@ The game runs inside the Party Games platform but is documented on its own. What
 3. The other documents in this folder (and the platform's for what they link to).
 4. `history/` – never authoritative.
 
-Exact values (option lists, defaults, limits) are defined once in code; documents quote them and name the constant, e.g. `DEFAULT_ROOM_SETTINGS` in `games/alibi/game/src/shared/types.ts`. Ids (`FR-*`, `PD-*`, `ADR-*`) are one numbering with the platform's docs – append the next free number, never renumber.
+Exact values (option lists, defaults, limits) are defined once in code; documents quote them and name the constant, e.g. `DEFAULT_ROOM_SETTINGS` in `games/alibi/game/src/shared/types.ts`. **Ids:** new entries here get the game's prefix and their own numbering from 1 – `ALIBI-ADR-1`, `ALIBI-PD-1`, `ALIBI-FR-<AREA>-1`; ids from before the split (`FR-*`, `PD-*`, `ADR-*`) keep their numbers. Never renumber ([`docs/README.md` → Ids](../../../docs/README.md#ids)).
 
 ## Work lifecycle
 
@@ -37,11 +37,11 @@ Same as the platform's ([`docs/README.md` → Work lifecycle](../../../docs/READ
 
 | What changed | Update |
 |---|---|
-| Anything visible or behavioural | `features.md` – extend the right section; new `FR-*` ids |
+| Anything visible or behavioural | `features.md` – extend the right section; new `ALIBI-FR-*` ids |
 | A rule, a house rule, a default | `game-rules.md` → Implementation clarifications; settings table in `features.md` §4.2 |
-| A choice between alternatives, a deviation from the rulebook, a "won't do" | `decisions.md` – new `PD-*` |
+| A choice between alternatives, a deviation from the rulebook, a "won't do" | `decisions.md` – new `ALIBI-PD-*` |
 | Game socket command, event, state field, error code, endpoint, scenario field | `protocol.md` |
-| New game module, pattern, dependency | `architecture.md`; a structural choice also gets an `ADR-*` in `adr.md` |
+| New game module, pattern, dependency | `architecture.md`; a structural choice also gets an `ALIBI-ADR-*` in `adr.md` |
 | Test approach, new hot spot | `testing.md` |
 | Scope of the game | `overview.md` |
 | Something every game would need (contract, `ctx`, shared UI) | not here – a platform/contract change (`docs/games/README.md`), agree it first |

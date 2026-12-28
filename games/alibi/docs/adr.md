@@ -1,6 +1,6 @@
 # Architecture decision records – The Last Alibi
 
-Short ADRs: **Context → Decision → Consequences**. Status is *Accepted* unless noted. Ids are stable and shared with the repository's ADRs (one numbering, [`docs/technical/adr.md`](../../../docs/technical/adr.md)); to change a decision add a new ADR with the next free number that supersedes the old one. Paths in older ADRs (`packages/game`, `apps/api`) refer to the layout before the platform split: today `games/alibi/game`, `games/alibi/api`.
+Short ADRs: **Context → Decision → Consequences**. Status is *Accepted* unless noted. Ids are stable; new records are `ALIBI-ADR-1`, `ALIBI-ADR-2`, … (the `ADR-*` below are from before the split and keep their numbers; the repository's ADRs: [`docs/technical/adr.md`](../../../docs/technical/adr.md)). To change a decision add a new record that supersedes the old one. Paths in older ADRs (`packages/game`, `apps/api`) refer to the layout before the platform split: today `games/alibi/game`, `games/alibi/api`.
 
 ---
 
