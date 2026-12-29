@@ -22,3 +22,20 @@ test("Share copies the room link and shows its QR code with the room code", asyn
   await ada.page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
 });
+
+test("the Share dialog stays open when play starts and the room bar collapses", async ({
+  table,
+}) => {
+  const t = await table(2);
+  const bob = t.players[1]!;
+  await bob.room.bar().getByRole("button", { name: "Share" }).click();
+  const dialog = bob.page.getByRole("dialog", { name: "Share room" });
+  await expect(dialog).toBeVisible();
+
+  await t.start();
+  await expect(bob.room.toggle()).toHaveAttribute("aria-expanded", "false");
+  await expect(dialog).toBeVisible();
+
+  await bob.page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+});
