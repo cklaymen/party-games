@@ -2,6 +2,7 @@
 // CSS tokens and base styles: `@import "@party-games/ui/styles.css"`.
 export * from "./i18n.js";
 export * from "./storage.js";
+export { Alert } from "./ui/Alert.js";
 export { Button } from "./ui/Button.js";
 export { Collapsible } from "./ui/Collapsible.js";
 export { ErrorMessage } from "./ui/ErrorMessage.js";

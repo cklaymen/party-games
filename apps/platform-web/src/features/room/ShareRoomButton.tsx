@@ -1,7 +1,12 @@
 import { useState } from "react";
 import { QrCode } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
-import { ModalDialog, secondaryButtonClass, useT } from "@party-games/ui";
+import {
+  Alert,
+  ModalDialog,
+  secondaryButtonClass,
+  useT,
+} from "@party-games/ui";
 import { roomPath } from "../../shared/lib/router/index.js";
 import { roomMessages } from "./i18n.js";
 
@@ -58,22 +63,18 @@ export function ShareRoomButton({ code }: { code: string }) {
           <div className="flex flex-col items-center gap-3">
             <QRCodeSVG
               value={url}
-              size={224}
+              size={288}
               marginSize={3}
               bgColor="#ffffff"
               fgColor="#000000"
               role="img"
               aria-label={t("qr_label")}
-              className="h-auto w-56 max-w-full rounded"
+              className="h-auto w-full max-w-72 rounded"
             />
             <p className="m-0 font-mono text-3xl font-bold tracking-wider">
               #{code}
             </p>
-            {copied ? (
-              <p role="status" className="m-0 text-sm text-muted">
-                {t("link_copied")}
-              </p>
-            ) : null}
+            {copied ? <Alert tone="success">{t("link_copied")}</Alert> : null}
           </div>
         </ModalDialog>
       ) : null}
