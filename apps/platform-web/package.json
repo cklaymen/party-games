@@ -15,6 +15,7 @@
     "@party-games/ui": "workspace:*",
     "@vitejs/plugin-react": "^6.4.0",
     "lucide-react": "^0.468.0",
+    "qrcode.react": "^4.2.0",
     "react": "catalog:",
     "react-dom": "catalog:",
     "socket.io-client": "^4.8.1",

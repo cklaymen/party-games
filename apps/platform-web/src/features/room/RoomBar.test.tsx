@@ -79,10 +79,10 @@ describe("RoomBar", () => {
   it("panel: actions above the visibility setting, no member lists; the host edits and changes the game", async () => {
     const user = userEvent.setup();
     const { value } = renderWithRoom(<RoomBar />);
-    const copy = screen.getByRole("button", { name: "Copy invite link" });
+    const share = screen.getByRole("button", { name: "Share" });
     const visibility = screen.getByLabelText("Visibility");
     expect(
-      copy.compareDocumentPosition(visibility) &
+      share.compareDocumentPosition(visibility) &
         Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
     expect(screen.queryByText("Players (2/6)")).toBeNull();

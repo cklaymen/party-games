@@ -36,14 +36,14 @@
 - Modify: `apps/platform-web/src/features/room/RoomBar.tsx`, `RoomBar.test.tsx` (button name), `i18n.ts`
 - Modify: `apps/e2e/tests/lobby.spec.ts` (button name "Copy invite link" → "Share"); add one spec (e.g. in `room-flow.spec.ts`)
 
-- [ ] **Step 1: failing unit tests** (`ShareRoomButton.test.tsx`, Testing Library, stub `navigator.clipboard.writeText`):
+- [x] **Step 1: failing unit tests** (`ShareRoomButton.test.tsx`, Testing Library, stub `navigator.clipboard.writeText`):
   - click "Share" → `writeText` called with `${window.location.origin}/room/<code>` → dialog "Share room" shows `img` "QR code of the room link", text `#<code>` and status "Link copied to clipboard";
   - `writeText` rejects → dialog + QR + code visible, no status;
   - "Close" closes the dialog.
-- [ ] **Step 2: implement** `ShareRoomButton` – `QrCode` icon (lucide) + "Share"; on click: open the dialog and `await navigator.clipboard.writeText(url)` in try/catch → `copied` state. Dialog body: `QRCodeSVG` (value `url`, `marginSize` ≥ 2, size ~200 px, `role="img"` + `aria-label`), below it `#<code>` (large, bold), below that the status. Footer: "Close" (`secondaryButtonClass`). Reset `copied` when the dialog closes.
-- [ ] **Step 3:** `RoomBar.tsx` uses `ShareRoomButton`; update `RoomBar.test.tsx` and `lobby.spec.ts` to the name "Share". Remove the old i18n keys.
-- [ ] **Step 4: e2e** (`apps/e2e`): host clicks Share in the room bar → dialog "Share room" with the QR image and `#<code>`; status "Link copied to clipboard"; clipboard content equals the room URL (grant `clipboard-read`/`clipboard-write` in the test's context, Chromium); Escape closes it. Run only this spec + `lobby.spec.ts` locally.
-- [ ] **Step 5:** `pnpm --filter @party-games/platform-web test -- room`, tick `[x]`, commit `feat(platform-web): share the room with a QR code` (dependency reason in the body).
+- [x] **Step 2: implement** `ShareRoomButton` – `QrCode` icon (lucide) + "Share"; on click: open the dialog and `await navigator.clipboard.writeText(url)` in try/catch → `copied` state. Dialog body: `QRCodeSVG` (value `url`, `marginSize` ≥ 2, size ~200 px, `role="img"` + `aria-label`), below it `#<code>` (large, bold), below that the status. Footer: "Close" (`secondaryButtonClass`). Reset `copied` when the dialog closes.
+- [x] **Step 3:** `RoomBar.tsx` uses `ShareRoomButton`; update `RoomBar.test.tsx` and `lobby.spec.ts` to the name "Share". Remove the old i18n keys.
+- [x] **Step 4: e2e** (`apps/e2e`): host clicks Share in the room bar → dialog "Share room" with the QR image and `#<code>`; status "Link copied to clipboard"; clipboard content equals the room URL (grant `clipboard-read`/`clipboard-write` in the test's context, Chromium); Escape closes it. Run only this spec + `lobby.spec.ts` locally.
+- [x] **Step 5:** `pnpm --filter @party-games/platform-web test -- room`, tick `[x]`, commit `feat(platform-web): share the room with a QR code` (dependency reason in the body).
 
 ## Task D1: Docs + archive (last)
 
