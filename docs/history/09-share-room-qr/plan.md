@@ -1,3 +1,5 @@
+> **Archived – not current.** Kept for history only. Current state: [`docs/README.md`](../../README.md). Do not use this file as a source of requirements or tasks.
+
 # TODO Implementation Plan (batch 09: share the room with a QR code)
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans (inline) to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
@@ -47,7 +49,7 @@
 
 ## Task D1: Docs + archive (last)
 
-- [ ] `docs/product/features.md` FR-ROOM-1: "Copy invite link (…)" → **Share** (QR icon; copies `/room/<code>` and opens "Share room": QR of the link, `#<code>`, "Link copied to clipboard").
-- [ ] `docs/technical/architecture.md` §`features/room`: `CopyInviteLink` → `ShareRoomButton`.
-- [ ] Tick batch 09 in `docs/todo.md`, move it with this plan to `docs/history/NN-share-room-qr/` (`todo.md`, `plan.md`, archive banner), update `docs/history/README.md`; `docs/todo.md` keeps only open batches.
-- [ ] Batch end: `pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm build` green; full e2e on the PR.
+- [x] `docs/product/features.md` FR-ROOM-1: "Copy invite link (…)" → **Share** (QR icon; copies `/room/<code>` and opens "Share room": QR of the link, `#<code>`, "Link copied to clipboard").
+- [x] `docs/technical/architecture.md` §`features/room`: `CopyInviteLink` → `ShareRoomButton`.
+- [x] Tick batch 09 in `docs/todo.md`, move it with this plan to `docs/history/NN-share-room-qr/` (`todo.md`, `plan.md`, archive banner), update `docs/history/README.md`; `docs/todo.md` keeps only open batches.
+- [x] Batch end: `pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm build` green; full e2e on the PR.
