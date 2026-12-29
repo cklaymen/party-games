@@ -2,6 +2,28 @@
 
 Otwarty backlog **platformy i całego repozytorium** / wymagania bieżącej partii prac. Backlog gry The Last Alibi: [`games/alibi/docs/todo.md`](../games/alibi/docs/todo.md). Cykl życia (todo → plan → aktualizacja dokumentacji → archiwum w `history/NN-<temat>/`): [`docs/README.md` → Work lifecycle](README.md#work-lifecycle-todo--plan--docs--history). Obecny stan aplikacji: [`docs/README.md`](README.md). Zakończone partie: [`history/`](history/README.md).
 
+## Do zrobienia – partia 09: udostępnianie pokoju kodem QR
+
+**Cel:** łatwe zaproszenie osoby obok – telefonem skanuje kod QR i od razu jest w pokoju.
+
+Plan: [`todo-plan.md`](todo-plan.md).
+
+- [ ] **Przycisk „Udostępnij” zamiast „Kopiuj link zaproszenia”** w rozwiniętym pasku pokoju (to samo miejsce), ikona kodu QR (`QrCode` z `lucide-react`).
+- [ ] **Jedno kliknięcie robi dwie rzeczy:**
+  - kopiuje link do pokoju (`<origin>/room/<code>`) do schowka, jak dotąd;
+  - otwiera okienko (`ModalDialog`) „Udostępnij pokój”.
+- [ ] **Okienko:**
+  - kod QR z linkiem do pokoju (po zeskanowaniu otwiera się pokój – ten sam ekran co dla linku zaproszenia);
+  - pod kodem QR kod pokoju `#<code>`, duży;
+  - pod nim krótki komunikat „Link skopiowany do schowka” (`role="status"`); gdy schowek zawiedzie – brak komunikatu, okienko i QR działają normalnie;
+  - zamknięcie: „Zamknij”, Escape, klik w tło (jak w innych okienkach).
+- [ ] **QR zawsze ciemny na jasnym tle z marginesem** (także w ciemnym motywie), żeby skanery go czytały.
+- [ ] **Biblioteka:** `qrcode.react` (`QRCodeSVG`) – mała, bez zależności, renderuje SVG.
+
+### Dokumentacja (ostatnie zadanie planu)
+
+`docs/product/features.md` (FR-ROOM-1), `docs/technical/architecture.md` (komponent w `features/room`). Na koniec archiwizacja do `history/NN-<temat>/` (numer według kolejności archiwizacji).
+
 ## Do zrobienia – partia 06: stan w Redisie, panel administratora, logi błędów
 
 **Cel:**
@@ -78,7 +100,7 @@ Pliki:
 - gra (`games/alibi/docs/`): `architecture.md` (Redis, terminy timerów), `protocol.md` (zakończone partie i logi dla platformy), `testing.md`;
 - `docs/games/README.md`: rozszerzenie kontraktu (zakończone partie, logi, token serwisowy).
 
-Na koniec archiwizacja do `history/09-<temat>/` (numer według kolejności archiwizacji).
+Na koniec archiwizacja do `history/NN-<temat>/` (numer według kolejności archiwizacji).
 
 ## Otwarte z wcześniejszych planów (nieprzypisane, do decyzji)
 
