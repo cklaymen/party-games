@@ -45,7 +45,7 @@ Web component helpers: `renderWithRoom` (`apps/platform-web/src/test/renderWithR
 ## E2E conventions (all suites)
 
 - Projects: `mobile-chromium` (iPhone 13) and `desktop-chromium` (1440×900); some layout tests use 360×780.
-- **Platform suite** (`apps/e2e`, `@mystery-game/e2e`): four webServers – platform-api :3100 (`E2E_PLATFORM_API_PORT`, `PRESENCE_GRACE_MS=5000`), alibi-api :3120 (`E2E_ALIBI_API_PORT`), alibi-web dev :5194 (`E2E_ALIBI_WEB_PORT`), platform-web dev :5174 (`E2E_WEB_PORT`, proxies everything). Fixtures create N members in one room (separate browser contexts); Page Objects `JoinPage`, `RoomPage`, `GamePage` (the game inside the shell).
+- **Platform suite** (`apps/e2e`, `@mystery-game/e2e`): four webServers – platform-api :3100 (`E2E_PLATFORM_API_PORT`, `PRESENCE_GRACE_MS=5000`), alibi-api :3120 (`E2E_ALIBI_API_PORT`), alibi-web dev :5194 (`E2E_ALIBI_WEB_PORT`), platform-web dev :5174 (`E2E_WEB_PORT`, proxies everything). At most 2 workers: with more parallel browsers the dev servers' module requests stall and the game never mounts. Fixtures create N members in one room (separate browser contexts); Page Objects `JoinPage`, `RoomPage`, `GamePage` (the game inside the shell).
 - Both suites use `ENABLE_TEST_API=1`. Deterministic game setup via the alibi scenario API ([`games/alibi/docs/protocol.md` §C.6](../../games/alibi/docs/protocol.md#c6-test-scenario-api)) – in the platform suite the session id is the room code and players are referenced by their real nicknames. There is no platform test API.
 - Select with `getByRole` / `getByLabel` using **EN** names (tests run in `en-US`); `data-testid` only as a last resort.
 - Privacy checks also assert that private text is **absent** from other players' DOM.

@@ -14,6 +14,9 @@ import {
 export default defineConfig({
   testDir: "./tests",
   fullyParallel: true,
+  // The suite runs against Vite dev servers (MF remote through the shell's proxy); with more
+  // parallel browsers their module requests stall and pages never mount the game. 2 = CI runners.
+  workers: 2,
   // A forgotten `test.only` must not silently skip the rest of the suite on CI.
   forbidOnly: !!process.env.CI,
   use: {
