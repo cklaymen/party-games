@@ -43,7 +43,7 @@ test("the room bar stays expanded in the game's lobby and collapses once play st
   for (const p of [ada!, bob!])
     await expect(p.room.toggle()).toHaveAttribute("aria-expanded", "true");
   await expect(
-    ada!.room.bar().getByRole("button", { name: "Copy invite link" }),
+    ada!.room.bar().getByRole("button", { name: "Share" }),
   ).toBeVisible();
   // The game's Rules button lives in the room bar; the game has no title bar of its own.
   await expect(
@@ -53,7 +53,7 @@ test("the room bar stays expanded in the game's lobby and collapses once play st
   for (const p of [ada!, bob!]) {
     await expect(p.room.toggle()).toHaveAttribute("aria-expanded", "false");
     await expect(
-      p.room.bar().getByRole("button", { name: "Copy invite link" }),
+      p.room.bar().getByRole("button", { name: "Share" }),
     ).toBeHidden();
   }
   await bob!.page.reload();
@@ -61,7 +61,7 @@ test("the room bar stays expanded in the game's lobby and collapses once play st
   await expect(bob!.room.toggle()).toHaveAttribute("aria-expanded", "false");
   await bob!.room.expand();
   await expect(
-    bob!.room.bar().getByRole("button", { name: "Copy invite link" }),
+    bob!.room.bar().getByRole("button", { name: "Share" }),
   ).toBeVisible();
 });
 

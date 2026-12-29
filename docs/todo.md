@@ -78,7 +78,20 @@ Pliki:
 - gra (`games/alibi/docs/`): `architecture.md` (Redis, terminy timerów), `protocol.md` (zakończone partie i logi dla platformy), `testing.md`;
 - `docs/games/README.md`: rozszerzenie kontraktu (zakończone partie, logi, token serwisowy).
 
-Na koniec archiwizacja do `history/09-<temat>/` (numer według kolejności archiwizacji).
+Na koniec archiwizacja do `history/NN-<temat>/` (numer według kolejności archiwizacji).
+
+## Do zrobienia – partia: komponent `Button` w `@party-games/ui`
+
+Plan: [`todo-plan.md`](todo-plan.md). Numer partii nadajemy przy archiwizacji.
+
+**Cel:** przyciski w shellu i grach to komponent `<Button>` z `@party-games/ui`, a nie gołe `<button className={primaryButtonClass}>`.
+
+- [ ] `Button` dostaje prop `size: "large" | "compact"`:
+  - `large` to obecne rozmiary (ekran dołączania);
+  - `compact` to obecne `primaryButtonClass` / `secondaryButtonClass`.
+- [ ] Wszystkie miejsca z `primaryButtonClass` / `secondaryButtonClass` (platform-web, alibi-web, `packages/ui`) przechodzą na `<Button>`. Klasy zostają eksportowane tylko tam, gdzie wyglądać jak przycisk musi coś innego niż `<button>` (np. link); jeśli nie ma takich miejsc, eksport znika.
+- [ ] Klasy przycisków przenosimy z `ModalDialog.tsx` do `Button.tsx`.
+- [ ] Bez zmian w wyglądzie i zachowaniu: obecne testy jednostkowe i e2e przechodzą bez zmian nazw.
 
 ## Otwarte z wcześniejszych planów (nieprzypisane, do decyzji)
 

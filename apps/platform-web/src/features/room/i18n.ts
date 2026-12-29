@@ -3,8 +3,11 @@ import { defineMessages } from "@party-games/ui";
 export const roomMessages = defineMessages({
   en: {
     room_bar: "Room",
-    copy_link: "Copy invite link",
-    link_copied: "Link copied",
+    share: "Share",
+    share_room: "Share room",
+    qr_label: "QR code of the room link",
+    link_copied: "Link copied to clipboard",
+    close: "Close",
     players: "Players",
     spectators: "Spectators",
     no_spectators: "No spectators",
@@ -36,8 +39,11 @@ export const roomMessages = defineMessages({
   },
   pl: {
     room_bar: "Pokój",
-    copy_link: "Kopiuj link zaproszenia",
-    link_copied: "Skopiowano link",
+    share: "Udostępnij",
+    share_room: "Udostępnij pokój",
+    qr_label: "Kod QR z linkiem do pokoju",
+    link_copied: "Link skopiowany do schowka",
+    close: "Zamknij",
     players: "Gracze",
     spectators: "Widzowie",
     no_spectators: "Brak widzów",

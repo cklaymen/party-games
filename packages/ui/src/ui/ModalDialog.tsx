@@ -5,6 +5,7 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from "react";
+import { createPortal } from "react-dom";
 
 /** Compact game buttons (the shared `Button` is sized for the join screen). */
 export const primaryButtonClass =
@@ -25,7 +26,8 @@ type Props = {
 /**
  * Accessible modal: role=dialog + aria-modal, named by its heading; focus moves
  * inside on open, Tab is trapped, Escape or a click on the backdrop closes and focus returns
- * to the opener.
+ * to the opener. Rendered in a portal on `document.body`, so an ancestor that gets hidden
+ * (e.g. the collapsing room bar panel) or creates a containing block cannot hide or clip it.
  */
 export function ModalDialog({ title, onClose, children, footer }: Props) {
   const titleId = useId();
@@ -65,7 +67,7 @@ export function ModalDialog({ title, onClose, children, footer }: Props) {
     }
   };
 
-  return (
+  return createPortal(
     <div
       onPointerDown={(e) =>
         (pressedBackdrop.current = e.target === e.currentTarget)
@@ -92,6 +94,7 @@ export function ModalDialog({ title, onClose, children, footer }: Props) {
           {footer}
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

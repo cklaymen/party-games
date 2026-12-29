@@ -9,7 +9,7 @@ import {
 } from "@party-games/ui";
 import { useErrorText } from "../../shared/errors/index.js";
 import { ChangeGameButton } from "./ChangeGameButton.js";
-import { CopyInviteLink } from "./CopyInviteLink.js";
+import { ShareRoomButton } from "./ShareRoomButton.js";
 import { roomMessages } from "./i18n.js";
 import { MemberCount } from "./MemberCount.js";
 import { PlayerList } from "./PlayerList.js";
@@ -30,7 +30,7 @@ type Props = {
 /**
  * Always visible in a room (also during a game). The line: `#<code>`, the game (or "Choosing a
  * game"), the game's `bar` slot … visibility, the player and spectator counts (popovers with the
- * members; the host removes from there) and the expand button. Expanded: the actions (copy link,
+ * members; the host removes from there) and the expand button. Expanded: the actions (share,
  * change game, the game's `panel` slot, leave) above a centred column with the room settings.
  * Expanded until the game reports play; the user can toggle it any time. The panel stays in the
  * DOM (hidden) so the game's slot survives collapsing.
@@ -158,7 +158,7 @@ export function RoomBar({ playing = false, slotRefs }: Props) {
         className="flex flex-col gap-3 px-2 pb-3 sm:px-4"
       >
         <div className="flex flex-wrap items-center justify-center gap-2">
-          <CopyInviteLink code={room.code} />
+          <ShareRoomButton code={room.code} />
           {isHost && room.game ? (
             <ChangeGameButton
               onConfirm={() => run(send("room:change_game", {}))}

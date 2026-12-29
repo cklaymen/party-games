@@ -19,6 +19,8 @@
   --disabled: #e5e5e5;
   --line: #e2e2e2;
   --danger: #a23737;
+  --success: #2e6b35;
+  --success-bg: #e8f3e9;
   --overlay: rgb(18 22 20 / 0.55);
 }
 
@@ -36,6 +38,8 @@
   --disabled: #39413c;
   --line: #36403a;
   --danger: #f08a8a;
+  --success: #a4d3a7;
+  --success-bg: #1e3022;
   --overlay: rgb(0 0 0 / 0.7);
 }
 
@@ -53,6 +57,8 @@
   --color-disabled: var(--disabled);
   --color-line: var(--line);
   --color-danger: var(--danger);
+  --color-success: var(--success);
+  --color-success-bg: var(--success-bg);
 }
 
 @layer base {

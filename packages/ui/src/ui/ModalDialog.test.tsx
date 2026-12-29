@@ -17,6 +17,19 @@ function renderDialog(onClose = vi.fn()) {
 }
 
 describe("ModalDialog", () => {
+  it("renders in a portal on document.body, outside its (possibly hidden) parent", () => {
+    const { container } = render(
+      <div hidden>
+        <ModalDialog title="Rules" onClose={vi.fn()} footer={null}>
+          <p>content</p>
+        </ModalDialog>
+      </div>,
+    );
+    const backdrop = screen.getByRole("dialog").parentElement!;
+    expect(container).not.toContainElement(backdrop);
+    expect(backdrop.parentElement).toBe(document.body);
+  });
+
   it("closes on a click on the backdrop", async () => {
     const onClose = renderDialog();
     await userEvent.click(screen.getByRole("dialog").parentElement!);
